@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work. Noé Valmont</title>
+  <meta name="description" content="Every project Noé Valmont has shipped, filed like drawings in a plan chest: the problem, the decision that mattered, and what changed.">
+  <link rel="canonical" href="https://noevalmont.dev/work/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Noé Valmont">
+  <meta property="og:title" content="Work. Noé Valmont">
+  <meta property="og:description" content="Every project Noé Valmont has shipped, filed like drawings in a plan chest: the problem, the decision that mattered, and what changed.">
+  <meta property="og:url" content="https://noevalmont.dev/work/index.html">
+  <meta property="og:image" content="https://noevalmont.dev/og/work.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Work. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../vt.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
+  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
+  <div class="ruler-corner" aria-hidden="true">mm</div>
+
+  <header class="topbar">
+    <a class="mark" href="../index.html">noé valmont</a>
+    <nav aria-label="Site">
+      <a href="index.html" aria-current="true">work</a>
+      <a href="../index.html#method">method</a>
+      <a href="../about.html">about</a>
+      <a href="../notes/index.html">notes</a>
+      <a href="../contact.html">contact</a>
+    </nav>
+    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
+    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
+  </header>
+
+  <main id="main" class="doc doc--work">
+    <p class="doc__ref">drawings register / plan chest / 6 drawers</p>
+    <h1 class="doc__title">Work</h1>
+    <p class="doc__dek">Every project I've shipped, filed like a drawing: one drawer per part, newest on top. Pull one out to read the problem, the decision that mattered, and what changed.</p>
+
+    <section class="chest-wrap" aria-labelledby="h-chest">
+      <h2 class="visually-hidden" id="h-chest">Projects</h2>
+      <div class="chest-tools">
+        <div class="chest-filter" role="group" aria-label="Filter by technology">
+          <button type="button" data-filter="all" aria-pressed="true">all</button>
+          <button type="button" data-filter="rust" aria-pressed="false">rust</button>
+          <button type="button" data-filter="go" aria-pressed="false">go</button>
+          <button type="button" data-filter="typescript" aria-pressed="false">typescript</button>
+          <button type="button" data-filter="postgres" aria-pressed="false">postgres</button>
+        </div>
+        <p class="chest-count" aria-live="polite"><span data-shown>6</span> of 6 drawers</p>
+      </div>
+
+      <div class="chest">
+        <details class="flat" id="f0rge" data-tags="rust">
+          <summary>
+            <span class="flat__label"><span class="flat__ref">A-01</span><span class="flat__name">f0rge</span></span>
+            <span class="flat__what">Remote build cache for Rust monorepos</span>
+            <span class="flat__year">2026</span>
+            <span class="status status--live"><span class="status__icon" aria-hidden="true"></span>in production</span>
+            <span class="flat__pull" aria-hidden="true"></span>
+          </summary>
+          <div class="flat__sheet">
+            <div class="flat__inner">
+              <dl class="part__facts">
+                <div><dt>problem</dt><dd>CI builds took 22 minutes and cache hits were a coin flip.</dd></div>
+                <div><dt>decision</dt><dd>Content-addressed artifacts keyed on the resolved dependency graph, not on lockfiles.</dd></div>
+                <div><dt>result</dt><dd>Median CI time down to 4 min 10 s, hit rate 91 %.</dd></div>
+                <div><dt>role</dt><dd>Design and build, solo, 2 reviewers.</dd></div>
+              </dl>
+              <figure class="dim" aria-label="Median CI time before and after">
+                <div class="dim__row"><span class="dim__label">before</span><div class="dim__bar" style="--v: 1"><span>22:00</span></div></div>
+                <div class="dim__row dim__row--after"><span class="dim__label">after</span><div class="dim__bar" style="--v: .19"><span>04:10</span></div></div>
+                <figcaption>median CI time, min:s</figcaption>
+              </figure>
+              <p class="part__stack">rust / s3 / bazel remote api</p>
+              <p class="part__links"><a href="f0rge.html">read the case study</a></p>
+            </div>
+          </div>
+        </details>
+
+        <details class="flat" id="qu1et" data-tags="go">
+          <summary>
+            <span class="flat__label"><span class="flat__ref">A-02</span><span class="flat__name">qu1et</span></span>
+            <span class="flat__what">Alert deduplication for Kubernetes clusters</span>
+            <span class="flat__year">2025</span>
+            <span class="status status--live"><span class="status__icon" aria-hidden="true"></span>in production</span>
+            <span class="flat__pull" aria-hidden="true"></span>
+          </summary>
+          <div class="flat__sheet">
+            <div class="flat__inner">
+              <dl class="part__facts">
+                <div><dt>problem</dt><dd>On-call got 340 pages a week, most of them echoes of the same three faults.</dd></div>
+                <div><dt>decision</dt><dd>Group alerts by the dependency that failed, read from the service graph, instead of by alert name.</dd></div>
+                <div><dt>result</dt><dd>41 pages a week, zero missed incidents over six months.</dd></div>
+                <div><dt>role</dt><dd>Lead, with one SRE.</dd></div>
+              </dl>
+              <figure class="dim" aria-label="Pages per week before and after">
+                <div class="dim__row"><span class="dim__label">before</span><div class="dim__bar" style="--v: 1"><span>340</span></div></div>
+                <div class="dim__row dim__row--after"><span class="dim__label">after</span><div class="dim__bar" style="--v: .12"><span>41</span></div></div>
+                <figcaption>pages per week</figcaption>
+              </figure>
+              <p class="part__stack">go / prometheus / k8s</p>
+              <p class="part__links"><span class="part__wip">case study in progress</span></p>
+            </div>
+          </div>
+        </details>
+
+        <details class="flat" id="tally" data-tags="typescript postgres">
+          <summary>
+            <span class="flat__label"><span class="flat__ref">A-03</span><span class="flat__name">tally</span></span>
+            <span class="flat__what">Double-entry ledger for a payments startup</span>
+            <span class="flat__year">2025</span>
+            <span class="status status--live"><span class="status__icon" aria-hidden="true"></span>in production</span>
+            <span class="flat__pull" aria-hidden="true"></span>
+          </summary>
+          <div class="flat__sheet">
+            <div class="flat__inner">
+              <dl class="part__facts">
+                <div><dt>problem</dt><dd>Balances drifted by a few cents a day across services, and nobody could say why.</dd></div>
+                <div><dt>decision</dt><dd>One table of entries, balanced by a deferred database constraint. The application can't write a lopsided transfer.</dd></div>
+                <div><dt>result</dt><dd>Drift went to zero and stayed there. Month-end close from two days to forty minutes.</dd></div>
+                <div><dt>role</dt><dd>Backend, in a team of three.</dd></div>
+              </dl>
+              <figure class="dim" aria-label="Month-end close time before and after">
+                <div class="dim__row"><span class="dim__label">before</span><div class="dim__bar" style="--v: 1"><span>2 days</span></div></div>
+                <div class="dim__row dim__row--after"><span class="dim__label">after</span><div class="dim__bar" style="--v: .1"><span>40 min</span></div></div>
+                <figcaption>month-end close</figcaption>
+              </figure>
+              <p class="part__stack">typescript / postgres / property tests</p>
+              <p class="part__links"><a href="../notes/idempotency-keys.html">the note it led to</a></p>
+            </div>
+          </div>
+        </details>
+
+        <details class="flat" id="relay" data-tags="rust">
+          <summary>
+            <span class="flat__label"><span class="flat__ref">A-04</span><span class="flat__name">relay</span></span>
+            <span class="flat__what">Webhook delivery with retries you can replay</span>
+            <span class="flat__year">2024</span>
+            <span class="status status--live"><span class="status__icon" aria-hidden="true"></span>in production</span>
+            <span class="flat__pull" aria-hidden="true"></span>
+          </summary>
+          <div class="flat__sheet">
+            <div class="flat__inner">
+              <dl class="part__facts">
+                <div><dt>problem</dt><dd>Webhooks got lost, and there was no way to know which ones.</dd></div>
+                <div><dt>decision</dt><dd>Every attempt is an event in a log. A delivery is a replay of that log, so a failure is just a position to replay from.</dd></div>
+                <div><dt>result</dt><dd>2.1 M deliveries a day, every failure replayable from a dashboard.</dd></div>
+                <div><dt>role</dt><dd>Design and build, as an apprentice.</dd></div>
+              </dl>
+              <p class="part__stack">rust / nats / clickhouse</p>
+              <p class="part__links"><span class="part__wip">case study in progress</span></p>
+            </div>
+          </div>
+        </details>
+
+        <details class="flat" id="ferry" data-tags="go postgres">
+          <summary>
+            <span class="flat__label"><span class="flat__ref">A-05</span><span class="flat__name">ferry</span></span>
+            <span class="flat__what">Zero-downtime Postgres migrations, in steps</span>
+            <span class="flat__year">2024</span>
+            <span class="status status--retired"><span class="status__icon" aria-hidden="true"></span>retired</span>
+            <span class="flat__pull" aria-hidden="true"></span>
+          </summary>
+          <div class="flat__sheet">
+            <div class="flat__inner">
+              <dl class="part__facts">
+                <div><dt>problem</dt><dd>Renaming a column meant a maintenance window, so nobody renamed anything.</dd></div>
+                <div><dt>decision</dt><dd>Split every change into expand, backfill and contract steps, each one safe to deploy alone.</dd></div>
+                <div><dt>result</dt><dd>31 migrations without downtime. Retired in 2025 when the team moved to the framework's own tooling, which had caught up.</dd></div>
+                <div><dt>role</dt><dd>Solo, internal tool.</dd></div>
+              </dl>
+              <p class="part__stack">go / postgres</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="flat" id="p1ng" data-tags="typescript">
+          <summary>
+            <span class="flat__label"><span class="flat__ref">A-06</span><span class="flat__name">p1ng</span></span>
+            <span class="flat__what">Uptime checks for student associations</span>
+            <span class="flat__year">2023</span>
+            <span class="status status--archived"><span class="status__icon" aria-hidden="true"></span>archived</span>
+            <span class="flat__pull" aria-hidden="true"></span>
+          </summary>
+          <div class="flat__sheet">
+            <div class="flat__inner">
+              <dl class="part__facts">
+                <div><dt>problem</dt><dd>Association websites went down on event days and nobody noticed before the organisers did.</dd></div>
+                <div><dt>decision</dt><dd>Check from three regions and only alert when two agree. My first lesson in false positives.</dd></div>
+                <div><dt>result</dt><dd>My first service with real users: 38 associations, two years, then handed over.</dd></div>
+                <div><dt>role</dt><dd>Student project, solo.</dd></div>
+              </dl>
+              <p class="part__stack">typescript / sqlite / a 5 € server</p>
+            </div>
+          </div>
+        </details>
+      </div>
+      <span class="note note--chest" aria-hidden="true">
+        <svg viewBox="0 0 90 40"><path class="pen" d="M86 30 C 60 36, 30 30, 6 12"/><path class="pen" d="M6 12 l 13 2 M6 12 l 3 12"/></svg>
+        <span>pull a handle</span>
+      </span>
+    </section>
+
+    <section class="about-block" aria-labelledby="h-legend">
+      <h2 class="about-block__title" id="h-legend"><span>legend</span>Reading the drawers</h2>
+      <dl class="legend">
+        <div><dt><span class="status status--live"><span class="status__icon" aria-hidden="true"></span>in production</span></dt><dd>Still running, and someone gets paged if it stops.</dd></div>
+        <div><dt><span class="status status--retired"><span class="status__icon" aria-hidden="true"></span>retired</span></dt><dd>Switched off on purpose, after something better came along.</dd></div>
+        <div><dt><span class="status status--archived"><span class="status__icon" aria-hidden="true"></span>archived</span></dt><dd>Handed over or finished. The code is kept, the pager isn't.</dd></div>
+      </dl>
+    </section>
+
+    <nav class="next" aria-label="Next">
+      <span>how these got built</span>
+      <a href="../index.html#method">The method, spec to ship</a>
+    </nav>
+  </main>
+
+  <footer class="cartouche" aria-label="Page information">
+    <div class="cartouche__name">noé valmont</div>
+    <div class="cartouche__rev">rev 2027</div>
+    <div class="cartouche__sheet">drawings register, <span id="sheet-t">work</span></div>
+  </footer>
+  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js" integrity="sha384-xR88kf2b8M3o5d6ggk7esxOrWIOpcbo46xvxry4lyanM4R2V7ZMwCgrEwNOfsQt0" crossorigin="anonymous" defer></script>
+  <script src="../app.js" defer></script>
+  <script src="../palette.js" defer></script>
+  <script src="../motion.js" defer></script>
+  <script src="../work.js" defer></script>
+</body>
+</html>

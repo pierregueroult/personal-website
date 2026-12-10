@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Open Graph card template, 1200 x 630. Screenshot it with ?d={"ref","title","dek","note","rev","sheet"} as URL-encoded JSON to produce og/<page>.png. -->
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --mat:#1e4a39; --mat-deep:#173b2d; --grid:#275845; --major:#346b53; --ruler:#b9d8c4; --ink:#f1f6ef; --soft:#a3c4b0; --pen:#f6cf57; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; font-family: "Geist", sans-serif; color: var(--ink); background-color: var(--mat);
+    background-image: linear-gradient(var(--major) 1px, transparent 1px), linear-gradient(90deg, var(--major) 1px, transparent 1px),
+      linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; background-position: 36px 36px;
+  }
+  .rx, .ry { position: absolute; background: var(--mat-deep); }
+  .rx { left: 36px; right: 0; top: 0; height: 36px; border-bottom: 1px solid var(--ruler);
+    background-image: repeating-linear-gradient(90deg, var(--ruler) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, var(--ruler) 0 1px, transparent 1px 120px);
+    background-size: 100% 8px, 100% 16px; background-repeat: no-repeat; background-position: 0 100%, 0 100%; }
+  .ry { top: 36px; bottom: 0; left: 0; width: 36px; border-right: 1px solid var(--ruler);
+    background-image: repeating-linear-gradient(var(--ruler) 0 1px, transparent 1px 24px), repeating-linear-gradient(var(--ruler) 0 1px, transparent 1px 120px);
+    background-size: 8px 100%, 16px 100%; background-repeat: no-repeat; background-position: 100% 0, 100% 0; }
+  .corner { position: absolute; left: 0; top: 0; width: 36px; height: 36px; background: var(--mat-deep); border-right: 1px solid var(--ruler); border-bottom: 1px solid var(--ruler); }
+  .num { position: absolute; top: 6px; font: 11px "Geist Mono", monospace; color: var(--ruler); }
+  .body { position: absolute; left: 108px; top: 96px; right: 96px; display: grid; gap: 22px; }
+  .ref { font: 20px "Geist Mono", monospace; color: var(--soft); }
+  h1 { font-weight: 500; font-size: 96px; line-height: .98; letter-spacing: -0.045em; max-width: 15ch; }
+  h1.long { font-size: 72px; max-width: 20ch; }
+  .dek { font-size: 26px; color: #d6efdf; max-width: 44ch; line-height: 1.35; }
+  .cart { position: absolute; right: 36px; bottom: 36px; display: grid; grid-template-columns: auto auto; border: 1.5px solid var(--ruler); background: var(--mat-deep); font: 17px "Geist Mono", monospace; }
+  .cart div { padding: 10px 16px; }
+  .cart div + div { border-left: 1.5px solid var(--ruler); }
+  .cart .wide { grid-column: 1 / -1; border-left: 0; border-top: 1.5px solid var(--ruler); color: var(--soft); }
+  .note { position: absolute; left: 108px; bottom: 52px; display: flex; align-items: center; gap: 10px; font: 30px "Architects Daughter", cursive; color: var(--pen); transform: rotate(-3deg); }
+  .note svg { width: 90px; height: 40px; overflow: visible; }
+  .pen { fill: none; stroke: var(--pen); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+  <div class="rx"></div><div class="ry"></div><div class="corner"></div>
+  <div id="nums"></div>
+  <div class="body">
+    <p class="ref" id="ref"></p>
+    <h1 id="title"></h1>
+    <p class="dek" id="dek"></p>
+  </div>
+  <p class="note"><svg viewBox="0 0 90 40"><path class="pen" d="M4 30 C 30 36, 60 30, 84 12"/><path class="pen" d="M84 12 l -13 2 M84 12 l -3 12"/></svg><span id="note"></span></p>
+  <div class="cart"><div>noé valmont</div><div id="rev"></div><div class="wide" id="sheet"></div></div>
+  <script>
+    const fallback = { ref: "sheet 01 / cover", title: "Noé Valmont", dek: "Backend engineer in Nantes.", note: "reads the diff", rev: "rev 2027", sheet: "cover" };
+    let data = fallback;
+    try { data = { ...fallback, ...JSON.parse(new URLSearchParams(location.search).get("d") || "{}") }; } catch { data = fallback; }
+    for (const key of ["ref", "title", "dek", "note", "rev", "sheet"]) document.getElementById(key).textContent = data[key];
+    if (data.title.length > 26) document.getElementById("title").classList.add("long");
+    const nums = document.getElementById("nums");
+    for (let x = 156, n = 1; x < 1200; x += 120, n += 1) {
+      const s = document.createElement("span"); s.className = "num"; s.style.left = `${x + 3}px`; s.textContent = n; nums.append(s);
+    }
+  </script>
+</body>
+</html>

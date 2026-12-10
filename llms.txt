@@ -1,0 +1,24 @@
+# Noé Valmont
+
+> Software engineer, backend and tooling. Based in Nantes, France. Open to backend and platform roles from September 2027.
+
+## Work
+
+- f0rge: remote build cache for Rust monorepos. Median CI time from 22:00 to 04:10, 91 % cache hits.
+- qu1et: alert deduplication for Kubernetes. Pages per week from 340 to 41.
+- tally: double-entry ledger service. Every entry balanced by a database constraint.
+- relay: webhook delivery with replayable retries. 2.1 M deliveries a day.
+- ferry (retired): zero-downtime Postgres migrations in expand, backfill and contract steps.
+- p1ng (archived): uptime checks for 38 student associations.
+
+All projects: work/index.html
+
+## How I work with agents
+
+Spec, plan, run, review, ship. Agents write boilerplate and first drafts. Data models, money, auth and the decision to merge stay with me.
+
+## Contact
+
+hello@noevalmont.dev, or the request form at contact.html
+
+How the site is made: colophon.html

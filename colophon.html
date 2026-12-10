@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colophon. Noé Valmont</title>
+  <meta name="description" content="How this site is made: the typefaces, the colours and their contrast, the cutting-mat grid, and the weight of the page, measured in your browser.">
+  <link rel="canonical" href="https://noevalmont.dev/colophon.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Noé Valmont">
+  <meta property="og:title" content="Colophon. Noé Valmont">
+  <meta property="og:description" content="How this site is made: the typefaces, the colours and their contrast, the cutting-mat grid, and the weight of the page, measured in your browser.">
+  <meta property="og:url" content="https://noevalmont.dev/colophon.html">
+  <meta property="og:image" content="https://noevalmont.dev/og/colophon.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Colophon. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="vt.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
+  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
+  <div class="ruler-corner" aria-hidden="true">mm</div>
+
+  <header class="topbar">
+    <a class="mark" href="index.html">noé valmont</a>
+    <nav aria-label="Site">
+      <a href="work/index.html">work</a>
+      <a href="index.html#method">method</a>
+      <a href="about.html">about</a>
+      <a href="notes/index.html">notes</a>
+      <a href="contact.html">contact</a>
+    </nav>
+    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
+    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
+  </header>
+
+  <main id="main" class="doc doc--colophon">
+    <p class="doc__ref">colophon / general notes / sheet 00</p>
+    <h1 class="doc__title">Colophon</h1>
+    <p class="doc__dek">The general notes on the drawing: what this site is made of and the rules it keeps. The numbers on this page are measured in your browser as it loads, not typed in.</p>
+
+    <dl class="doc__meta">
+      <div><dt>written in</dt><dd>HTML, CSS and JavaScript, by hand</dd></div>
+      <div><dt>build step</dt><dd>None. What you load is what I wrote</dd></div>
+      <div><dt>motion</dt><dd>GSAP 3.15, pinned with integrity hashes</dd></div>
+      <div><dt>tracking</dt><dd>None. No cookies, no analytics</dd></div>
+    </dl>
+
+    <!-- type -->
+    <section class="about-block" aria-labelledby="h-type">
+      <h2 class="about-block__title" id="h-type"><span>01</span>Typefaces</h2>
+      <div class="specimens">
+        <figure class="specimen">
+          <p class="specimen__glyph specimen__glyph--sans" aria-hidden="true">Aa</p>
+          <figcaption>
+            <p class="specimen__name">Geist</p>
+            <p class="specimen__role">Text and titles. 400 for reading, 500 for headings, tracked tight above 40 px.</p>
+            <p class="specimen__sample specimen__sample--sans">Systems that stay up, built by someone who reads the diff.</p>
+          </figcaption>
+        </figure>
+        <figure class="specimen">
+          <p class="specimen__glyph specimen__glyph--mono" aria-hidden="true">04:10</p>
+          <figcaption>
+            <p class="specimen__name">Geist Mono</p>
+            <p class="specimen__role">Numbers, labels, references and code. Tabular figures, so columns of numbers line up.</p>
+            <p class="specimen__sample specimen__sample--mono">part A-01 / 2026 / 91 % hits / 0123456789</p>
+          </figcaption>
+        </figure>
+        <figure class="specimen">
+          <p class="specimen__glyph specimen__glyph--hand" aria-hidden="true">Aa</p>
+          <figcaption>
+            <p class="specimen__name">Architects Daughter</p>
+            <p class="specimen__role">The yellow pen, and nothing else. Notes in the margin, never body text.</p>
+            <p class="specimen__sample specimen__sample--hand">the one I'm proudest of</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- colour -->
+    <section class="about-block" aria-labelledby="h-colour">
+      <h2 class="about-block__title" id="h-colour"><span>02</span>Colour, and its contrast</h2>
+      <div>
+        <p class="about-block__lede">Eight tokens. Each contrast ratio is computed against the mat from the stylesheet your browser loaded, and checked against WCAG 2.2.</p>
+        <ul class="swatches">
+          <li data-token="--mat" data-role="the mat, the page background"></li>
+          <li data-token="--mat-deep" data-role="panels and code blocks"></li>
+          <li data-token="--major" data-role="major grid lines, borders"></li>
+          <li data-token="--ruler" data-role="rulers, dimension lines"></li>
+          <li data-token="--ink" data-role="body text and titles"></li>
+          <li data-token="--soft" data-role="labels and captions"></li>
+          <li data-token="--pen" data-role="the yellow pen: notes, highlights, single series"></li>
+          <li data-token="--warn" data-role="the one thing that went wrong"></li>
+        </ul>
+        <p class="swatch-legend">AA needs 4.5:1 for text, 3:1 for large text and graphics. Below 3:1 a colour is only used for decoration, never to carry information.</p>
+      </div>
+    </section>
+
+    <!-- grid -->
+    <section class="about-block" aria-labelledby="h-grid">
+      <h2 class="about-block__title" id="h-grid"><span>03</span>The mat</h2>
+      <div>
+        <p class="about-block__lede">A cutting mat drawn in CSS: four gradients on the body, fixed to the viewport so content slides over it like paper.</p>
+        <figure class="diagram mat-figure">
+          <svg viewBox="0 0 720 300" role="img" aria-label="The mat grid: a minor line every 24 pixels, a major line every 120, which the rulers call one centimetre">
+            <g class="mat-figure__minor">
+              <path d="M40 40 H520 M40 64 H520 M40 88 H520 M40 112 H520 M40 136 H520 M40 184 H520 M40 208 H520 M40 232 H520 M40 256 H520"/>
+              <path d="M64 40 V280 M88 40 V280 M112 40 V280 M136 40 V280 M184 40 V280 M208 40 V280 M232 40 V280 M256 40 V280 M304 40 V280 M328 40 V280 M352 40 V280 M376 40 V280 M424 40 V280 M448 40 V280 M472 40 V280 M496 40 V280"/>
+            </g>
+            <g class="mat-figure__major">
+              <path d="M40 40 H520 M40 160 H520 M40 280 H520 M40 40 V280 M160 40 V280 M280 40 V280 M400 40 V280 M520 40 V280"/>
+            </g>
+            <g class="dg-dim">
+              <path class="pen" d="M40 24 H160 M40 18 V30 M160 18 V30"/>
+              <text class="dg-note" x="100" y="12" text-anchor="middle">120 px, "1 cm"</text>
+              <path class="pen" d="M536 160 V184 M530 160 H542 M530 184 H542"/>
+              <text class="dg-note" x="552" y="178">24 px</text>
+            </g>
+            <text class="dg-note" x="552" y="232">one ruler centimetre</text>
+            <text class="dg-note" x="552" y="256">is 3.17 real CSS cm,</text>
+            <text class="dg-note" x="552" y="280">so the mat is about 1:3</text>
+          </svg>
+          <figcaption>fig. 1, the grid. The rulers count majors, the pointer readout counts minors.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- weight -->
+    <section class="about-block" aria-labelledby="h-weight">
+      <h2 class="about-block__title" id="h-weight"><span>04</span>Weight of this page</h2>
+      <div>
+        <p class="about-block__lede">Measured with the Resource Timing API on this very load, sizes as they came over the wire, so compressed when the server compresses. The budget is 400 KB for any page, fonts included.</p>
+        <div class="weight" data-budget="400">
+          <p class="weight__total"><span data-weight-total>…</span><small data-weight-note>measuring</small></p>
+          <div class="weight__track" aria-hidden="true"><span class="weight__fill" data-weight-fill></span><span class="weight__budget">budget</span></div>
+          <div class="table-wrap">
+            <table class="weight__table">
+              <caption class="visually-hidden">Bytes loaded by this page, per kind of file</caption>
+              <thead><tr><th scope="col">kind</th><th scope="col">files</th><th scope="col">size</th><th scope="col">share</th></tr></thead>
+              <tbody data-weight-rows><tr><td colspan="4">Needs JavaScript to measure. Last time I checked: about 250 KB.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- rules -->
+    <section class="about-block" aria-labelledby="h-rules">
+      <h2 class="about-block__title" id="h-rules"><span>05</span>General notes</h2>
+      <ol class="rules">
+        <li><b>Reads without JavaScript.</b> Text, links, drawers and the form work with scripts off. Only charts and live measurements need them.</li>
+        <li><b>Motion is optional.</b> With reduced motion on, every animation is replaced by its end state. Nothing hides behind a scroll.</li>
+        <li><b>Charts come with their numbers.</b> A readout, a tooltip or a table on every one. A picture of numbers is not the numbers.</li>
+        <li><b>Colour never works alone.</b> A status always has an icon and a word next to it.</li>
+        <li><b>Third-party code is pinned.</b> One library, one CDN, an exact version and an integrity hash on every script tag.</li>
+        <li><b>Nothing about you leaves this page.</b> The contact form hands its text to your own mail app.</li>
+      </ol>
+    </section>
+
+    <nav class="next" aria-label="Next">
+      <span>the tools that made it</span>
+      <a href="uses.html">Uses, the desk exploded</a>
+    </nav>
+  </main>
+
+  <footer class="cartouche" aria-label="Page information">
+    <div class="cartouche__name">noé valmont</div>
+    <div class="cartouche__rev">rev 2027</div>
+    <div class="cartouche__sheet">general notes, <span id="sheet-t">colophon</span></div>
+  </footer>
+  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
+  <script src="app.js" defer></script>
+  <script src="palette.js" defer></script>
+  <script src="motion.js" defer></script>
+  <script src="colophon.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes. Noé Valmont</title>
+  <meta name="description" content="Technical notes on Postgres, Rust, CI and working with coding agents, written when something was learned the hard way.">
+  <link rel="canonical" href="https://noevalmont.dev/notes/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Noé Valmont">
+  <meta property="og:title" content="Notes. Noé Valmont">
+  <meta property="og:description" content="Technical notes on Postgres, Rust, CI and working with coding agents, written when something was learned the hard way.">
+  <meta property="og:url" content="https://noevalmont.dev/notes/index.html">
+  <meta property="og:image" content="https://noevalmont.dev/og/notes.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Notes. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../vt.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="alternate" type="application/rss+xml" href="#" title="Notes, RSS">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
+  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
+  <div class="ruler-corner" aria-hidden="true">mm</div>
+
+  <header class="topbar">
+    <a class="mark" href="../index.html">noé valmont</a>
+    <nav aria-label="Site">
+      <a href="../work/index.html">work</a>
+      <a href="../index.html#method">method</a>
+      <a href="../about.html">about</a>
+      <a href="index.html" aria-current="true">notes</a>
+      <a href="../contact.html">contact</a>
+    </nav>
+    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
+    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
+  </header>
+
+  <main id="main" class="doc doc--index">
+    <p class="doc__ref">index / <span data-total>13</span> notes / since 2024</p>
+    <h1 class="doc__title">Notes</h1>
+    <p class="doc__dek">Written when I learn something the hard way. Mostly Postgres, Rust and CI, and how I work with agents without handing them the decisions.</p>
+
+    <aside class="series" aria-labelledby="series-title">
+      <svg class="series__brace" viewBox="0 0 24 200" preserveAspectRatio="none" aria-hidden="true"><path class="pen" d="M20 4 C 8 6, 12 60, 10 96 C 9 100, 4 100, 2 100 C 4 100, 9 101, 10 104 C 12 140, 8 194, 20 196"/></svg>
+      <p class="series__label" id="series-title">series, <em>agents in the loop</em></p>
+      <ol class="series__list">
+        <li><a href="#worktrees"><span>1</span>One worktree per agent, and why the merge is mine</a></li>
+        <li><a href="#spec-first"><span>2</span>Write the spec, then let the agent argue with it</a></li>
+        <li><a href="#reviewing-agent-diffs"><span>3</span>Reviewing 40 agent diffs a day without going numb</a></li>
+      </ol>
+      <p class="series__note" aria-hidden="true">start here</p>
+    </aside>
+
+    <div class="filters" role="toolbar" aria-label="Filter notes">
+      <div class="filters__tags">
+        <button type="button" data-tag="all" aria-pressed="true">all <sup>13</sup></button>
+        <button type="button" data-tag="agents" aria-pressed="false">agents <sup>3</sup></button>
+        <button type="button" data-tag="postgres" aria-pressed="false">postgres <sup>4</sup></button>
+        <button type="button" data-tag="rust" aria-pressed="false">rust <sup>2</sup></button>
+        <button type="button" data-tag="ci" aria-pressed="false">ci <sup>4</sup></button>
+        <button type="button" data-tag="apis" aria-pressed="false">apis <sup>3</sup></button>
+        <button type="button" data-tag="ops" aria-pressed="false">ops <sup>2</sup></button>
+        <span class="filters__pen" aria-hidden="true"></span>
+      </div>
+      <label class="filters__search">
+        <span class="visually-hidden">Filter by title</span>
+        <input type="search" placeholder="filter by title" autocomplete="off" data-filter>
+      </label>
+    </div>
+    <p class="filters__status" role="status" aria-live="polite"></p>
+
+    <div class="years">
+      <section class="year" aria-labelledby="y2026" data-flip-id="year-2026">
+        <h2 class="year__num" id="y2026">2026</h2>
+        <ol class="entries">
+          <li class="entry" id="idempotency-keys" data-tags="postgres apis" data-preview="state" data-flip-id="idempotency-keys">
+            <a href="idempotency-keys.html"><time datetime="2026-11-18">11.18</time><span class="entry__title">Idempotency keys are a schema decision</span><span class="entry__tags">postgres, apis</span><span class="entry__len">9 min</span></a>
+          </li>
+          <li class="entry" id="reviewing-agent-diffs" data-tags="agents" data-preview="bars" data-flip-id="reviewing-agent-diffs">
+            <a href="#reviewing-agent-diffs"><time datetime="2026-10-02">10.02</time><span class="entry__title">Reviewing 40 agent diffs a day without going numb <em class="entry__series">part 3 of 3</em></span><span class="entry__tags">agents</span><span class="entry__len">12 min</span></a>
+          </li>
+          <li class="entry" id="postgres-queue" data-tags="postgres" data-preview="queue" data-flip-id="postgres-queue">
+            <a href="#postgres-queue"><time datetime="2026-08-21">08.21</time><span class="entry__title">Postgres is a fine queue until it isn't</span><span class="entry__tags">postgres</span><span class="entry__len">7 min</span></a>
+          </li>
+          <li class="entry" id="cache-hits" data-tags="rust ci" data-preview="graph" data-flip-id="cache-hits">
+            <a href="#cache-hits"><time datetime="2026-06-11">06.11</time><span class="entry__title">What 91 % cache hits actually took</span><span class="entry__tags">rust, ci</span><span class="entry__len">15 min</span></a>
+          </li>
+          <li class="entry" id="spec-first" data-tags="agents" data-preview="seq" data-flip-id="spec-first">
+            <a href="#spec-first"><time datetime="2026-03-30">03.30</time><span class="entry__title">Write the spec, then let the agent argue with it <em class="entry__series">part 2 of 3</em></span><span class="entry__tags">agents</span><span class="entry__len">6 min</span></a>
+          </li>
+          <li class="entry" id="worktrees" data-tags="agents ci" data-preview="graph" data-flip-id="worktrees">
+            <a href="#worktrees"><time datetime="2026-01-14">01.14</time><span class="entry__title">One worktree per agent, and why the merge is mine <em class="entry__series">part 1 of 3</em></span><span class="entry__tags">agents, ci</span><span class="entry__len">8 min</span></a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="year" aria-labelledby="y2025" data-flip-id="year-2025">
+        <h2 class="year__num" id="y2025">2025</h2>
+        <ol class="entries">
+          <li class="entry" id="skip-locked" data-tags="postgres" data-preview="queue" data-flip-id="skip-locked">
+            <a href="#skip-locked"><time datetime="2025-11-05">11.05</time><span class="entry__title">SKIP LOCKED, explained with a parking lot</span><span class="entry__tags">postgres</span><span class="entry__len">10 min</span></a>
+          </li>
+          <li class="entry" id="retry-budgets" data-tags="apis ops" data-preview="bars" data-flip-id="retry-budgets">
+            <a href="#retry-budgets"><time datetime="2025-08-19">08.19</time><span class="entry__title">Retry budgets beat exponential backoff alone</span><span class="entry__tags">apis, ops</span><span class="entry__len">7 min</span></a>
+          </li>
+          <li class="entry" id="rust-compile-times" data-tags="rust ci" data-preview="bars" data-flip-id="rust-compile-times">
+            <a href="#rust-compile-times"><time datetime="2025-05-02">05.02</time><span class="entry__title">Where our Rust compile time actually went</span><span class="entry__tags">rust, ci</span><span class="entry__len">11 min</span></a>
+          </li>
+          <li class="entry" id="webhook-signatures" data-tags="apis" data-preview="seq" data-flip-id="webhook-signatures">
+            <a href="#webhook-signatures"><time datetime="2025-02-10">02.10</time><span class="entry__title">Signing webhooks without leaking a shared secret</span><span class="entry__tags">apis</span><span class="entry__len">8 min</span></a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="year" aria-labelledby="y2024" data-flip-id="year-2024">
+        <h2 class="year__num" id="y2024">2024</h2>
+        <ol class="entries">
+          <li class="entry" id="ledger-invariants" data-tags="postgres" data-preview="state" data-flip-id="ledger-invariants">
+            <a href="#ledger-invariants"><time datetime="2024-10-28">10.28</time><span class="entry__title">Three invariants every ledger table needs</span><span class="entry__tags">postgres</span><span class="entry__len">9 min</span></a>
+          </li>
+          <li class="entry" id="oncall-first-week" data-tags="ops" data-preview="bars" data-flip-id="oncall-first-week">
+            <a href="#oncall-first-week"><time datetime="2024-06-03">06.03</time><span class="entry__title">My first on-call week, minute by minute</span><span class="entry__tags">ops</span><span class="entry__len">5 min</span></a>
+          </li>
+          <li class="entry" id="nix-shell" data-tags="ci" data-preview="graph" data-flip-id="nix-shell">
+            <a href="#nix-shell"><time datetime="2024-02-20">02.20</time><span class="entry__title">A Nix shell for the whole team in 40 lines</span><span class="entry__tags">ci</span><span class="entry__len">4 min</span></a>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <div class="none" hidden>
+      <svg viewBox="0 0 160 60" aria-hidden="true"><path class="pen" d="M6 40 C 30 10, 50 54, 74 28 S 120 8, 154 34"/></svg>
+      <p>No note matches. The pen is still drawing that one.</p>
+      <button type="button" class="copy" data-reset>Show all notes</button>
+    </div>
+
+    <p class="feed">Follow along: <a href="#">RSS</a>, or <a href="../llms.txt">llms.txt</a> if you are an agent.</p>
+  </main>
+
+  <footer class="cartouche" aria-label="Page information">
+    <div class="cartouche__name">noé valmont</div>
+    <div class="cartouche__rev">rev 2027</div>
+    <div class="cartouche__sheet">index, <span id="sheet-t">notes</span></div>
+  </footer>
+  <div class="preview" id="preview" aria-hidden="true"><span class="preview__ref"></span><div class="preview__fig"></div></div>
+  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js" integrity="sha384-xR88kf2b8M3o5d6ggk7esxOrWIOpcbo46xvxry4lyanM4R2V7ZMwCgrEwNOfsQt0" crossorigin="anonymous" defer></script>
+  <script src="../app.js" defer></script>
+  <script src="../palette.js" defer></script>
+  <script src="../motion.js" defer></script>
+  <script src="../notes-index.js" defer></script>
+</body>
+</html>

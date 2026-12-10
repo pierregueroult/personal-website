@@ -1,0 +1,235 @@
+// Command palette: ⌘K / Ctrl+K or "/" opens a search over pages, notes and actions.
+(() => {
+  const ROOT = new URL(".", document.currentScript.src);
+  const EMAIL = "hello@noevalmont.dev";
+
+  const ENTRIES = [
+    { group: "pages", title: "Cover", hint: "sheet 01", href: "index.html", keys: "home start" },
+    { group: "pages", title: "Work, the plan chest", hint: "6 drawers", href: "work/index.html", keys: "projects portfolio case studies" },
+    { group: "pages", title: "How I work with agents", hint: "sheet 03", href: "index.html#method", keys: "method process ai" },
+    { group: "pages", title: "About and résumé", hint: "record", href: "about.html", keys: "cv resume experience linkedin career" },
+    { group: "pages", title: "All notes", hint: "index", href: "notes/index.html", keys: "blog articles writing" },
+    { group: "pages", title: "Uses, the desk exploded", hint: "assembly", href: "uses.html", keys: "setup tools hardware keyboard editor stack" },
+    { group: "pages", title: "Now", hint: "rev D", href: "now.html", keys: "current focus reading learning" },
+    { group: "pages", title: "Off the desk", hint: "field notes", href: "off-the-desk.html", keys: "sport running marathon gym strength lifting driving car stats hobbies" },
+    { group: "pages", title: "Contact", hint: "form CR-1", href: "contact.html", keys: "email hire mail freelance talk form" },
+    { group: "pages", title: "Colophon", hint: "sheet 00", href: "colophon.html", keys: "fonts colours colors contrast grid weight how this site is made" },
+    { group: "work", title: "f0rge, build cache for Rust monorepos", hint: "A-01", href: "work/f0rge.html", keys: "rust ci cache bazel case study" },
+    { group: "work", title: "qu1et, alert deduplication", hint: "A-02", href: "work/index.html#qu1et", keys: "go alerts oncall" },
+    { group: "work", title: "tally, double-entry ledger", hint: "A-03", href: "work/index.html#tally", keys: "postgres money payments typescript" },
+    { group: "work", title: "relay, webhook delivery", hint: "A-04", href: "work/index.html#relay", keys: "rust webhooks retries" },
+    { group: "work", title: "ferry, zero-downtime migrations", hint: "A-05", href: "work/index.html#ferry", keys: "go postgres schema retired" },
+    { group: "work", title: "p1ng, uptime checks", hint: "A-06", href: "work/index.html#p1ng", keys: "typescript monitoring archived student" },
+    { group: "notes", title: "Idempotency keys are a schema decision", hint: "9 min", href: "notes/idempotency-keys.html", keys: "postgres apis payments" },
+    { group: "notes", title: "Reviewing 40 agent diffs a day without going numb", hint: "12 min", href: "notes/index.html#reviewing-agent-diffs", keys: "agents review" },
+    { group: "notes", title: "Postgres is a fine queue until it isn't", hint: "7 min", href: "notes/index.html#postgres-queue", keys: "postgres queue skip locked" },
+    { group: "notes", title: "What 91 % cache hits actually took", hint: "15 min", href: "notes/index.html#cache-hits", keys: "rust ci f0rge" },
+    { group: "notes", title: "Write the spec, then let the agent argue with it", hint: "6 min", href: "notes/index.html#spec-first", keys: "agents spec" },
+    { group: "actions", title: "Copy email address", hint: EMAIL, run: () => navigator.clipboard.writeText(EMAIL), keys: "contact mail" },
+    { group: "actions", title: "Print résumé", hint: "A4", href: "about.html#print", keys: "cv pdf resume" },
+    { group: "actions", title: "Read the plain-text version", hint: "llms.txt", href: "llms.txt", keys: "agents text" },
+    { group: "actions", title: "Back to top", hint: "home key", run: () => window.scrollTo({ top: 0 }), keys: "scroll up" },
+  ];
+
+  // Subsequence match with bonuses for word starts and runs. Returns null when it does not match.
+  function score(query, text) {
+    const q = query.toLowerCase();
+    const t = text.toLowerCase();
+    const hits = [];
+    let total = 0;
+    let from = 0;
+    for (const char of q) {
+      if (char === " ") continue;
+      const at = t.indexOf(char, from);
+      if (at === -1) return null;
+      const wordStart = at === 0 || /[\s,.\-/]/.test(t[at - 1]);
+      const run = hits.length && hits.at(-1) === at - 1;
+      total += 1 + (wordStart ? 3 : 0) + (run ? 2 : 0) - Math.min(at - from, 6) * 0.1;
+      hits.push(at);
+      from = at + 1;
+    }
+    return { total, hits };
+  }
+
+  function highlight(text, hits) {
+    const fragment = document.createDocumentFragment();
+    const set = new Set(hits);
+    let buffer = "";
+    [...text].forEach((char, i) => {
+      if (set.has(i)) {
+        if (buffer) fragment.append(buffer);
+        buffer = "";
+        const mark = document.createElement("mark");
+        mark.textContent = char;
+        fragment.append(mark);
+      } else {
+        buffer += char;
+      }
+    });
+    if (buffer) fragment.append(buffer);
+    return fragment;
+  }
+
+  function build() {
+    const dialog = document.createElement("dialog");
+    dialog.className = "palette";
+    dialog.setAttribute("aria-label", "Search the site");
+    dialog.innerHTML = `
+      <div class="palette__sheet">
+        <div class="palette__field">
+          <span class="palette__prompt" aria-hidden="true">&gt;</span>
+          <input class="palette__input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list"
+            aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search pages, notes, actions">
+          <kbd>esc</kbd>
+        </div>
+        <ul class="palette__list" id="palette-list" role="listbox" aria-label="Results"></ul>
+        <p class="palette__empty" hidden>Nothing on this mat matches. Try <button type="button" data-try="postgres">postgres</button> or <button type="button" data-try="agents">agents</button>.</p>
+        <footer class="palette__foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span class="palette__count"></span></footer>
+      </div>`;
+    document.body.append(dialog);
+    return dialog;
+  }
+
+  const dialog = build();
+  const input = dialog.querySelector(".palette__input");
+  const list = dialog.querySelector(".palette__list");
+  const empty = dialog.querySelector(".palette__empty");
+  const count = dialog.querySelector(".palette__count");
+  let results = [];
+  let active = 0;
+
+  function render() {
+    const query = input.value.trim();
+    results = ENTRIES
+      .map((entry) => {
+        if (!query) return { entry, total: 0, hits: [] };
+        // a title match must land on word starts or runs, not on scattered letters
+        const scored = score(query, entry.title);
+        const onTitle = scored && scored.total >= query.replace(/\s/g, "").length * 1.5 ? scored : null;
+        // keywords match by prefix only
+        const words = query.toLowerCase().split(/\s+/);
+        const keys = entry.keys.split(" ");
+        const onKeys = words.every((w) => keys.some((k) => k.startsWith(w)));
+        if (!onTitle && !onKeys) return null;
+        return onTitle ? { entry, total: onTitle.total + 2, hits: onTitle.hits } : { entry, total: words.join("").length, hits: [] };
+      })
+      .filter(Boolean);
+    if (query) results.sort((a, b) => b.total - a.total);
+
+    list.replaceChildren();
+    let lastGroup = "";
+    results.forEach((result, i) => {
+      if (!query && result.entry.group !== lastGroup) {
+        const label = document.createElement("li");
+        label.className = "palette__group";
+        label.setAttribute("role", "presentation");
+        label.textContent = result.entry.group;
+        list.append(label);
+        lastGroup = result.entry.group;
+      }
+      const item = document.createElement("li");
+      item.id = `palette-${i}`;
+      item.className = "palette__item";
+      item.setAttribute("role", "option");
+      item.dataset.index = String(i);
+      const title = document.createElement("span");
+      title.className = "palette__title";
+      title.append(highlight(result.entry.title, result.hits));
+      const hint = document.createElement("span");
+      hint.className = "palette__hint";
+      hint.textContent = query ? `${result.entry.group}, ${result.entry.hint}` : result.entry.hint;
+      item.append(title, hint);
+      list.append(item);
+    });
+    empty.hidden = results.length > 0;
+    count.textContent = `${results.length} of ${ENTRIES.length}`;
+    select(0, false);
+  }
+
+  function select(index, scroll = true) {
+    const items = list.querySelectorAll(".palette__item");
+    if (!items.length) { input.removeAttribute("aria-activedescendant"); return; }
+    active = (index + items.length) % items.length;
+    items.forEach((item, i) => item.setAttribute("aria-selected", String(i === active)));
+    input.setAttribute("aria-activedescendant", items[active].id);
+    if (scroll) items[active].scrollIntoView({ block: "nearest" });
+  }
+
+  async function run(index) {
+    const result = results[index];
+    if (!result) return;
+    const { entry } = result;
+    if (entry.run) {
+      try { await entry.run(); } catch { /* clipboard refused: nothing to undo */ }
+      close();
+      return;
+    }
+    const target = new URL(entry.href, ROOT);
+    close();
+    if (target.pathname === location.pathname && target.hash) {
+      document.querySelector(target.hash)?.scrollIntoView();
+      history.replaceState(null, "", target.hash);
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    } else {
+      location.href = target.href;
+    }
+  }
+
+  function open() {
+    if (dialog.open) return;
+    input.value = "";
+    render();
+    dialog.showModal();
+    input.focus();
+  }
+
+  function close() {
+    if (!dialog.open) return;
+    dialog.classList.add("is-closing");
+    const done = () => { dialog.classList.remove("is-closing"); dialog.close(); };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) done();
+    else setTimeout(done, 160);
+  }
+
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") { event.preventDefault(); select(active + 1); }
+    if (event.key === "ArrowUp") { event.preventDefault(); select(active - 1); }
+    if (event.key === "Enter") { event.preventDefault(); run(active); }
+  });
+  list.addEventListener("pointermove", (event) => {
+    const item = event.target.closest(".palette__item");
+    if (item && Number(item.dataset.index) !== active) select(Number(item.dataset.index), false);
+  });
+  list.addEventListener("click", (event) => {
+    const item = event.target.closest(".palette__item");
+    if (item) run(Number(item.dataset.index));
+  });
+  empty.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-try]");
+    if (!button) return;
+    input.value = button.dataset.try;
+    render();
+    input.focus();
+  });
+  dialog.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
+
+  document.addEventListener("keydown", (event) => {
+    const typing = /^(input|textarea|select)$/i.test(event.target.tagName) || event.target.isContentEditable;
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (dialog.open) close(); else open();
+    } else if (event.key === "/" && !typing && !dialog.open) {
+      event.preventDefault();
+      open();
+    }
+  });
+  document.querySelectorAll("[data-palette]").forEach((button) => button.addEventListener("click", open));
+
+  // show the right modifier key
+  const mac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform);
+  document.querySelectorAll("[data-palette] kbd").forEach((kbd) => { kbd.textContent = mac ? "⌘K" : "Ctrl K"; });
+
+  window.deskmatPalette = { open };
+})();

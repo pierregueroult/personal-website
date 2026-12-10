@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>f0rge, a remote build cache for Rust monorepos. Noé Valmont</title>
+  <meta name="description" content="How f0rge took median CI time from 22 minutes to 4 minutes 10 by keying the cache on the resolved dependency graph.">
+  <link rel="canonical" href="https://noevalmont.dev/work/f0rge.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Noé Valmont">
+  <meta property="og:title" content="f0rge, a remote build cache for Rust monorepos. Noé Valmont">
+  <meta property="og:description" content="How f0rge took median CI time from 22 minutes to 4 minutes 10 by keying the cache on the resolved dependency graph.">
+  <meta property="og:url" content="https://noevalmont.dev/work/f0rge.html">
+  <meta property="og:image" content="https://noevalmont.dev/og/f0rge.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="f0rge, a remote build cache for Rust monorepos. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../vt.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span><span class="ruler__progress" id="progress"></span></div>
+  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
+  <div class="ruler-corner" aria-hidden="true">mm</div>
+
+  <header class="topbar">
+    <a class="mark" href="../index.html">noé valmont</a>
+    <nav aria-label="Sections">
+      <a href="index.html" aria-current="true">work</a>
+      <a href="../index.html#method">method</a>
+      <a href="../about.html">about</a>
+      <a href="../notes/index.html">notes</a>
+      <a href="../contact.html">contact</a>
+    </nav>
+    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
+    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
+  </header>
+
+  <main id="main" class="doc">
+    <a class="doc__back" href="index.html">back to all work</a>
+    <p class="doc__ref">part A-01 / case study / 2026</p>
+    <h1 class="doc__title">f0rge: a build cache that trusts the graph, not the lockfile</h1>
+    <p class="doc__dek">Our Rust monorepo spent more time compiling in CI than engineers spent reviewing. f0rge made builds fast by changing one thing: what a cache key means.</p>
+    <dl class="doc__meta">
+      <div><dt>role</dt><dd>Design and build, solo</dd></div>
+      <div><dt>reviewers</dt><dd>2 platform engineers</dd></div>
+      <div><dt>timeline</dt><dd>5 months, 2025 to 2026</dd></div>
+      <div><dt>stack</dt><dd>Rust, S3, Bazel remote API</dd></div>
+      <div><dt>status</dt><dd>In production, 140 builds a day</dd></div>
+    </dl>
+
+    <section class="result" aria-label="Headline result">
+      <p class="result__num"><span data-count="4.17" data-format="time">04:10</span><small>median CI time, was 22:00</small></p>
+      <figure class="dim" aria-label="Median CI time before and after">
+        <div class="dim__row"><span class="dim__label">before</span><div class="dim__bar" style="--v: 1"><span>22:00</span></div></div>
+        <div class="dim__row dim__row--after"><span class="dim__label">after</span><div class="dim__bar" style="--v: .19"><span>04:10</span></div></div>
+        <figcaption>median over 30 days, min:s</figcaption>
+      </figure>
+    </section>
+
+    <div class="doc__body prose">
+      <nav class="toc" aria-label="On this page">
+        <p>on this page</p>
+        <ol>
+          <li><a href="#problem">The problem</a></li>
+          <li><a href="#constraints">Constraints</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#key">The cache key</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#agents">Where agents helped</a></li>
+          <li><a href="#again">What I'd change</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="problem">The problem</h2>
+      <p>Forty-one crates, one workspace, and a CI that rebuilt most of them on every push. The existing cache keyed artifacts on <code>Cargo.lock</code> plus the toolchain version. Touch the lockfile for any reason, even a dev dependency of an unrelated crate, and every key changed at once.</p>
+      <p>The result was a cache that worked on Tuesdays. Hit rate hovered around 38 %, and the median pipeline took <strong>22 minutes</strong>.</p>
+      <aside class="sidenote"><span>38 % on a good week. Some weeks, 9 %.</span></aside>
+
+      <h2 id="constraints">Constraints</h2>
+      <ul>
+        <li>No change to how engineers run <code>cargo build</code> locally.</li>
+        <li>Correctness over speed: a wrong cache hit ships a wrong binary.</li>
+        <li>Storage on plain S3, no new database to operate.</li>
+        <li>Rollback by deleting one line of CI config.</li>
+      </ul>
+
+      <h2 id="architecture">Architecture</h2>
+      <p>f0rge sits between the CI runner and the compiler. Before each crate compiles, it computes a key from what the crate actually depends on, asks the cache, and either downloads the artifact or compiles and uploads it.</p>
+      <figure class="diagram wide" aria-label="Architecture: CI runner, f0rge client, graph hasher, cache API and S3">
+        <svg viewBox="0 0 900 380" role="img">
+          <rect class="dg-zone" x="20" y="40" width="420" height="300"/>
+          <text class="dg-small" x="36" y="64">CI runner</text>
+          <rect class="dg-box" x="50" y="90" width="160" height="64"/><text class="dg-label" x="66" y="128">cargo build</text>
+          <rect class="dg-box dg-box--hot" x="250" y="90" width="160" height="64"/><text class="dg-label" x="266" y="128">f0rge client</text>
+          <rect class="dg-box" x="250" y="230" width="160" height="64"/><text class="dg-label" x="266" y="260">graph hasher</text><text class="dg-small" x="266" y="280">blake3, per crate</text>
+          <rect class="dg-zone" x="500" y="40" width="380" height="300"/>
+          <text class="dg-small" x="516" y="64">cache service</text>
+          <rect class="dg-box" x="540" y="90" width="150" height="64"/><text class="dg-label" x="556" y="128">cache API</text>
+          <rect class="dg-box" x="540" y="230" width="150" height="64"/><text class="dg-label" x="556" y="268">S3 bucket</text>
+          <rect class="dg-box" x="730" y="90" width="130" height="64"/><text class="dg-label" x="746" y="128">audit log</text>
+
+          <path class="dg-wire" d="M210 122 H244"/><path class="dg-head" d="M250 122 l-9 -5 v10z"/>
+          <path class="dg-wire" d="M330 154 V224"/><path class="dg-head" d="M330 230 l-5 -9 h10z"/>
+          <path class="dg-wire dg-wire--hot" d="M410 112 H534"/><path class="dg-head dg-head--hot" d="M540 112 l-9 -5 v10z"/>
+          <text class="dg-small" x="430" y="102">GET /k/{hash}</text>
+          <path class="dg-wire" d="M534 136 H416"/><path class="dg-head" d="M410 136 l9 -5 v10z"/>
+          <text class="dg-small" x="424" y="156">artifact / 404</text>
+          <path class="dg-wire" d="M615 154 V224"/><path class="dg-head" d="M615 230 l-5 -9 h10z"/>
+          <path class="dg-wire" d="M690 122 H724"/><path class="dg-head" d="M730 122 l-9 -5 v10z"/>
+
+          <path class="pen" d="M800 250 C 770 240, 760 210, 790 172"/><path class="pen" d="M790 172 l-11 6 M790 172 l2 12"/>
+          <text class="dg-note" x="720" y="276">every hit is logged,</text>
+          <text class="dg-note" x="720" y="298">so a bad one is traceable</text>
+          <path class="pen" d="M150 300 C 190 330, 230 300, 244 268"/><path class="pen" d="M244 268 l-12 4 M244 268 l1 12"/>
+          <text class="dg-note" x="40" y="330">the whole trick lives here</text>
+        </svg>
+        <figcaption>fig. 1, where f0rge sits in a CI job</figcaption>
+      </figure>
+
+      <h2 id="key">The cache key</h2>
+      <p>The key is a hash of the <strong>resolved</strong> dependency graph for one crate: its own sources, the exact versions and features of everything it pulls in, the target triple and the compiler. Nothing else. A change to an unrelated crate's dev dependency no longer touches it.</p>
+      <div class="code">
+        <div class="code__bar"><span>f0rge/src/key.rs</span><button type="button" data-copy-code>copy</button></div>
+<pre><code><span class="k">pub fn</span> crate_key(<span class="n">node</span>: &amp;ResolvedCrate, <span class="n">env</span>: &amp;BuildEnv) -&gt; Key {
+    <span class="k">let mut</span> h = blake3::Hasher::new();
+    h.update(env.rustc_version.as_bytes());
+    h.update(env.target.as_bytes());
+    <span class="c">// sources first, in a stable order</span>
+    <span class="k">for</span> file <span class="k">in</span> node.sources_sorted() {
+        h.update(file.digest());
+    }
+    <span class="c">// then the resolved deps: name, version, enabled features</span>
+    <span class="k">for</span> dep <span class="k">in</span> node.deps_sorted() {
+        h.update(dep.key().as_bytes()); <span class="c">// recursive, memoized</span>
+    }
+    Key(h.finalize())
+}</code></pre>
+      </div>
+      <aside class="sidenote"><span>memoized, or hashing alone took 40 s</span></aside>
+      <p>Because each dependency's key feeds into its dependents, a change only invalidates the crates downstream of it. That is the whole idea; the rest is plumbing.</p>
+
+      <h2 id="results">Results</h2>
+      <table class="grid-table">
+        <thead><tr><th scope="col">metric, 30-day median</th><th scope="col">before</th><th scope="col">after</th></tr></thead>
+        <tbody>
+          <tr><td>CI pipeline time</td><td>22:00</td><td class="yes">04:10</td></tr>
+          <tr><td>cache hit rate</td><td>38 %</td><td class="yes">91 %</td></tr>
+          <tr><td>compute per month</td><td>1,900 runner hours</td><td class="yes">410 runner hours</td></tr>
+          <tr><td>wrong hits found</td><td>unknown</td><td class="yes">0, checked by the audit log</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="agents">Where agents helped</h2>
+      <p>Agents wrote the S3 client wrapper, the property tests' generators and most of the CLI. I wrote the key function and the invalidation rules by hand, and reviewed every generated line against a spec I wrote first.</p>
+      <blockquote>The part that decides correctness is forty lines long. I wanted to be the one who could explain every one of them.</blockquote>
+
+      <h2 id="again">What I'd change</h2>
+      <p>I would add the audit log on day one instead of month three. Until it existed, nobody fully trusted a cache hit, and trust was the real bottleneck.</p>
+
+      <nav class="next wide" aria-label="Next project">
+        <span>next part, A-02</span>
+        <a href="index.html#qu1et">qu1et, alert deduplication</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="cartouche" aria-label="Page information">
+    <div class="cartouche__name">noé valmont</div>
+    <div class="cartouche__rev">rev 2027</div>
+    <div class="cartouche__sheet">part A-01, <span id="sheet-t">f0rge</span></div>
+  </footer>
+  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
+  <script src="../app.js" defer></script>
+  <script src="../palette.js" defer></script>
+  <script src="../motion.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About and résumé. Noé Valmont</title>
+  <meta name="description" content="Noé Valmont, backend and platform engineer in Nantes. Experience, skills, education and recommendations, printable as an A4 résumé.">
+  <link rel="canonical" href="https://noevalmont.dev/about.html">
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="Noé Valmont">
+  <meta property="og:title" content="About and résumé. Noé Valmont">
+  <meta property="og:description" content="Noé Valmont, backend and platform engineer in Nantes. Experience, skills, education and recommendations, printable as an A4 résumé.">
+  <meta property="og:url" content="https://noevalmont.dev/about.html">
+  <meta property="og:image" content="https://noevalmont.dev/og/about.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="About and résumé. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="vt.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-about">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
+  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
+  <div class="ruler-corner" aria-hidden="true">mm</div>
+
+  <header class="topbar">
+    <a class="mark" href="index.html">noé valmont</a>
+    <nav aria-label="Site">
+      <a href="work/index.html">work</a>
+      <a href="index.html#method">method</a>
+      <a href="about.html" aria-current="true">about</a>
+      <a href="notes/index.html">notes</a>
+      <a href="contact.html">contact</a>
+    </nav>
+    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
+    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
+  </header>
+
+  <main id="main" class="doc doc--about">
+    <!-- printed résumé header, only on paper -->
+    <p class="print-only print-head">Résumé, Noé Valmont, rev 2027. Live version: noevalmont.dev/about</p>
+
+    <!-- profile card -->
+    <section class="profile" aria-labelledby="name">
+      <div class="profile__banner" aria-hidden="true">
+        <svg class="profile__dim" viewBox="0 0 1000 60" preserveAspectRatio="none">
+          <path class="dg-wire" d="M8 30 H992"/><path class="dg-wire" d="M8 14 V46 M992 14 V46"/>
+          <path class="dg-head" d="M8 30 l12 -6 v12z"/><path class="dg-head" d="M992 30 l-12 -6 v12z"/>
+        </svg>
+        <span class="profile__dimlabel">1 engineer, 4 years, 9 services in production</span>
+      </div>
+      <div class="profile__row">
+        <div class="avatar" aria-hidden="true">
+          <span>NV</span>
+          <svg viewBox="0 0 140 140"><path class="pen" d="M70 8 C 112 6, 134 36, 132 72 C 130 110, 100 134, 66 132 C 30 130, 6 104, 8 68 C 10 34, 34 10, 76 12"/></svg>
+          <span class="avatar__note">no photo yet, the work is the face</span>
+        </div>
+        <div class="profile__id">
+          <p class="hero__status"><span class="dot"></span>Open to backend and platform roles from September 2027</p>
+          <h1 class="profile__name" id="name">Noé Valmont</h1>
+          <p class="profile__headline">Backend and platform engineer. Rust, Postgres, CI. I work with coding agents every day and keep the decisions.</p>
+          <p class="profile__meta"><span>Nantes, France</span><span>French, English</span><span>Apprentice at Hôtel Brumelonde Group</span></p>
+          <div class="profile__actions">
+            <button class="copy" type="button" data-print>Print résumé</button>
+            <a class="ghost" href="mailto:hello@noevalmont.dev">Email me</a>
+            <a class="ghost" href="#">GitHub</a>
+            <a class="ghost" href="#">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+      <dl class="profile__stats">
+        <div><dt>years shipping</dt><dd data-count="4">4</dd></div>
+        <div><dt>services in production</dt><dd data-count="9">9</dd></div>
+        <div><dt>upstream PRs merged</dt><dd data-count="37">37</dd></div>
+        <div><dt>CI minutes saved a month</dt><dd data-count="89000" data-format="compact">89k</dd></div>
+      </dl>
+    </section>
+
+    <!-- summary -->
+    <section class="about-block" aria-labelledby="h-about">
+      <h2 class="about-block__title" id="h-about"><span>01</span>About</h2>
+      <div class="prose">
+        <p>I build the parts of a product that must not fail quietly: queues, ledgers, caches, deploy pipelines. I like problems where the correct answer and the fast answer are different, and the job is to make them the same.</p>
+        <p>Since 2025 I have worked with coding agents every day. They write a lot of my boilerplate and almost none of my decisions. I write specs first, I review every diff, and I keep <span class="underlined">the data model, money and auth</span> for myself.</p>
+      </div>
+    </section>
+
+    <!-- experience timeline -->
+    <section class="about-block" aria-labelledby="h-exp">
+      <h2 class="about-block__title" id="h-exp"><span>02</span>Experience</h2>
+      <div class="timeline">
+        <div class="timeline__year" aria-hidden="true"><span class="timeline__odometer">2027</span></div>
+        <ol class="timeline__list">
+          <li class="role" data-year="2025">
+            <span class="role__node" aria-hidden="true"></span>
+            <div class="role__logo" aria-hidden="true">HB</div>
+            <div class="role__body">
+              <h3>Hôtel Brumelonde Group</h3>
+              <p class="role__where">Apprenticeship, Nantes, hybrid. Sep 2025, now, 1 yr 4 mo</p>
+              <ol class="role__steps">
+                <li>
+                  <h4>Backend engineer, apprentice</h4>
+                  <p class="role__period">Mar 2026, now</p>
+                  <ul>
+                    <li>Own payment reconciliation for 14 hotels: <strong>0 unmatched payouts</strong> since June.</li>
+                    <li>Moved the booking engine's job queue from Redis to Postgres, with replay.</li>
+                    <li>On-call one week in five; wrote 6 of the team's 11 runbooks.</li>
+                  </ul>
+                </li>
+                <li>
+                  <h4>Junior developer, apprentice</h4>
+                  <p class="role__period">Sep 2025, Feb 2026</p>
+                  <ul>
+                    <li>Rebuilt the availability API's caching, p95 from 840 ms to 120 ms.</li>
+                  </ul>
+                </li>
+              </ol>
+              <p class="chips"><span>Rust</span><span>TypeScript</span><span>Postgres</span><span>NATS</span><span>Kubernetes</span></p>
+            </div>
+          </li>
+          <li class="role" data-year="2024">
+            <span class="role__node" aria-hidden="true"></span>
+            <div class="role__logo" aria-hidden="true">ML</div>
+            <div class="role__body">
+              <h3>Marnegrise Labs</h3>
+              <p class="role__where">Internship, Rennes, on site. Apr 2024, Aug 2024, 5 mo</p>
+              <h4>Platform engineering intern</h4>
+              <ul>
+                <li>Built the first version of the CI build cache that became <a href="work/f0rge.html">f0rge</a>.</li>
+                <li>Median pipeline from 22 to 4 minutes, 1,500 runner hours saved a month.</li>
+              </ul>
+              <p class="chips"><span>Rust</span><span>Bazel remote API</span><span>S3</span><span>GitHub Actions</span></p>
+            </div>
+          </li>
+          <li class="role" data-year="2022">
+            <span class="role__node" aria-hidden="true"></span>
+            <div class="role__logo" aria-hidden="true">FL</div>
+            <div class="role__body">
+              <h3>Freelance</h3>
+              <p class="role__where">Self-employed, remote. Jun 2022, Mar 2024, 1 yr 10 mo</p>
+              <h4>Web developer</h4>
+              <ul>
+                <li>Twelve sites for small businesses; three still run untouched, two years later.</li>
+                <li>Learned to quote, to say no, and to write a contract.</li>
+              </ul>
+              <p class="chips"><span>TypeScript</span><span>Astro</span><span>Go</span></p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- skills, measured -->
+    <section class="about-block" aria-labelledby="h-skills">
+      <h2 class="about-block__title" id="h-skills"><span>03</span>Skills, measured</h2>
+      <div>
+        <p class="about-block__lede">Years of real use, not stars. Yellow means it has run in production under my name.</p>
+        <ol class="skills">
+          <li class="skill skill--prod" style="--v: .95"><span class="skill__name">Postgres</span><span class="skill__bar"></span><span class="skill__val">3.8 yr, prod</span></li>
+          <li class="skill skill--prod" style="--v: .8"><span class="skill__name">TypeScript</span><span class="skill__bar"></span><span class="skill__val">3.2 yr, prod</span></li>
+          <li class="skill skill--prod" style="--v: .65"><span class="skill__name">Rust</span><span class="skill__bar"></span><span class="skill__val">2.6 yr, prod</span></li>
+          <li class="skill skill--prod" style="--v: .5"><span class="skill__name">Kubernetes</span><span class="skill__bar"></span><span class="skill__val">2.0 yr, prod</span></li>
+          <li class="skill" style="--v: .45"><span class="skill__name">Go</span><span class="skill__bar"></span><span class="skill__val">1.8 yr, side</span></li>
+          <li class="skill" style="--v: .2"><span class="skill__name">TLA+</span><span class="skill__bar"></span><span class="skill__val">0.8 yr, learning</span></li>
+        </ol>
+        <p class="skills__scale" aria-hidden="true"><span></span><span class="skills__ticks"><span style="left: 0">0</span><span style="left: 25%">1 yr</span><span style="left: 50%">2</span><span style="left: 75%">3</span><span style="left: 100%">4</span></span><span></span></p>
+      </div>
+    </section>
+
+    <!-- recommendations -->
+    <section class="about-block" aria-labelledby="h-rec">
+      <h2 class="about-block__title" id="h-rec"><span>04</span>Recommendations</h2>
+      <div class="quotes">
+        <figure class="quote" data-tilt>
+          <blockquote>Noé is the apprentice who asked why our payout job was idempotent "by luck". Two weeks later it was idempotent by design, with a test that proved it.</blockquote>
+          <figcaption><strong>Camille Ardenne</strong>Staff engineer, Hôtel Brumelonde Group. Mentor since 2025.</figcaption>
+        </figure>
+        <figure class="quote" data-tilt>
+          <blockquote>He shipped a cache that the whole platform team now depends on, and the audit log he added is why we trust it.</blockquote>
+          <figcaption><strong>Yanis Morvaut</strong>Platform lead, Marnegrise Labs. Managed Noé in 2024.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- education, languages, licenses -->
+    <section class="about-block" aria-labelledby="h-edu">
+      <h2 class="about-block__title" id="h-edu"><span>05</span>Education and more</h2>
+      <dl class="facts">
+        <div><dt>education</dt><dd><strong>École Vaulnaire</strong>, BSc then MSc computer science, distributed systems track. 2022, 2027. Thesis: replayable job queues on Postgres.</dd></div>
+        <div><dt>languages</dt><dd>French, native. English, professional (C1).</dd></div>
+        <div><dt>licenses</dt><dd>Certified Kubernetes Administrator, 2026.</dd></div>
+        <div><dt>outside work</dt><dd>Climbing, film photography, and fixing old mechanical keyboards.</dd></div>
+      </dl>
+    </section>
+
+    <nav class="next" aria-label="Next">
+      <span>see it in practice</span>
+      <a href="work/f0rge.html">f0rge, the case study</a>
+    </nav>
+  </main>
+
+  <footer class="cartouche" aria-label="Page information">
+    <div class="cartouche__name">noé valmont</div>
+    <div class="cartouche__rev">rev 2027</div>
+    <div class="cartouche__sheet">record, <span id="sheet-t">about and résumé</span></div>
+  </footer>
+  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
+  <script src="app.js" defer></script>
+  <script src="palette.js" defer></script>
+  <script src="motion.js" defer></script>
+</body>
+</html>

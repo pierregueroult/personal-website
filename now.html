@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Now. Noé Valmont</title>
+  <meta name="description" content="What Noé Valmont is focused on this month, with every past revision kept and struck through.">
+  <link rel="canonical" href="https://noevalmont.dev/now.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Noé Valmont">
+  <meta property="og:title" content="Now. Noé Valmont">
+  <meta property="og:description" content="What Noé Valmont is focused on this month, with every past revision kept and struck through.">
+  <meta property="og:url" content="https://noevalmont.dev/now.html">
+  <meta property="og:image" content="https://noevalmont.dev/og/now.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Now. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="vt.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
+  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
+  <div class="ruler-corner" aria-hidden="true">mm</div>
+
+  <header class="topbar">
+    <a class="mark" href="index.html">noé valmont</a>
+    <nav aria-label="Site">
+      <a href="work/index.html">work</a>
+      <a href="index.html#method">method</a>
+      <a href="about.html">about</a>
+      <a href="notes/index.html">notes</a>
+      <a href="contact.html">contact</a>
+    </nav>
+    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
+    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
+  </header>
+
+  <main id="main" class="doc doc--now">
+    <div class="now-head">
+      <div>
+        <p class="doc__ref">now / revision D / <span data-since="2026-12-01">updated 2026-12-01</span></p>
+        <h1 class="doc__title">Now</h1>
+        <p class="doc__dek">What I'm pointed at this month. Every older revision stays below, struck through where it's done, because the history is the interesting part.</p>
+      </div>
+      <div class="stamp" aria-label="Revision D, approved 2026-12-01">
+        <span class="stamp__rev">rev D</span>
+        <span class="stamp__date">2026-12-01</span>
+        <span class="stamp__by">approved, n.v.</span>
+      </div>
+    </div>
+
+    <!-- the current revision -->
+    <section class="rev-now" aria-labelledby="h-current">
+      <h2 class="visually-hidden" id="h-current">Current revision</h2>
+      <dl class="now-list">
+        <div>
+          <dt>building</dt>
+          <dd>
+            <p>A replayable job queue on Postgres, for my thesis. Jobs can be re-run from any point in their history without running a side effect twice.</p>
+            <div class="gauge" style="--v: .62" role="img" aria-label="Thesis 62 percent done"><span class="gauge__bar"></span><span class="gauge__label">chapter 3 of 5, 62 %</span></div>
+          </dd>
+        </div>
+        <div>
+          <dt>reading</dt>
+          <dd>
+            <p><em>Designing Data-Intensive Applications</em>, second edition. Slowly, with a pencil.</p>
+            <div class="gauge" style="--v: .34" role="img" aria-label="Book 34 percent read"><span class="gauge__bar"></span><span class="gauge__label">page 212 of 620</span></div>
+          </dd>
+        </div>
+        <div>
+          <dt>learning</dt>
+          <dd><p>TLA+. Last week my first spec found a real bug: two workers could claim the same job after a lock timeout. It was in the code too.</p></dd>
+        </div>
+        <div>
+          <dt>looking for</dt>
+          <dd><p>A backend or platform team from September 2027, in Nantes or remote in Europe. <a href="about.html">Résumé</a>.</p></dd>
+        </div>
+        <div>
+          <dt>running</dt>
+          <dd><p>Recovering from my first marathon, 50 seconds over three hours, and building back towards another go at sub-3. <a href="off-the-desk.html">The numbers</a>.</p></dd>
+        </div>
+        <div>
+          <dt>where</dt>
+          <dd><p>Nantes, France. It's <span data-now-clock>--:--</span> here.</p></dd>
+        </div>
+        <div class="now-list__no">
+          <dt>not doing</dt>
+          <dd>
+            <p>No new side project until the thesis is handed in.</p>
+            <span class="note note--now" aria-hidden="true">
+              <svg viewBox="0 0 90 40"><path class="pen" d="M86 30 C 60 36, 30 30, 6 12"/><path class="pen" d="M6 12 l 13 2 M6 12 l 3 12"/></svg>
+              <span>hold me to it</span>
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- what changed, as a diff -->
+    <section class="about-block" aria-labelledby="h-diff">
+      <h2 class="about-block__title" id="h-diff"><span>diff</span>Since rev C</h2>
+      <div class="diff" role="group" aria-label="Changes since revision C">
+        <p class="diff__head">now.md, rev C → rev D</p>
+        <ol>
+          <li class="diff__del"><span aria-hidden="true">-</span>building: f0rge v2, remote execution</li>
+          <li class="diff__add"><span aria-hidden="true">+</span>building: replayable job queue, thesis</li>
+          <li class="diff__ctx"><span aria-hidden="true"> </span>reading: Designing Data-Intensive Applications</li>
+          <li class="diff__del"><span aria-hidden="true">-</span>learning: Kubernetes, for the CKA exam</li>
+          <li class="diff__add"><span aria-hidden="true">+</span>learning: TLA+</li>
+          <li class="diff__add"><span aria-hidden="true">+</span>not doing: new side projects</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- history -->
+    <section class="about-block" aria-labelledby="h-history">
+      <h2 class="about-block__title" id="h-history"><span>history</span>Older revisions</h2>
+      <div class="revs">
+        <details class="rev" open>
+          <summary><span class="rev__id">rev C</span><time datetime="2026-09-02">2026-09-02</time><span class="rev__sum">f0rge v2, the CKA, DDIA</span></summary>
+          <ul>
+            <li><span class="struck">Ship f0rge v2 with remote execution</span> <em class="rev__done">shipped in October</em></li>
+            <li><span class="struck">Pass the CKA</span> <em class="rev__done">passed, 2026-11-04</em></li>
+            <li>Read DDIA, second edition <em class="rev__open">still going</em></li>
+          </ul>
+        </details>
+        <details class="rev">
+          <summary><span class="rev__id">rev B</span><time datetime="2026-06-01">2026-06-01</time><span class="rev__sum">payouts, on-call, first note series</span></summary>
+          <ul>
+            <li><span class="struck">Take over payment reconciliation at work</span> <em class="rev__done">0 unmatched since June</em></li>
+            <li><span class="struck">Join the on-call rotation</span> <em class="rev__done">one week in five</em></li>
+            <li><span class="struck">Write the "agents in the loop" series</span> <em class="rev__done">3 notes</em></li>
+          </ul>
+        </details>
+        <details class="rev">
+          <summary><span class="rev__id">rev A</span><time datetime="2026-03-01">2026-03-01</time><span class="rev__sum">the apprenticeship, this site</span></summary>
+          <ul>
+            <li><span class="struck">Settle into the apprenticeship</span> <em class="rev__done">promoted in March</em></li>
+            <li><span class="struck">Rebuild this site by hand</span> <em class="rev__done">you're on it</em></li>
+            <li>Learn to like the split keyboard <em class="rev__open">mostly</em></li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <p class="feed">This is a <a href="https://nownownow.com/about">now page</a>. I update it about once a quarter, when the answer to "what are you working on?" changes.</p>
+
+    <nav class="next" aria-label="Next">
+      <span>the tools behind it</span>
+      <a href="uses.html">Uses, the desk exploded</a>
+    </nav>
+  </main>
+
+  <footer class="cartouche" aria-label="Page information">
+    <div class="cartouche__name">noé valmont</div>
+    <div class="cartouche__rev">rev D</div>
+    <div class="cartouche__sheet">revision log, <span id="sheet-t">now</span></div>
+  </footer>
+  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
+  <script src="app.js" defer></script>
+  <script src="palette.js" defer></script>
+  <script src="motion.js" defer></script>
+  <script src="now.js" defer></script>
+</body>
+</html>

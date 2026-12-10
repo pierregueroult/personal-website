@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact. Noé Valmont</title>
+  <meta name="description" content="Write to Noé Valmont, backend engineer in Nantes: a job, a freelance build, a talk, or just hello.">
+  <link rel="canonical" href="https://noevalmont.dev/contact.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Noé Valmont">
+  <meta property="og:title" content="Contact. Noé Valmont">
+  <meta property="og:description" content="Write to Noé Valmont, backend engineer in Nantes: a job, a freelance build, a talk, or just hello.">
+  <meta property="og:url" content="https://noevalmont.dev/contact.html">
+  <meta property="og:image" content="https://noevalmont.dev/og/contact.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Contact. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="vt.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
+  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
+  <div class="ruler-corner" aria-hidden="true">mm</div>
+
+  <header class="topbar">
+    <a class="mark" href="index.html">noé valmont</a>
+    <nav aria-label="Site">
+      <a href="work/index.html">work</a>
+      <a href="index.html#method">method</a>
+      <a href="about.html">about</a>
+      <a href="notes/index.html">notes</a>
+      <a href="contact.html" aria-current="true">contact</a>
+    </nav>
+    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
+    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
+  </header>
+
+  <main id="main" class="doc doc--contact">
+    <p class="doc__ref">form CR-1 / change request / open</p>
+    <h1 class="doc__title">Contact</h1>
+    <p class="doc__dek">Every change to a system starts with a request. This one starts with yours: fill in what you can, and I'll read it within two working days.</p>
+
+    <div class="contact-layout">
+      <form class="cr-form" id="cr-form" novalidate aria-labelledby="h-form">
+        <div class="cr-form__head">
+          <h2 id="h-form">Change request</h2>
+          <p class="cr-form__ref">ref <output data-cr-ref>CR-2026-····</output></p>
+        </div>
+
+        <div class="cr-row cr-row--two">
+          <div class="cr-field">
+            <label for="cr-name">01 / from</label>
+            <input id="cr-name" name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Your name">
+            <p class="cr-error" id="cr-name-err" hidden>A name, so I know who to answer.</p>
+          </div>
+          <div class="cr-field">
+            <label for="cr-email">02 / reply to</label>
+            <input id="cr-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@company.eu">
+            <p class="cr-error" id="cr-email-err" hidden>An email address I can reply to.</p>
+          </div>
+        </div>
+
+        <fieldset class="cr-field cr-types">
+          <legend>03 / type of change</legend>
+          <div class="cr-types__grid">
+          <label class="cr-type"><input type="radio" name="type" value="A job" checked><span class="cr-type__k">job</span><span class="cr-type__d">A backend or platform role, from Sept. 2027</span></label>
+          <label class="cr-type"><input type="radio" name="type" value="A freelance build"><span class="cr-type__k">build</span><span class="cr-type__d">A short freelance project, evenings and weekends</span></label>
+          <label class="cr-type"><input type="radio" name="type" value="A talk"><span class="cr-type__k">talk</span><span class="cr-type__d">A meetup, a podcast, a school</span></label>
+          <label class="cr-type"><input type="radio" name="type" value="Just hello"><span class="cr-type__k">hello</span><span class="cr-type__d">No agenda, that's fine too</span></label>
+          </div>
+        </fieldset>
+
+        <div class="cr-field">
+          <label for="cr-context">04 / context</label>
+          <textarea id="cr-context" name="context" rows="6" required maxlength="1500" placeholder="What's the system, what's wrong with it, and what would better look like?" aria-describedby="cr-count"></textarea>
+          <p class="cr-meta"><span id="cr-count" data-cr-count>0 / 1,500</span></p>
+          <p class="cr-error" id="cr-context-err" hidden>A sentence or two of context, please.</p>
+        </div>
+
+        <div class="cr-field">
+          <label for="cr-when">05 / needed by</label>
+          <select id="cr-when" name="when">
+            <option>No rush</option>
+            <option>This quarter</option>
+            <option>This month</option>
+            <option>It's on fire</option>
+          </select>
+        </div>
+
+        <div class="cr-submit">
+          <button class="cr-button" type="submit">Submit for review</button>
+          <p class="cr-hint">This opens your mail app with the request filled in. Nothing is sent from this page, and nothing is stored.</p>
+        </div>
+
+        <div class="cr-stamp" aria-hidden="true">
+          <span class="cr-stamp__top">received</span>
+          <span class="cr-stamp__ref" data-cr-stamp-ref>CR-2026-0000</span>
+          <span class="cr-stamp__by">n.v., Nantes</span>
+        </div>
+        <p class="cr-done" role="status" data-cr-done></p>
+      </form>
+
+      <aside class="contact-side" aria-label="Other ways to reach me">
+        <section>
+          <h2>Or skip the form</h2>
+          <p class="contact-side__mail">hello@noevalmont.dev</p>
+          <button class="kbd-btn" type="button" data-copy="hello@noevalmont.dev">Copy email</button>
+        </section>
+        <section>
+          <h2>Service level</h2>
+          <dl class="contact-slo">
+            <div><dt>first reply</dt><dd>under 2 working days</dd></div>
+            <div><dt>met last quarter</dt><dd>47 of 48 emails</dd></div>
+            <div><dt>my time now</dt><dd><span data-now-clock>--:--</span> in Nantes</dd></div>
+          </dl>
+          <span class="note note--slo" aria-hidden="true">
+            <svg viewBox="0 0 90 40"><path class="pen" d="M86 8 C 60 2, 30 10, 8 30"/><path class="pen" d="M8 30 l 3 -13 M8 30 l 13 -3"/></svg>
+            <span>the one I missed was in August</span>
+          </span>
+        </section>
+        <section>
+          <h2>Elsewhere</h2>
+          <ul class="contact-links">
+            <li><a href="#">GitHub</a><span>code, mostly Rust and Go</span></li>
+            <li><a href="#">LinkedIn</a><span>the formal version</span></li>
+            <li><a href="notes/index.html">Notes</a><span>long-form, about once a month</span></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <section class="about-block" aria-labelledby="h-next">
+      <h2 class="about-block__title" id="h-next"><span>workflow</span>What happens next</h2>
+      <ol class="cr-flow">
+        <li><span>1</span><b>Received</b><p>Your mail lands in an inbox I only use for this site.</p></li>
+        <li><span>2</span><b>Read</b><p>Within two working days, usually the same evening.</p></li>
+        <li><span>3</span><b>Answered</b><p>A real reply, even when the answer is no. Especially then.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="cartouche" aria-label="Page information">
+    <div class="cartouche__name">noé valmont</div>
+    <div class="cartouche__rev">form CR-1</div>
+    <div class="cartouche__sheet">change request, <span id="sheet-t">contact</span></div>
+  </footer>
+  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
+  <script src="app.js" defer></script>
+  <script src="palette.js" defer></script>
+  <script src="motion.js" defer></script>
+  <script src="now.js" defer></script>
+  <script src="contact.js" defer></script>
+</body>
+</html>

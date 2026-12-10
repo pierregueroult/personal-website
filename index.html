@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noé Valmont, software engineer</title>
+  <meta name="description" content="Noé Valmont designs and builds backend systems and developer tools, with agents in the loop and a human signing off.">
+  <link rel="canonical" href="https://noevalmont.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Noé Valmont">
+  <meta property="og:title" content="Noé Valmont, software engineer">
+  <meta property="og:description" content="Noé Valmont designs and builds backend systems and developer tools, with agents in the loop and a human signing off.">
+  <meta property="og:url" content="https://noevalmont.dev/">
+  <meta property="og:image" content="https://noevalmont.dev/og/home.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Noé Valmont, software engineer, on a green cutting mat with rulers and a yellow pen note">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="vt.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text version for agents">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- rulers: the mat's edges, with markers that follow the pointer -->
+  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
+  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
+  <div class="ruler-corner" aria-hidden="true">mm</div>
+
+  <header class="topbar">
+    <a class="mark" href="#top">noé valmont</a>
+    <nav aria-label="Sections">
+      <a href="work/index.html">work</a>
+      <a href="#method">method</a>
+      <a href="about.html">about</a>
+      <a href="#notes">notes</a>
+      <a href="contact.html">contact</a>
+    </nav>
+    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
+    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
+  </header>
+
+  <main id="main">
+    <!-- 01 hero -->
+    <section class="sheet hero" id="top" data-sheet="01" data-title="cover">
+      <p class="hero__status"><span class="dot"></span>Open to backend and platform roles from September 2027</p>
+      <h1 class="hero__title">
+        <span class="hl">I design the <span class="circled">system</span>,</span>
+        <span class="hl"><span class="anchor">write the hard parts<span class="note note--hero-a" aria-hidden="true"><svg viewBox="0 0 90 40"><path class="pen" d="M86 28 C 60 34, 30 30, 6 14"/><path class="pen" d="M6 14 l 14 1 M6 14 l 5 13"/></svg><span>by hand, every day</span></span></span>,</span>
+        <span class="hl">and let agents do the typing.</span>
+      </h1>
+      <div class="hero__grid">
+        <dl class="spec">
+          <div><dt>role</dt><dd>Software engineer, backend and tooling</dd></div>
+          <div><dt>based</dt><dd>Nantes, France (UTC+1)</dd></div>
+          <div><dt>focus</dt><dd>Distributed systems, Postgres, developer tools</dd></div>
+          <div><dt>languages</dt><dd>Rust, TypeScript, Go, SQL</dd></div>
+          <div><dt>shipped</dt><dd>9 services in production, 3 open-source tools</dd></div>
+        </dl>
+        <p class="hero__lede">
+          Four years building the boring, critical parts: queues, ledgers, deploy pipelines.
+          I work with coding agents every day, and I treat their output the way I treat a junior's pull request:
+          <span class="underlined">read, tested, then merged</span>.
+        </p>
+      </div>
+      <a class="hero__scroll" href="#work">scroll to the work</a>
+    </section>
+
+    <!-- 02 work -->
+    <section class="sheet" id="work" data-sheet="02" data-title="selected work">
+      <header class="sheet__head">
+        <h2>Selected work</h2>
+        <p>Four projects, each with the problem, the decision that mattered, and what changed. <a href="work/index.html">All six drawers</a>.</p>
+      </header>
+      <div class="parts">
+        <article class="part part--wide" data-cursor="open part A-01">
+          <span class="crop" aria-hidden="true"></span>
+          <p class="part__ref">part A-01 / 2026</p>
+          <h3><a href="work/f0rge.html">f0rge</a></h3>
+          <p class="part__what">Remote build cache for Rust monorepos.</p>
+          <dl class="part__facts">
+            <div><dt>problem</dt><dd>CI builds took 22 minutes and cache hits were a coin flip.</dd></div>
+            <div><dt>decision</dt><dd>Content-addressed artifacts keyed on the resolved dependency graph, not on lockfiles.</dd></div>
+            <div><dt>result</dt><dd>Median CI time down to 4 min 10 s, hit rate 91 %.</dd></div>
+          </dl>
+          <figure class="dim" aria-label="Median CI time before and after">
+            <div class="dim__row"><span class="dim__label">before</span><div class="dim__bar" style="--v: 1"><span>22:00</span></div></div>
+            <div class="dim__row dim__row--after"><span class="dim__label">after</span><div class="dim__bar" style="--v: .19"><span>04:10</span></div></div>
+            <figcaption>median CI time, min:s</figcaption>
+          </figure>
+          <p class="part__stack">rust / s3 / bazel remote api</p>
+          <p class="part__links"><a href="work/f0rge.html">case study</a><a href="#">source</a></p>
+          <div class="note note--part" aria-hidden="true"><span>the one I'm proudest of</span>
+            <svg viewBox="0 0 80 50"><path class="pen" d="M6 6 C 30 10, 60 20, 70 44"/><path class="pen" d="M70 44 l -12 -6 M70 44 l 2 -13"/></svg>
+          </div>
+        </article>
+        <article class="part" data-cursor="open part A-02">
+          <span class="crop" aria-hidden="true"></span>
+          <p class="part__ref">part A-02 / 2025</p>
+          <h3>qu1et</h3>
+          <p class="part__what">Alert deduplication for Kubernetes clusters.</p>
+          <dl class="part__facts">
+            <div><dt>problem</dt><dd>On-call got 340 pages a week, most of them echoes.</dd></div>
+            <div><dt>result</dt><dd>41 pages a week, zero missed incidents over six months.</dd></div>
+          </dl>
+          <p class="part__stack">go / prometheus / k8s</p>
+          <p class="part__links"><a href="#">case study</a><a href="#">source</a></p>
+        </article>
+        <article class="part" data-cursor="open part A-03">
+          <span class="crop" aria-hidden="true"></span>
+          <p class="part__ref">part A-03 / 2025</p>
+          <h3>tally</h3>
+          <p class="part__what">Double-entry ledger service for a payments startup.</p>
+          <dl class="part__facts">
+            <div><dt>problem</dt><dd>Balances drifted by a few cents a day across services.</dd></div>
+            <div><dt>result</dt><dd>Every entry balanced by a database constraint. Drift: zero.</dd></div>
+          </dl>
+          <p class="part__stack">typescript / postgres / property tests</p>
+          <p class="part__links"><a href="#">case study</a></p>
+        </article>
+        <article class="part" data-cursor="open part A-04">
+          <span class="crop" aria-hidden="true"></span>
+          <p class="part__ref">part A-04 / 2024</p>
+          <h3>relay</h3>
+          <p class="part__what">Webhook delivery with retries you can replay.</p>
+          <dl class="part__facts">
+            <div><dt>problem</dt><dd>Lost webhooks, and no way to know which ones.</dd></div>
+            <div><dt>result</dt><dd>2.1 M deliveries a day, every failure replayable from a dashboard.</dd></div>
+          </dl>
+          <p class="part__stack">rust / nats / clickhouse</p>
+          <p class="part__links"><a href="#">case study</a><a href="#">source</a></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 method -->
+    <section class="sheet" id="method" data-sheet="03" data-title="method">
+      <header class="sheet__head">
+        <h2>How I work with agents</h2>
+        <p>Agents make me faster. They don't make the decisions. This is the loop every change goes through.</p>
+      </header>
+      <div class="flow-wrap">
+      <span class="flow__progress" aria-hidden="true"></span>
+      <ol class="flow">
+        <li><span class="flow__n">1</span><h3>Spec</h3><p>I write what the change must do and must never do, in plain words, before any code.</p></li>
+        <li><span class="flow__n">2</span><h3>Plan</h3><p>Small steps, each one testable on its own. I review the plan like a design doc.</p></li>
+        <li><span class="flow__n">3</span><h3>Run</h3><p>Agents work in parallel, one per isolated worktree. I write the parts that need judgment.</p></li>
+        <li><span class="flow__n">4</span><h3>Review</h3><p>I read every diff. Tests on money and auth logic are written before the code.</p></li>
+        <li><span class="flow__n">5</span><h3>Ship</h3><p>Behind a flag, watched for a day, then rolled out. Rollback is one command.</p></li>
+      </ol>
+      </div>
+      <div class="split">
+        <div>
+          <h3 class="label">What I delegate</h3>
+          <ul class="ticks">
+            <li>Boilerplate, migrations, test scaffolding</li>
+            <li>Exploring an unfamiliar codebase</li>
+            <li>First drafts of docs and changelogs</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="label">What I never delegate</h3>
+          <ul class="ticks ticks--no">
+            <li>Data models and public API shapes</li>
+            <li>Anything that moves money or touches auth</li>
+            <li>The decision to merge</li>
+          </ul>
+          <div class="note note--method" aria-hidden="true">
+            <svg viewBox="0 0 90 40"><path class="pen" d="M84 30 C 60 36, 30 30, 8 12"/><path class="pen" d="M8 12 l 13 2 M8 12 l 3 12"/></svg>
+            <span>non-negotiable</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 experience, as a bill of materials -->
+    <section class="sheet" id="experience" data-sheet="04" data-title="bill of materials">
+      <header class="sheet__head">
+        <h2>Experience</h2>
+        <p>Listed like a bill of materials: what each part is, where it came from, how long it has run.</p>
+      </header>
+      <div class="table-wrap">
+        <table class="bom">
+          <thead><tr><th scope="col">item</th><th scope="col">where</th><th scope="col">role</th><th scope="col">period</th><th scope="col">notes</th></tr></thead>
+          <tbody>
+            <tr><td>04</td><td>Hôtel Brumelonde Group</td><td>Backend engineer, apprentice</td><td>2025, now</td><td>Booking engine, payment reconciliation, on-call rotation</td></tr>
+            <tr><td>03</td><td>Marnegrise Labs</td><td>Platform intern</td><td>2024</td><td>Built the CI cache that became f0rge</td></tr>
+            <tr><td>02</td><td>Freelance</td><td>Web developer</td><td>2022, 2024</td><td>Twelve client sites, three still running untouched</td></tr>
+            <tr><td>01</td><td>École Vaulnaire</td><td>MSc computer science</td><td>2022, 2027</td><td>Distributed systems track, thesis on idempotent queues</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <a class="more" href="about.html">Full record, skills and recommendations</a>
+    </section>
+
+    <!-- 05 open source -->
+    <section class="sheet" id="activity" data-sheet="05" data-title="activity">
+      <header class="sheet__head">
+        <h2>In the open</h2>
+        <p>One square per day over the last year. Darker means more commits.</p>
+      </header>
+      <div class="heat" id="heat" role="img" aria-label="Commit activity over the last 52 weeks"></div>
+      <dl class="stats">
+        <div><dt>commits this year</dt><dd data-count="1284">1,284</dd></div>
+        <div><dt>merged upstream PRs</dt><dd data-count="37">37</dd></div>
+        <div><dt>projects maintained</dt><dd data-count="3">3</dd></div>
+        <div><dt>longest streak</dt><dd data-count="41" data-suffix=" days">41 days</dd></div>
+      </dl>
+    </section>
+
+    <!-- 06 notes -->
+    <section class="sheet" id="notes" data-sheet="06" data-title="notes">
+      <header class="sheet__head">
+        <h2>Notes</h2>
+        <p>Written when I learn something the hard way.</p>
+      </header>
+      <ul class="notes">
+        <li><a data-cursor="read, 9 min" href="notes/idempotency-keys.html"><time datetime="2026-11-18">2026-11-18</time><span class="notes__title">Idempotency keys are a schema decision</span><span class="notes__len">9 min</span></a></li>
+        <li><a data-cursor="read, 12 min" href="#"><time datetime="2026-10-02">2026-10-02</time><span class="notes__title">Reviewing 40 agent diffs a day without going numb</span><span class="notes__len">12 min</span></a></li>
+        <li><a data-cursor="read, 7 min" href="#"><time datetime="2026-08-21">2026-08-21</time><span class="notes__title">Postgres is a fine queue until it isn't</span><span class="notes__len">7 min</span></a></li>
+        <li><a data-cursor="read, 15 min" href="#"><time datetime="2026-06-11">2026-06-11</time><span class="notes__title">What 91 % cache hits actually took</span><span class="notes__len">15 min</span></a></li>
+        <li><a data-cursor="read, 6 min" href="#"><time datetime="2026-03-30">2026-03-30</time><span class="notes__title">Write the spec, then let the agent argue with it</span><span class="notes__len">6 min</span></a></li>
+      </ul>
+      <a class="more" href="notes/index.html">All 13 notes</a>
+    </section>
+
+    <!-- 07 stack and now -->
+    <section class="sheet" id="uses" data-sheet="07" data-title="stack and now">
+      <div class="two">
+        <div>
+          <header class="sheet__head"><h2>Stack</h2></header>
+          <dl class="uses">
+            <div><dt>daily</dt><dd>Rust, TypeScript, Go, SQL</dd></div>
+            <div><dt>data</dt><dd>Postgres, ClickHouse, NATS, Redis</dd></div>
+            <div><dt>infra</dt><dd>Kubernetes, Terraform, Nix, GitHub Actions</dd></div>
+            <div><dt>editor</dt><dd>Neovim, a terminal multiplexer, one agent per pane</dd></div>
+            <div><dt>hardware</dt><dd>A laptop, a split keyboard, a green cutting mat</dd></div>
+          </dl>
+          <a class="more" href="uses.html">The whole desk, exploded</a>
+        </div>
+        <div>
+          <header class="sheet__head"><h2>Now</h2><p class="now-date">Updated 2026-12-01</p></header>
+          <dl class="uses">
+            <div><dt>building</dt><dd>A replayable job queue on Postgres for my thesis</dd></div>
+            <div><dt>reading</dt><dd>Designing Data-Intensive Applications, second edition</dd></div>
+            <div><dt>learning</dt><dd>Formal specs with TLA+, slowly</dd></div>
+            <div><dt>looking for</dt><dd>A backend or platform team, from September 2027</dd></div>
+          </dl>
+          <a class="more" href="now.html">Now, with every past revision</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 contact -->
+    <section class="sheet contact" id="contact" data-sheet="08" data-title="contact">
+      <h2 class="contact__title">Let's build something that stays up.</h2>
+      <div class="contact__mail">
+        <a href="mailto:hello@noevalmont.dev">hello@noevalmont.dev</a>
+        <button class="copy" type="button" data-copy="hello@noevalmont.dev">Copy email</button>
+        <span class="note note--contact" aria-hidden="true">
+          <svg viewBox="0 0 90 40"><path class="pen" d="M86 28 C 60 34, 30 30, 6 14"/><path class="pen" d="M6 14 l 14 1 M6 14 l 5 13"/></svg>
+          <span>replies within 2 days</span>
+        </span>
+      </div>
+      <ul class="links">
+        <li><a href="#">GitHub</a></li>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="about.html">Résumé</a></li>
+        <li><a href="contact.html">Change request form</a></li>
+        <li><a href="colophon.html">Colophon</a></li>
+        <li><a href="#">RSS</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- title block, fixed like a drawing's cartouche -->
+  <footer class="cartouche" aria-label="Page information">
+    <div class="cartouche__name">noé valmont</div>
+    <div class="cartouche__rev">rev 2027</div>
+    <div class="cartouche__sheet">sheet <span id="sheet-n">01</span>/08, <span id="sheet-t">cover</span></div>
+    <div class="cartouche__colophon">Geist, Geist Mono, Architects Daughter. Hand-coded, no framework. <a href="colophon.html">Colophon</a></div>
+  </footer>
+
+  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
+  <script src="app.js" defer></script>
+  <script src="palette.js" defer></script>
+  <script src="motion.js" defer></script>
+</body>
+</html>
