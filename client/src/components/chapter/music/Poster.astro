@@ -1,0 +1,87 @@
+---
+// Chapter 03's figure: the Spotify library billed as a festival poster, drawn as a stage elevation.
+// An artist's name grows with the number of their songs I saved; the LED wall shows the albums of the
+// newest saves. Covers come from Spotify as they are: no crop, nothing over them, each linking to its
+// album, and Spotify's full white logo (public/music, as downloaded from its design guidelines) under
+// the figure, with clear space of half its icon's height.
+import { DAYS, HEADLINERS, MONTH, NORMANDY, SINCE, SONGS, WALL } from "../../../data/music";
+
+const n = (value: number): string => value.toLocaleString("en-GB");
+// the bill, tier by tier: the size of a name follows how many of their songs I kept
+const tier = (songs: number): string => (songs >= 20 ? "xl" : songs >= 12 ? "l" : songs >= 7 ? "m" : songs >= 5 ? "s" : "xs");
+// the Caen artists too small for the main bill play the side stage instead
+const bill = HEADLINERS.filter((artist) => !NORMANDY.includes(artist.name) || artist.songs >= 12);
+const side = HEADLINERS.filter((artist) => NORMANDY.includes(artist.name) && !bill.includes(artist));
+const tiers = ["xl", "l", "m", "s", "xs"].map((size) => bill.filter((artist) => tier(artist.songs) === size)).filter((row) => row.length);
+const top = HEADLINERS[0];
+---
+<figure class="fest">
+  <div class="fest__stage">
+    <svg class="fest__truss" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true">
+      <path class="ln" d="M0 6H1200M0 42H1200" />
+      <path class="tick" d={Array.from({ length: 40 }, (_, i) => `M${i * 30} ${i % 2 ? 6 : 42}L${(i + 1) * 30} ${i % 2 ? 42 : 6}`).join("")} />
+    </svg>
+    <div class="fest__wall">
+      <ul class="fest__covers" aria-label={`The ${WALL.length} albums of my latest saves, on Spotify`}>
+        {WALL.map((cover) => (
+          <li><a href={cover.url}><img src={cover.image} alt={`${cover.album}, ${cover.artist}`} width="300" height="300" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></a></li>
+        ))}
+      </ul>
+    </div>
+    <p class="fest__dim"><span>LED wall, the {WALL.length} albums I saved last</span></p>
+  </div>
+
+  <div class="fest__bill">
+    <p class="fest__title">Pierre's library, live since {SINCE}</p>
+    <ol class="fest__lineup">
+      {tiers.map((row) => (
+        <li class:list={["fest__row", `fest__row--${tier(row[0].songs)}`]}>
+          <ol>
+            {row.map((artist) => (
+              <li class:list={{ "is-local": NORMANDY.includes(artist.name) }}><a href={artist.url}>{artist.name}</a><sup>{artist.songs}</sup></li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ol>
+    <p class="fest__note" aria-hidden="true">headliner: {top.songs} of {n(SONGS)} songs</p>
+    {side.length > 0 && (
+      <p class="fest__side">
+        <span class="fest__side-pen" aria-hidden="true">la Normandieeee</span>
+        <span>side stage, Caen:</span>
+        {side.map((artist) => <a href={artist.url}>{artist.name}<sup>{artist.songs}</sup></a>)}
+      </p>
+    )}
+  </div>
+
+
+  <div class="fest__days">
+    {DAYS.map((day, i) => (
+      <section class="fest__day">
+        <h3>day {i + 1}<span>{day.year}</span></h3>
+        <p class="fest__day-facts">{n(day.songs)} songs, {n(Math.round(day.minutes / 60))} h</p>
+        <ol>
+          {day.artists.slice(0, 6).map((artist, j) => <li class:list={{ "is-top": j === 0 }}>{artist.name}<sup>{artist.songs}</sup></li>)}
+        </ol>
+      </section>
+    ))}
+  </div>
+
+  <div class="fest__repeat">
+    <p class="fest__repeat-title">on repeat this month</p>
+    <ol>
+      {MONTH.map((song) => (
+        <li>
+          <a href={song.cover.url}><img src={song.cover.image} alt={`${song.cover.album}, ${song.cover.artist}`} width="300" height="300" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></a>
+          <span><a href={song.url}>{song.title}</a><small>{song.artist}</small></span>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <figcaption>fig. 1, my Spotify library as a festival bill: a name's size follows how many of the artist's songs I saved, the figure beside it.</figcaption>
+  <p class="fest__credit">
+    <span>Covers, names and links from</span>
+    <a href="https://open.spotify.com" aria-label="Listen on Spotify"><img src="/music/spotify-logo.svg" alt="Spotify" width="96" height="26" /></a>
+  </p>
+</figure>

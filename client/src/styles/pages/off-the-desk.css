@@ -556,3 +556,67 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
 .shot__stamp span + span { font-weight: 400; font-size: 10px; }
 .shot__ask { font: 12px var(--mono); color: var(--pen); text-underline-offset: 3px; }
 .shot button:focus-visible, .shot a:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+
+/* ================================================================== chapter 03, music */
+/* the library as a festival bill: a stage in elevation, the line-up under it, a day per year */
+.fest { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.fest a { color: inherit; text-decoration: none; }
+.fest a:hover, .fest a:focus-visible { color: var(--pen); }
+.fest sup { padding-left: 4px; font: 400 11px var(--mono); color: var(--soft); vertical-align: super; }
+
+.fest__stage { display: grid; gap: 0; }
+.fest__truss { display: block; width: 100%; height: 40px; }
+.fest__truss .ln, .fest__truss .tick { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fest__truss .tick { stroke: var(--soft); opacity: .7; }
+/* the towers either side of the wall, braced */
+.fest__wall { padding: 12px 28px; border-inline: 20px solid transparent; border-image: repeating-linear-gradient(45deg, var(--major) 0 1px, transparent 1px 9px) 20; background: var(--mat-deep); }
+.fest__covers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fest__covers img, .fest__repeat img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.fest__covers a { display: block; border-radius: 4px; outline-offset: 3px; }
+.fest__dim { display: flex; align-items: center; gap: 12px; margin: 0; padding-top: 8px; border-top: 1px solid var(--line); font: 12px var(--mono); color: var(--soft); }
+.fest__dim::before, .fest__dim::after { content: ""; flex: 1; height: 1px; background: var(--soft); }
+
+.fest__bill { position: relative; display: grid; justify-items: center; gap: 16px; text-align: center; }
+.fest__title { margin: 0; font: 20px var(--hand); color: var(--pen); }
+.fest__lineup, .fest__lineup ol { margin: 0; padding: 0; list-style: none; }
+.fest__lineup { display: grid; gap: 10px; }
+.fest__row ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+.fest__row { font-family: var(--sans); line-height: 1.05; color: var(--ink); text-transform: uppercase; }
+.fest__row--xl { font-size: clamp(44px, 11vw, 112px); font-weight: 800; letter-spacing: -.03em; color: var(--pen); }
+.fest__row--l { font-size: clamp(28px, 5.5vw, 52px); font-weight: 750; letter-spacing: -.02em; }
+.fest__row--m { font-size: clamp(18px, 3vw, 28px); font-weight: 650; }
+.fest__row--s { font-size: clamp(15px, 2vw, 19px); font-weight: 550; color: var(--line); }
+.fest__row--xs { font-size: 13px; font-weight: 450; color: var(--soft); }
+.fest__row--xl sup { font-size: 14px; }
+.fest__note { margin: 0; font: 18px var(--hand); color: var(--pen); }
+
+/* the Caen artists: the pen underlines them on the bill, the smaller ones play a side stage */
+.fest__row li.is-local a { text-decoration: underline wavy var(--pen) 2px; text-underline-offset: .18em; }
+.fest__side { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 14px; margin: 0; font: 12px var(--mono); color: var(--soft); }
+.fest__side a { font: 600 15px var(--sans); text-transform: uppercase; color: var(--line); }
+.fest__side-pen { font: 20px var(--hand); color: var(--pen); transform: rotate(-4deg); }
+
+.fest__days { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--major); }
+.fest__day { display: grid; align-content: start; gap: 6px; padding: 12px 14px; border-right: 1px solid var(--major); border-bottom: 1px solid var(--major); }
+.fest__day h3 { display: flex; justify-content: space-between; margin: 0; font: 400 12px var(--mono); color: var(--soft); }
+.fest__day h3 span { color: var(--pen); }
+.fest__day-facts { margin: 0; font: 12px var(--mono); color: var(--soft); }
+.fest__day ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font: 14px/1.35 var(--sans); color: var(--line); }
+.fest__day li.is-top { font-weight: 700; color: var(--ink); text-transform: uppercase; }
+
+.fest__repeat { display: grid; gap: 10px; }
+.fest__repeat-title { margin: 0; font: 12px var(--mono); color: var(--soft); }
+.fest__repeat ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.fest__repeat li { display: grid; align-content: start; gap: 8px; }
+.fest__repeat li span { display: grid; gap: 2px; font: 13px/1.35 var(--sans); color: var(--ink); }
+.fest__repeat small { font: 12px var(--mono); color: var(--soft); }
+.fest figcaption { font: 12px var(--mono); color: var(--soft); }
+/* Spotify's credit: the full white logo, at least 70 px wide, clear of anything by half its icon */
+.fest__credit { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin: 0; font: 12px var(--mono); color: var(--soft); }
+.fest__credit a { display: block; }
+.fest__credit img { display: block; width: 96px; height: auto; }
+
+@media (min-width: 760px) {
+  .fest__covers { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .fest__wall { padding-inline: 48px; border-inline-width: 28px; }
+}

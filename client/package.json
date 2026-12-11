@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "test": "bun test",
     "activity": "bun tools/activity.ts",
+    "music": "bun --env-file=../.env tools/spotify.ts",
     "brand": "bun tools/brand.ts",
     "photos": "bun tools/photos.ts"
   },

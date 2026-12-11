@@ -1,0 +1,734 @@
+{
+  "taken": "2026-12-11",
+  "since": "March 2021",
+  "songs": 601,
+  "minutes": 1925,
+  "headliners": [
+    {
+      "name": "Martin Garrix",
+      "songs": 24,
+      "url": "https://open.spotify.com/artist/60d24wfXkVzDSfLS6hyCjZ"
+    },
+    {
+      "name": "David Guetta",
+      "songs": 17,
+      "url": "https://open.spotify.com/artist/1Cs0zKBU1kc0i8ypK3B9ai"
+    },
+    {
+      "name": "Sound Of Legend",
+      "songs": 17,
+      "url": "https://open.spotify.com/artist/3g9yyIlJ0sIunQWJLmIYhn"
+    },
+    {
+      "name": "Orelsan",
+      "songs": 14,
+      "url": "https://open.spotify.com/artist/4FpJcNgOvIpSBeJgRg3OfN"
+    },
+    {
+      "name": "Lomepal",
+      "songs": 9,
+      "url": "https://open.spotify.com/artist/1Yfe3ONJlioHys7jwHdfVm"
+    },
+    {
+      "name": "Brooks",
+      "songs": 8,
+      "url": "https://open.spotify.com/artist/4mHAu7NX2UNsnGXjviBD9e"
+    },
+    {
+      "name": "RandJess",
+      "songs": 8,
+      "url": "https://open.spotify.com/artist/6jZCC4zK2doZjBdXJhaRPJ"
+    },
+    {
+      "name": "THEODORT",
+      "songs": 8,
+      "url": "https://open.spotify.com/artist/6q87j1F6EtUxjlvkJNknFp"
+    },
+    {
+      "name": "Alesso",
+      "songs": 7,
+      "url": "https://open.spotify.com/artist/4AVFqumd2ogHFlRbKIjp1t"
+    },
+    {
+      "name": "Andrew Prahlow",
+      "songs": 7,
+      "url": "https://open.spotify.com/artist/0z4uBJEzO1dJy57Qk5UYt8"
+    },
+    {
+      "name": "Gringe",
+      "songs": 7,
+      "url": "https://open.spotify.com/artist/4oVERQ0AxzzQ4zip1nMKlt"
+    },
+    {
+      "name": "Monic",
+      "songs": 7,
+      "url": "https://open.spotify.com/artist/0sjlljpwKvjmgDHSvNKF3A"
+    },
+    {
+      "name": "Avicii",
+      "songs": 5,
+      "url": "https://open.spotify.com/artist/1vCWHaC5f2uS3yhpwWbIA6"
+    },
+    {
+      "name": "Bruno Mars",
+      "songs": 5,
+      "url": "https://open.spotify.com/artist/0du5cEVh5yTK9QJze8zA0C"
+    },
+    {
+      "name": "Fauve",
+      "songs": 5,
+      "url": "https://open.spotify.com/artist/3Qei3mnDY6LrmJK6sYJdxo"
+    },
+    {
+      "name": "John Summit",
+      "songs": 5,
+      "url": "https://open.spotify.com/artist/7kNqXtgeIwFtelmRjWv205"
+    },
+    {
+      "name": "Juice WRLD",
+      "songs": 5,
+      "url": "https://open.spotify.com/artist/4MCBfE4596Uoi2O4DtmEMz"
+    },
+    {
+      "name": "Justin Mylo",
+      "songs": 5,
+      "url": "https://open.spotify.com/artist/7MFJyevu6jq0shwDuVLymu"
+    },
+    {
+      "name": "Metro Boomin",
+      "songs": 5,
+      "url": "https://open.spotify.com/artist/0iEtIxbK0KxaSlF7G42ZOp"
+    },
+    {
+      "name": "Sawano Hiroyuki",
+      "songs": 5,
+      "url": "https://open.spotify.com/artist/0Riv2KnFcLZA3JSVryRg4y"
+    },
+    {
+      "name": "Calvin Harris",
+      "songs": 4,
+      "url": "https://open.spotify.com/artist/7CajNmpbOovFoOoasH2HaY"
+    },
+    {
+      "name": "Casseurs Flowters",
+      "songs": 4,
+      "url": "https://open.spotify.com/artist/5sXx89ZqVFOUKTl5g2uiST"
+    },
+    {
+      "name": "Cianboy",
+      "songs": 4,
+      "url": "https://open.spotify.com/artist/27CfqXC2gCyrSyUaHN01kO"
+    },
+    {
+      "name": "Daniel Balavoine",
+      "songs": 4,
+      "url": "https://open.spotify.com/artist/28IqYhzq3UU46bbY0mRgn7"
+    },
+    {
+      "name": "Daniel Pemberton",
+      "songs": 4,
+      "url": "https://open.spotify.com/artist/7LbEDjJKrmWoMcN3OpaNnR"
+    },
+    {
+      "name": "Jax Jones",
+      "songs": 4,
+      "url": "https://open.spotify.com/artist/4Q6nIcaBED8qUel8bBx6Cr"
+    },
+    {
+      "name": "Kevin Kiner",
+      "songs": 4,
+      "url": "https://open.spotify.com/artist/6krMKleBJfXYPdCP5q3ypW"
+    },
+    {
+      "name": "Matisse & Sadko",
+      "songs": 4,
+      "url": "https://open.spotify.com/artist/2QMCcKIPHnjQaPPgoEst88"
+    },
+    {
+      "name": "Mc Menor Do Alvorada",
+      "songs": 4,
+      "url": "https://open.spotify.com/artist/0ivrHNM8urVaCkgRX8rtKH"
+    },
+    {
+      "name": "Ashtion Bakes",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/28vf4TV8mhcpxlDVk9F1P5"
+    },
+    {
+      "name": "ASTOR",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/3My8e3DuKpRo0uhuIX5lpR"
+    },
+    {
+      "name": "aurelia",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/31Z6pYHEGH6ceO0kxLqG5t"
+    },
+    {
+      "name": "Bebe Rexha",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/64M6ah0SkkRsnPGtGiRAbb"
+    },
+    {
+      "name": "Central Cee",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/5H4yInM5zmHqpKIoMNAx4r"
+    },
+    {
+      "name": "deprezz",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/6fL5VGL0vinKQ5HOviw6iX"
+    },
+    {
+      "name": "Dimitri Vegas",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/2HkAI0YrEcgoR8QdaURqhO"
+    },
+    {
+      "name": "EZO CASSIDY",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/3tU6i3BfTCHHEHpFTfCljw"
+    },
+    {
+      "name": "h6itam",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/0exQbKNFd9pLmdIGycwmlf"
+    },
+    {
+      "name": "HARDSTYLE CVNT",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/3TKwur6G4Q6z57u2ePEvuX"
+    },
+    {
+      "name": "JVKE",
+      "songs": 3,
+      "url": "https://open.spotify.com/artist/164Uj4eKjl6zTBKfJLFKKK"
+    }
+  ],
+  "years": [
+    {
+      "year": 2021,
+      "songs": 89,
+      "minutes": 305,
+      "artists": [
+        {
+          "name": "Lomepal",
+          "songs": 5
+        },
+        {
+          "name": "Sawano Hiroyuki",
+          "songs": 5
+        },
+        {
+          "name": "Cianboy",
+          "songs": 4
+        },
+        {
+          "name": "Samuel Kim",
+          "songs": 3
+        },
+        {
+          "name": "AtinPiano",
+          "songs": 2
+        },
+        {
+          "name": "Justin Bieber",
+          "songs": 2
+        },
+        {
+          "name": "Lorenzo",
+          "songs": 2
+        },
+        {
+          "name": "Maroon 5",
+          "songs": 2
+        },
+        {
+          "name": "Michael Giacchino",
+          "songs": 2
+        },
+        {
+          "name": "Orelsan",
+          "songs": 2
+        },
+        {
+          "name": "313",
+          "songs": 1
+        },
+        {
+          "name": "ABBA",
+          "songs": 1
+        }
+      ]
+    },
+    {
+      "year": 2022,
+      "songs": 47,
+      "minutes": 147,
+      "artists": [
+        {
+          "name": "Lomepal",
+          "songs": 4
+        },
+        {
+          "name": "Fauve",
+          "songs": 3
+        },
+        {
+          "name": "Jax Jones",
+          "songs": 3
+        },
+        {
+          "name": "Brooks",
+          "songs": 2
+        },
+        {
+          "name": "Daniel Pemberton",
+          "songs": 2
+        },
+        {
+          "name": "Orelsan",
+          "songs": 2
+        },
+        {
+          "name": "AcesToAces",
+          "songs": 1
+        },
+        {
+          "name": "Bebe Rexha",
+          "songs": 1
+        },
+        {
+          "name": "Billie Eilish",
+          "songs": 1
+        },
+        {
+          "name": "CyYu",
+          "songs": 1
+        },
+        {
+          "name": "David Guetta",
+          "songs": 1
+        },
+        {
+          "name": "David Kushner",
+          "songs": 1
+        }
+      ]
+    },
+    {
+      "year": 2023,
+      "songs": 23,
+      "minutes": 64,
+      "artists": [
+        {
+          "name": "Kevin Kiner",
+          "songs": 3
+        },
+        {
+          "name": "Mastu",
+          "songs": 2
+        },
+        {
+          "name": "SHADXWBXRN",
+          "songs": 2
+        },
+        {
+          "name": "ARCHEZ",
+          "songs": 1
+        },
+        {
+          "name": "BABY SKRT",
+          "songs": 1
+        },
+        {
+          "name": "beabadoobee",
+          "songs": 1
+        },
+        {
+          "name": "Bone Thugs-N-Harmony",
+          "songs": 1
+        },
+        {
+          "name": "David Kushner",
+          "songs": 1
+        },
+        {
+          "name": "dolo2000",
+          "songs": 1
+        },
+        {
+          "name": "Fast & Furious: The Fast Saga",
+          "songs": 1
+        },
+        {
+          "name": "FOREVER YANNY",
+          "songs": 1
+        },
+        {
+          "name": "HXVSAGE",
+          "songs": 1
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "songs": 13,
+      "minutes": 55,
+      "artists": [
+        {
+          "name": "THEODORT",
+          "songs": 5
+        },
+        {
+          "name": "MADKID",
+          "songs": 2
+        },
+        {
+          "name": "mattRlive",
+          "songs": 2
+        },
+        {
+          "name": "DM DOKURO",
+          "songs": 1
+        },
+        {
+          "name": "Kevin Kiner",
+          "songs": 1
+        },
+        {
+          "name": "MemezMuzic",
+          "songs": 1
+        },
+        {
+          "name": "Orelsan",
+          "songs": 1
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "songs": 210,
+      "minutes": 631,
+      "artists": [
+        {
+          "name": "Sound Of Legend",
+          "songs": 17
+        },
+        {
+          "name": "David Guetta",
+          "songs": 10
+        },
+        {
+          "name": "Andrew Prahlow",
+          "songs": 7
+        },
+        {
+          "name": "Orelsan",
+          "songs": 7
+        },
+        {
+          "name": "RandJess",
+          "songs": 7
+        },
+        {
+          "name": "Brooks",
+          "songs": 5
+        },
+        {
+          "name": "Gringe",
+          "songs": 5
+        },
+        {
+          "name": "Martin Garrix",
+          "songs": 5
+        },
+        {
+          "name": "Juice WRLD",
+          "songs": 4
+        },
+        {
+          "name": "Avicii",
+          "songs": 3
+        },
+        {
+          "name": "Bruno Mars",
+          "songs": 3
+        },
+        {
+          "name": "Justin Mylo",
+          "songs": 3
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "songs": 219,
+      "minutes": 723,
+      "artists": [
+        {
+          "name": "Martin Garrix",
+          "songs": 18
+        },
+        {
+          "name": "Alesso",
+          "songs": 6
+        },
+        {
+          "name": "David Guetta",
+          "songs": 6
+        },
+        {
+          "name": "John Summit",
+          "songs": 5
+        },
+        {
+          "name": "Casseurs Flowters",
+          "songs": 4
+        },
+        {
+          "name": "Daniel Balavoine",
+          "songs": 4
+        },
+        {
+          "name": "Matisse & Sadko",
+          "songs": 4
+        },
+        {
+          "name": "Mc Menor Do Alvorada",
+          "songs": 4
+        },
+        {
+          "name": "Monic",
+          "songs": 4
+        },
+        {
+          "name": "Ashtion Bakes",
+          "songs": 3
+        },
+        {
+          "name": "aurelia",
+          "songs": 3
+        },
+        {
+          "name": "Calvin Harris",
+          "songs": 3
+        }
+      ]
+    }
+  ],
+  "month": [
+    {
+      "title": "MONTAGEM AHORA",
+      "artist": "NUEKI, QMIIR",
+      "url": "https://open.spotify.com/track/0jmRDQOcJ7LHhSvqIb6rgg",
+      "cover": {
+        "album": "MONTAGEM AHORA",
+        "artist": "NUEKI, QMIIR",
+        "image": "https://i.scdn.co/image/ab67616d00001e02beca723b3579d5b42a2c5258",
+        "url": "https://open.spotify.com/album/77Vz96gQF9UaEJsPjR1HBW"
+      }
+    },
+    {
+      "title": "Ain't In LA",
+      "artist": "Beachcrimes",
+      "url": "https://open.spotify.com/track/5f2TqehpC3JLdpM3VVZijC",
+      "cover": {
+        "album": "Ain't In LA",
+        "artist": "Beachcrimes",
+        "image": "https://i.scdn.co/image/ab67616d00001e02f1ccf2a53ad33b732d1c6073",
+        "url": "https://open.spotify.com/album/6N3BN4Mt3w9NN3I0TUG4Fv"
+      }
+    },
+    {
+      "title": "Birds Of A Feather",
+      "artist": "Amél",
+      "url": "https://open.spotify.com/track/7himw9AnCTmq3wHwLPvcqA",
+      "cover": {
+        "album": "Birds Of A Feather",
+        "artist": "Amél",
+        "image": "https://i.scdn.co/image/ab67616d00001e02d6ec0117118cf7349b830a86",
+        "url": "https://open.spotify.com/album/2qOIicITnaTjdYfmJE2ZZR"
+      }
+    },
+    {
+      "title": "Love Me Again",
+      "artist": "Matt Pridgyn, AURALIZE, Max Robinson, Lexi Scatena",
+      "url": "https://open.spotify.com/track/537GgjNn5YFi3OmjSKjBcq",
+      "cover": {
+        "album": "Love Me Again",
+        "artist": "Matt Pridgyn, AURALIZE, Max Robinson, Lexi Scatena",
+        "image": "https://i.scdn.co/image/ab67616d00001e02481667ecdc734b74e869f02e",
+        "url": "https://open.spotify.com/album/3pmq8saXKW47PbcAGvBQNA"
+      }
+    },
+    {
+      "title": "All The Way Live (Spider-Man: Across the Spider-Verse) (Metro Boomin & Future, Lil Uzi Vert)",
+      "artist": "Metro Boomin, Future, Lil Uzi Vert",
+      "url": "https://open.spotify.com/track/0B6g379TMw0nYGXA7y5xHz",
+      "cover": {
+        "album": "METRO BOOMIN PRESENTS SPIDER-MAN: ACROSS THE SPIDER-VERSE (SOUNDTRACK FROM AND INSPIRED BY THE MOTION PICTURE)",
+        "artist": "Metro Boomin",
+        "image": "https://i.scdn.co/image/ab67616d00001e026ed9aef791159496b286179f",
+        "url": "https://open.spotify.com/album/1bwbZJ6khPJyVpOaqgKsoZ"
+      }
+    }
+  ],
+  "last": {
+    "title": "Мало тебя",
+    "artist": "SEREBRO",
+    "url": "https://open.spotify.com/track/2atyAabSM5rXqQZS15e0OY",
+    "cover": {
+      "album": "Сила трёх",
+      "artist": "SEREBRO",
+      "image": "https://i.scdn.co/image/ab67616d00001e02cbe5c4a388bc8d163b8dc216",
+      "url": "https://open.spotify.com/album/2EzUHO04uhsO5gdwMxIJ2U"
+    }
+  },
+  "wall": [
+    {
+      "album": "Сила трёх",
+      "artist": "SEREBRO",
+      "image": "https://i.scdn.co/image/ab67616d00001e02cbe5c4a388bc8d163b8dc216",
+      "url": "https://open.spotify.com/album/2EzUHO04uhsO5gdwMxIJ2U"
+    },
+    {
+      "album": "What About Us (Tiësto's AFTR:HRS Remix)",
+      "artist": "P!nk",
+      "image": "https://i.scdn.co/image/ab67616d00001e02abc380688fd0ecfb7c611126",
+      "url": "https://open.spotify.com/album/1VOBClmMJhXSELIExRbWPs"
+    },
+    {
+      "album": "What About Us (The Remixes)",
+      "artist": "P!nk",
+      "image": "https://i.scdn.co/image/ab67616d00001e02c3b6b983b96d13a98854e2cf",
+      "url": "https://open.spotify.com/album/0fnhGErI5xy7fNuzLP4aDx"
+    },
+    {
+      "album": "CARAMEL JESTER",
+      "artist": "UMBRELLA",
+      "image": "https://i.scdn.co/image/ab67616d00001e02bc2122b8f93ed6e3a9c4633b",
+      "url": "https://open.spotify.com/album/2ftqo4T3G7Ipnm8mbHfGVd"
+    },
+    {
+      "album": "METRO BOOMIN PRESENTS SPIDER-MAN: ACROSS THE SPIDER-VERSE (SOUNDTRACK FROM AND INSPIRED BY THE MOTION PICTURE)",
+      "artist": "Metro Boomin",
+      "image": "https://i.scdn.co/image/ab67616d00001e026ed9aef791159496b286179f",
+      "url": "https://open.spotify.com/album/1bwbZJ6khPJyVpOaqgKsoZ"
+    },
+    {
+      "album": "United As One",
+      "artist": "Mark Sixma",
+      "image": "https://i.scdn.co/image/ab67616d00001e02f0232a907c4e3a6bb069edef",
+      "url": "https://open.spotify.com/album/4xwTY3KNiMLEplGvvt7JhN"
+    },
+    {
+      "album": "Believe",
+      "artist": "Third Party",
+      "image": "https://i.scdn.co/image/ab67616d00001e02b057b00e66c013853c00d2dc",
+      "url": "https://open.spotify.com/album/0gdOg7Dga6Mf0LiDZxWGmk"
+    },
+    {
+      "album": "UNETHICAL",
+      "artist": "NOYSE",
+      "image": "https://i.scdn.co/image/ab67616d00001e02547e738c207b33e632f4248d",
+      "url": "https://open.spotify.com/album/3OrzOhbCoDhdSUE4e14CSp"
+    },
+    {
+      "album": "Birds Of A Feather",
+      "artist": "Amél",
+      "image": "https://i.scdn.co/image/ab67616d00001e02d6ec0117118cf7349b830a86",
+      "url": "https://open.spotify.com/album/2qOIicITnaTjdYfmJE2ZZR"
+    },
+    {
+      "album": "MONTAGEM AHORA",
+      "artist": "NUEKI, QMIIR",
+      "image": "https://i.scdn.co/image/ab67616d00001e02beca723b3579d5b42a2c5258",
+      "url": "https://open.spotify.com/album/77Vz96gQF9UaEJsPjR1HBW"
+    },
+    {
+      "album": "Mistaken (feat. Alex Aris)",
+      "artist": "Martin Garrix, Matisse & Sadko",
+      "image": "https://i.scdn.co/image/ab67616d00001e0246a81c3b2a02678d5ca6b41c",
+      "url": "https://open.spotify.com/album/36EtVEn1SVViW6Pi8rD9n8"
+    },
+    {
+      "album": "Our Time",
+      "artist": "AFROJACK, Martin Garrix, David Guetta, Amél",
+      "image": "https://i.scdn.co/image/ab67616d00001e023fc9e6b9a43f9b7d6f703576",
+      "url": "https://open.spotify.com/album/1R0CAZwCU6rRvMsmaerCjz"
+    },
+    {
+      "album": "Break Through The Silence EP",
+      "artist": "Martin Garrix, Matisse & Sadko",
+      "image": "https://i.scdn.co/image/ab67616d00001e0249731fb69e6680ec0484d058",
+      "url": "https://open.spotify.com/album/5LntuNK1jvjyn9or76TNQ9"
+    },
+    {
+      "album": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]",
+      "artist": "Justice, Tame Impala, SZA, Grand Theft Auto VI",
+      "image": "https://i.scdn.co/image/ab67616d00001e024c4af9f49f2c276dca687ced",
+      "url": "https://open.spotify.com/album/1V8Qu6CwkBfYucnCWxynq8"
+    },
+    {
+      "album": "Hero",
+      "artist": "Matt Pridgyn, Pontifexx",
+      "image": "https://i.scdn.co/image/ab67616d00001e028791fb92245e67114f71de48",
+      "url": "https://open.spotify.com/album/48yv2DPYFj3r32bC2oRZmj"
+    },
+    {
+      "album": "Love Me Again",
+      "artist": "Matt Pridgyn, AURALIZE, Max Robinson, Lexi Scatena",
+      "image": "https://i.scdn.co/image/ab67616d00001e025d371b8671bba18453812889",
+      "url": "https://open.spotify.com/album/3a7DfZ1Y4eJc4djUIP3tyR"
+    },
+    {
+      "album": "Blank",
+      "artist": "Disfigure",
+      "image": "https://i.scdn.co/image/ab67616d00001e0253752428058727ccacfa93bf",
+      "url": "https://open.spotify.com/album/3VXKVh3hFz3onK8PGbupyW"
+    },
+    {
+      "album": "Blank (Sped Up / Slowed)",
+      "artist": "Disfigure",
+      "image": "https://i.scdn.co/image/ab67616d00001e02783ed0561e1c2ce977053cb7",
+      "url": "https://open.spotify.com/album/57iF7bYzDxwUVw9ZYsh75s"
+    },
+    {
+      "album": "Ain't In LA",
+      "artist": "Beachcrimes",
+      "image": "https://i.scdn.co/image/ab67616d00001e02f1ccf2a53ad33b732d1c6073",
+      "url": "https://open.spotify.com/album/6N3BN4Mt3w9NN3I0TUG4Fv"
+    },
+    {
+      "album": "Desire",
+      "artist": "Ian Asher, Olly Alexander (Years & Years)",
+      "image": "https://i.scdn.co/image/ab67616d00001e021b63ef5d0e5bf964cf33cb9e",
+      "url": "https://open.spotify.com/album/2yamyyBAOGWiGKI1O9X0wf"
+    },
+    {
+      "album": "Outta My Head",
+      "artist": "Hypaton, Norma Jean Martine, Henri PFR",
+      "image": "https://i.scdn.co/image/ab67616d00001e02cdaa12ededfeb286411a0bde",
+      "url": "https://open.spotify.com/album/67B5QeRHE7eRtXauSbl1mU"
+    },
+    {
+      "album": "I Wanna Go - John Summit Remix",
+      "artist": "John Summit, Britney Spears",
+      "image": "https://i.scdn.co/image/ab67616d00001e0295bd075ae33cd578106c2699",
+      "url": "https://open.spotify.com/album/0KlzqKIka3JbqCcpm1rteS"
+    },
+    {
+      "album": "Comfort In Chaos",
+      "artist": "John Summit",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ac2be70b09319ac92b074fde",
+      "url": "https://open.spotify.com/album/2pHm3ZP2R3phzCYi7ilGN2"
+    },
+    {
+      "album": "CTRL ESCAPE",
+      "artist": "John Summit",
+      "image": "https://i.scdn.co/image/ab67616d00001e02edd455c68b4f20c12a76c8c6",
+      "url": "https://open.spotify.com/album/3M5cmrMP6IkqcrpHKOwO6e"
+    }
+  ]
+}

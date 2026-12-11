@@ -1,0 +1,21 @@
+---
+// The hub card's detail drawing for chapter 03: a stage in elevation, its truss and the covers on its
+// LED wall, and the bill below it, the headliner's line longest; the pen says what tops it.
+import { HEADLINERS } from "../../../data/music";
+
+const top = HEADLINERS[0];
+---
+<svg class="detail__fig" viewBox="0 0 240 180" aria-hidden="true">
+  <path class="ln" pathLength="1" d="M20 20H220M20 32H220"/>
+  <path class="tick" d="M20 32L32 20L44 32L56 20L68 32L80 20L92 32L104 20L116 32L128 20L140 32L152 20L164 32L176 20L188 32L200 20L212 32"/>
+  <path class="ln" pathLength="1" d="M28 32V110M212 32V110"/>
+  <path class="ln pen" pathLength="1" d="M44 40H196V102H44Z"/>
+  {[0, 1, 2, 3].flatMap((col) => [0, 1].map((row) => (
+    <rect class="ln" pathLength="1" x={52 + col * 36} y={46 + row * 28} width="28" height="22" rx="2"/>
+  )))}
+  <path class="ln" pathLength="1" d="M16 110H224"/>
+  <path class="ln pen" pathLength="1" d="M60 132H180"/>
+  <path class="ln" pathLength="1" d="M76 146H164M90 158H150"/>
+  <path class="tick" d="M100 168H140"/>
+</svg>
+<span class="note note--pin" aria-hidden="true"><svg viewBox="0 0 90 40"><path class="pen" d="M86 34 C 60 36, 26 30, 6 6"/><path class="pen" d="M6 6 l 4 14 M6 6 l 14 4"/></svg><span>{top.songs} songs</span></span>
