@@ -1,0 +1,45 @@
+---
+number: 1
+letter: A
+title: Driving
+description: "Pierre Guéroult's 2006 Volkswagen Polo as a technical drawing: its mileage since 2024, its trips around Normandy as a metro map, and a roadmap to two Alpines."
+lede: A 2006 Volkswagen Polo with a 1.4 petrol engine. I bought it in 2024 at 175,000 km, with no service book, and I run it like a legacy system. It works, so nobody touches it.
+season: 2026
+updated: 2026-12-11
+summary: A 2006 Polo bought at 175,000 km, its trips as a metro map, and a roadmap to two Alpines.
+---
+
+import CarDrawing from "../../components/chapter/driving/CarDrawing.astro";
+import Odometer from "../../components/chapter/driving/Odometer.astro";
+import Mileage from "../../components/chapter/driving/Mileage.astro";
+import { BOUGHT, LATEST } from "../../data/odometer";
+import RouteMap from "../../components/chapter/driving/RouteMap.astro";
+import Roadmap from "../../components/chapter/driving/Roadmap.astro";
+import Section from "../../components/chapter/Section.astro";
+import Tiles from "../../components/chapter/Tiles.astro";
+import IncidentLog from "../../components/chapter/IncidentLog.astro";
+
+<CarDrawing />
+
+<Odometer from={BOUGHT.km} to={LATEST.km}>
+  <Tiles items={[
+    { term: "driven since 2024", value: `${(LATEST.km - BOUGHT.km).toLocaleString("en-GB")} km`, count: LATEST.km - BOUGHT.km, suffix: " km", note: "about a third of it on the way to Dieppe" },
+    { term: "top speed, by GPS", value: "174", unit: "km/h", note: "the brochure says 175" },
+    { term: "age", value: "20", unit: "years", note: "built in 2006, mine since 2024" },
+  ]} />
+</Odometer>
+
+<Mileage />
+
+<RouteMap />
+
+<Roadmap />
+
+<Section kind="incidents" title="Service history, what there is of it">
+  <IncidentLog entries={[
+    { type: "milestone", date: "2026", at: "200,000 km", title: "200,000 km", body: "Five times round the Earth, most of it before I owned it." },
+    { type: "milestone", date: "2025-09", title: "Moved to Paris", body: "The Caen line closes. The Dieppe line, once a month since 2024, now starts from Paris." },
+    { type: "milestone", date: "2024-05", title: "Mont-Saint-Michel", body: "The longest trip so far, on the Ascension weekend." },
+    { type: "incident", date: "2024", at: "175,000 km", title: "Service book not found", body: "The first 175,000 km are undocumented legacy. It starts every morning, and nobody asks why." },
+  ]} />
+</Section>

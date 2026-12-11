@@ -1,0 +1,22 @@
+---
+// Chapter 01: the trips as a metro map, from two homes, with a card per line (scripts/driving.ts, loaded by ./Script.astro).
+---
+<section class="routes" aria-labelledby="h-routes">
+  <h2 id="h-routes">The trips, drawn as a metro map</h2>
+  <p class="season__sub">Schematic, not to scale: Rouen was home in 2024, Paris since 2025. Hover, tap or tab to a line.</p>
+  <div class="routes__layout">
+    <div class="chart-scroll">
+      <svg id="route-map" viewBox="0 0 1000 520" role="group" aria-label="Schematic map of the trips from Rouen and from Paris"></svg>
+    </div>
+    <aside class="route-card" aria-live="polite">
+      <p class="route-card__line" data-route="line">all lines</p>
+      <p class="route-card__title" data-route="title">Four lines, two homes</p>
+      <dl class="route-card__facts">
+        <div><dt>when</dt><dd data-route="when">since 2024</dd></div>
+        <div><dt>trips</dt><dd data-route="trips">about 45</dd></div>
+        <div><dt>km, return</dt><dd data-route="km">about 12,000</dd></div>
+      </dl>
+      <p class="route-card__note" data-route="note">The other 13,000 km or so are everyday driving.</p>
+    </aside>
+  </div>
+</section>

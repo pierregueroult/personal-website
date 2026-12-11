@@ -1,0 +1,33 @@
+---
+// Chapter 01's opening figure, laid out as a drawing sheet: the Polo in axonometric, its front and
+// plan views beside it, and a title block under them. The cars are images (/cars/polo-iso.svg,
+// /cars/polo-views.svg); the dimensions and notes sit over them. scripts/driving.ts swaps in a
+// live drawing of the axonometric to turn. The views and the title block need a wide screen.
+import { HERO, heroOverlay } from "../../../lib/car-hero";
+import { SHEET, sheetOverlay } from "../../../lib/car-sheet";
+---
+<figure class="car-fig">
+  <div class="chart-scroll">
+    <div class="car-stage" id="car-stage" data-yaw={HERO.yaw}>
+      <img class="car-stage__car" src="/cars/polo-iso.svg" width={HERO.width} height={HERO.height} alt="" decoding="async" fetchpriority="high" />
+      <svg class="car-iso" id="car-iso" viewBox={`0 0 ${HERO.width} ${HERO.height}`} role="img" aria-labelledby="car-iso-t">
+        <title id="car-iso-t">A blue 2006 Volkswagen Polo, five doors, drawn in axonometric: 3,916 mm long, 1,650 mm wide, 1,467 mm high.</title>
+        <g id="car-notes" set:html={heroOverlay(HERO.yaw)} />
+      </svg>
+    </div>
+  </div>
+  <div class="car-sheet" aria-hidden="true">
+    <img class="car-sheet__cars" src="/cars/polo-views.svg" width={SHEET.width} height={SHEET.height} alt="" loading="lazy" decoding="async" />
+    <svg class="car-sheet__notes" viewBox={`0 0 ${SHEET.width} ${SHEET.height}`} set:html={sheetOverlay()} />
+  </div>
+  <dl class="car-block">
+    <div class="car-block__title"><dt>part</dt><dd>Polo IV, type 9N3</dd></div>
+    <div><dt>drawn</dt><dd>P. Guéroult</dd></div>
+    <div><dt>date</dt><dd>2026</dd></div>
+    <div><dt>scale</dt><dd>not to scale</dd></div>
+    <div><dt>units</dt><dd>mm</dd></div>
+    <div><dt>views</dt><dd>first angle</dd></div>
+    <div><dt>rev.</dt><dd>none on file</dd></div>
+  </dl>
+  <figcaption>fig. 1, Volkswagen Polo IV, 2006, five doors, in its own metallic blue. Dimensions in mm. <span class="car-hint" hidden>Drag it, or use the arrow keys, to walk round it.</span></figcaption>
+</figure>

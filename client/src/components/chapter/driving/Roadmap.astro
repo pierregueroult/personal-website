@@ -1,0 +1,28 @@
+---
+// Chapter 01: the fleet roadmap. A table whose columns open on each car's side elevation, all three
+// on one scale (same canvas, same column width); hovering or focusing a column lights its car.
+---
+<section class="roadmap" aria-labelledby="h-roadmap">
+  <h2 id="h-roadmap">Fleet roadmap</h2>
+  <p class="season__sub">Three releases, drawn on one scale: the ticks are every 50 cm. Hover or tab to a column to light its car.</p>
+  <div class="roadmap__scroll">
+    <table class="roadmap__table">
+      <thead>
+        <tr>
+          <td></td>
+          <th scope="col" tabindex="0" data-car="polo"><img class="roadmap__car" src="/cars/polo.svg" width="820" height="282" loading="lazy" decoding="async" alt="Side view of the Volkswagen Polo IV, a tall five-door hatchback." /><span>v1, in service since 2024</span>Volkswagen Polo IV</th>
+          <th scope="col" tabindex="0" data-car="a610"><img class="roadmap__car" src="/cars/a610.svg" width="820" height="282" loading="lazy" decoding="async" alt="Side view of the Alpine A610, a long low wedge with a bubble rear window." /><span>v2, horizon 2033</span>Alpine A610</th>
+          <th scope="col" tabindex="0" data-car="a110r"><img class="roadmap__car" src="/cars/a110r.svg" width="820" height="282" loading="lazy" decoding="async" alt="Side view of the Alpine A110 R, a small coupe with a carbon roof and a swan-neck wing." /><span>v3, horizon 2046</span>Alpine A110 R</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">height</th><td>1,467 mm</td><td>1,185 mm</td><td>1,238 mm</td></tr>
+        <tr><th scope="row">model year</th><td>2006</td><td><span class="roadmap__ring">1992</span><span class="roadmap__pen">older than v1: the roadmap goes by horizon, not by year</span></td><td>2023</td></tr>
+        <tr><th scope="row">engine</th><td>1.4 petrol, 80 hp, front</td><td>3.0 V6 turbo, 250 hp, rear</td><td>1.8 turbo, 300 hp, mid</td></tr>
+        <tr><th scope="row">weight</th><td>about 1,090 kg</td><td>about 1,420 kg</td><td><span class="roadmap__ring">1,082 kg</span><span class="roadmap__pen">the Polo's weight, with 220 hp more</span></td></tr>
+        <tr><th scope="row">top speed</th><td>174 km/h, measured by GPS</td><td>265 km/h, claimed</td><td>285 km/h, claimed</td></tr>
+        <tr><th scope="row">built in</th><td>not Dieppe</td><td>Dieppe, about 800 made</td><td>Dieppe</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
