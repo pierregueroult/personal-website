@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { access, readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import mdx from "@astrojs/mdx";
@@ -5,6 +6,7 @@ import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 import { UPDATED } from "./src/data/updated.ts";
 import { htmlToMarkdown } from "./src/lib/html-to-markdown.ts";
+import { corpusOf, placeCsp, purgeCss, splitPrint, takeStyles } from "./src/lib/page-weight.ts";
 
 /**
  * Writes a Markdown twin next to every built page: about.html gets about.md. The server sends it
@@ -40,6 +42,61 @@ function markdownTwins() {
   };
 }
 
+/**
+ * Cuts each built page to what it uses (src/lib/page-weight.ts): its CSS without the rules that
+ * match nothing in the page or its scripts, print rules in a stylesheet of their own, and the CSP
+ * last in <head> without hashes. Runs after the Markdown twins, which read the pages first.
+ */
+function pageWeight() {
+  return {
+    name: "page-weight",
+    hooks: {
+      "astro:build:done": async ({ dir, logger }) => {
+        const root = fileURLToPath(dir);
+        const scripts = new Map();
+        const chunks = (await readdir(`${root}/_astro`)).filter((file) => file.endsWith(".js"));
+        // A script's text and the text of every chunk it names, however it imports it: statically,
+        // through import(`./x.js`) or in the preload list Vite writes for a dynamic import.
+        const scriptTexts = async (file, seen = new Set()) => {
+          if (seen.has(file)) return [];
+          seen.add(file);
+          if (!scripts.has(file)) scripts.set(file, await readFile(`${root}/_astro/${file}`, "utf8"));
+          const text = scripts.get(file);
+          const imported = chunks.filter((chunk) => text.includes(chunk));
+          const nested = await Promise.all(imported.map((name) => scriptTexts(name, seen)));
+          return [text, ...nested.flat()];
+        };
+        const pages = (await readdir(root, { recursive: true })).filter(
+          (file) => file.endsWith(".html") && !file.startsWith("_astro"),
+        );
+        const printFiles = new Set();
+        let before = 0;
+        let after = 0;
+        for (const page of pages) {
+          const source = await readFile(`${root}/${page}`, "utf8");
+          const { css, html } = takeStyles(source);
+          const seen = new Set();
+          const loaded = [...html.matchAll(/<(?:script|link)[^>]+(?:src|href)="\/_astro\/([\w.-]+\.js)"/g)].map((match) => match[1]);
+          const texts = (await Promise.all(loaded.map((file) => scriptTexts(file, seen)))).flat();
+          const { screen, print } = splitPrint(purgeCss(css, corpusOf([html, ...texts])));
+          let link = "";
+          if (print) {
+            const name = `print.${createHash("sha256").update(print).digest("base64url").slice(0, 8)}.css`;
+            if (!printFiles.has(name)) await writeFile(`${root}/_astro/${name}`, print);
+            printFiles.add(name);
+            link = `<link rel="stylesheet" href="/_astro/${name}" media="print">`;
+          }
+          const out = placeCsp(html.replace("<!--page-weight:style-->", () => `<style>${screen}</style>${link}`), page);
+          await writeFile(`${root}/${page}`, out);
+          before += source.length;
+          after += out.length;
+        }
+        logger.info(`${pages.length} pages from ${before} to ${after} bytes, ${printFiles.size} print stylesheets`);
+      },
+    },
+  };
+}
+
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   site: "https://noevalmont.dev",
@@ -62,6 +119,7 @@ export default defineConfig({
       },
     }),
     markdownTwins(),
+    pageWeight(),
   ],
   // Self-hosted faces from the pinned Fontsource packages, latin subset only: nothing is fetched at
   // build time. Astro writes the @font-face rules, the preload links and a fallback face whose
@@ -103,9 +161,11 @@ export default defineConfig({
       },
     },
   ],
-  // Content Security Policy as a <meta> on every page: scripts and <style> elements only run when
-  // their hash was computed at build time. Style attributes (style="--v: .95") stay allowed: they
-  // carry no script, and hashing each one would tie the policy to every value in the markup.
+  // Content Security Policy as a <meta> on every page. Astro writes it with a hash for each inline
+  // script and style of the site; pageWeight() then moves it to the end of <head> without them:
+  // the head's own inline elements come before it, and anything inline after it is refused.
+  // Style attributes (style="--v: .95") stay allowed: they carry no script, and hashing each one
+  // would tie the policy to every value in the markup.
   security: {
     csp: {
       directives: [

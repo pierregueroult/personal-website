@@ -52,13 +52,20 @@ docker build -t deskmat . && docker run --rm -e INDEXABLE=true -p 8080:80 deskma
 ## Rules the site depends on
 
 - **First TCP window.** Each page's HTML, brotli-compressed, stays under about 14 KB (the
-  heaviest is 13.9 KB today). Above that, every visit pays an extra round trip. Measure after
+  heaviest is 10.7 KB today). Above that, every visit pays an extra round trip. Measure after
   any change to markup, inline styles or the head (command in the `lighthouse-ab` skill). When a
   page outgrows it, split it, as `off-the-desk` was split into one page per chapter. CSS is
   inlined in every page, so styles only a few visitors need (the legend, the red pen) live in
   `src/styles/extras.css`, fetched by `src/scripts/extras.ts` the first time they open.
+- **Page weight pass.** After the build, `pageWeight()` in `client/astro.config.mjs` (logic in
+  `src/lib/page-weight.ts`) trims each page: it keeps only the rules whose classes and ids appear
+  in the page or in the scripts it loads, moves `@media print` and `@page` to a `media="print"`
+  stylesheet, and rewrites the CSP. A class built at run time must appear whole in the script
+  (`"is-open"`) or as a prefix before `${` (`` `status--${level}` ``), or its rule is dropped.
 - **Content Security Policy.** `security.csp` in `client/astro.config.mjs` puts a CSP meta tag
-  in every page with a hash for each script and `<style>`. Everything loads from the site's own
+  in every page; `pageWeight()` moves it to the end of `<head>` and drops its hashes, so the
+  head's inline elements run and any inline script or `<style>` in the body is refused (the build
+  fails if one is written there). Everything loads from the site's own
   origin: no CDN, no third-party script, font or image. Shiki is off, because it is incompatible
   with the CSP. A CSP block shows up as a console error, which the sweep catches.
 - **Fonts.** Through the Astro Fonts API (`fonts` in `astro.config.mjs`) with local Fontsource
