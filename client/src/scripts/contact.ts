@@ -40,6 +40,14 @@ interface Check {
     counter.textContent = `${length.toLocaleString("en-US")} / ${MAX.toLocaleString("en-US")}`;
     counter.classList.toggle("is-near", length > MAX * 0.9);
   };
+  // Arriving from the red pen (scripts/markup.ts): name the page that was marked up. Only a
+  // clean site path and a count are taken from the address, and only into an empty field.
+  const params = new URLSearchParams(location.search);
+  const marked = params.get("markup") ?? "";
+  const marks = Number(params.get("marks"));
+  if (/^\/[a-z0-9/-]{0,80}$/.test(marked) && Number.isInteger(marks) && marks > 0 && marks <= 200 && !context.value) {
+    context.value = `I marked up ${marked} with the red pen (${marks} mark${marks === 1 ? "" : "s"}). What I circled, and why: `;
+  }
   context.addEventListener("input", updateCount);
   updateCount();
 

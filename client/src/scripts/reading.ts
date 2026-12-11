@@ -6,7 +6,7 @@ export type ReadingMode = "ink" | "lettering";
 
 const MODES: readonly ReadingMode[] = ["ink", "lettering"];
 
-const isReadingMode = (value: string | undefined): value is ReadingMode =>
+export const isReadingMode = (value: string | undefined): value is ReadingMode =>
   MODES.some((mode) => mode === value);
 
 export function isModeOn(mode: ReadingMode): boolean {

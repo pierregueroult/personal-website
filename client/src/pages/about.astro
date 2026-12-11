@@ -1,9 +1,13 @@
 ---
 import Sheet from "../layouts/Sheet.astro";
+import { person } from "../lib/schema";
 import Cartouche from "../components/Cartouche.astro";
 import "../styles/pages/about.css";
+const schema = Astro.site ? [person(Astro.site)] : [];
 ---
 <Sheet
+  pageType="ProfilePage"
+  schema={schema}
   title={"About and résumé. Noé Valmont"}
   description={"Noé Valmont, backend and platform engineer in Nantes. Experience, skills, education and recommendations, printable as an A4 résumé."}
   path={"/about"}

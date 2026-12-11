@@ -1,9 +1,21 @@
 ---
 import Sheet from "../../layouts/Sheet.astro";
+import { itemList } from "../../lib/schema";
 import Cartouche from "../../components/Cartouche.astro";
 import "../../styles/pages/work-index.css";
+// The drawers of the plan chest, in the order they are filed.
+const schema = Astro.site ? [itemList(Astro.site, "/work#projects", [
+  { name: "f0rge", href: "/work/f0rge", description: "Remote build cache for Rust monorepos" },
+  { name: "qu1et", href: "/work#qu1et", description: "Alert deduplication" },
+  { name: "tally", href: "/work#tally", description: "Double-entry ledger" },
+  { name: "relay", href: "/work#relay", description: "Webhook delivery" },
+  { name: "ferry", href: "/work#ferry", description: "Zero-downtime migrations" },
+  { name: "p1ng", href: "/work#p1ng", description: "Uptime checks" },
+])] : [];
 ---
 <Sheet
+  pageType="CollectionPage"
+  schema={schema}
   title={"Work. Noé Valmont"}
   description={"Every project Noé Valmont has shipped, filed like drawings in a plan chest: the problem, the decision that mattered, and what changed."}
   path={"/work"}

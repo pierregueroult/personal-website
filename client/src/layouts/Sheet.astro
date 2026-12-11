@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import SiteHead, { type Og } from "../components/SiteHead.astro";
+import type { Node, PageType } from "../lib/schema";
 import Rulers from "../components/Rulers.astro";
 import Topbar from "../components/Topbar.astro";
 import type { Section } from "../data/site";
@@ -11,7 +12,8 @@ interface Props {
   path?: string;
   og?: Og;
   noindex?: boolean;
-  jsonLd?: Record<string, unknown>;
+  pageType?: PageType;
+  schema?: Node[];
   markdown?: string;
   bodyClass?: string;
   mainClass?: string;
@@ -24,14 +26,14 @@ interface Props {
 }
 
 const {
-  title, description, path, og, noindex, jsonLd, markdown, bodyClass, mainClass, current,
+  title, description, path, og, noindex, pageType, schema, markdown, bodyClass, mainClass, current,
   nav = "sheet", cursorTag = true, progress = false,
 } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <SiteHead title={title} description={description} path={path} og={og} noindex={noindex} jsonLd={jsonLd} markdown={markdown} />
+  <SiteHead title={title} description={description} path={path} og={og} noindex={noindex} pageType={pageType} schema={schema} markdown={markdown} />
 </head>
 <body class={bodyClass}>
   <a class="skip" href="#main">Skip to content</a>

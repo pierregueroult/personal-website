@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import { SITE_NAME } from "../data/site";
+import { breadcrumb, page, type Node, type PageType } from "../lib/schema";
 
 export interface Og {
   slug: string;
@@ -14,18 +15,31 @@ interface Props {
   path?: string;
   og?: Og;
   noindex?: boolean;
-  /** Structured data for the page, written as JSON-LD. */
-  jsonLd?: Record<string, unknown>;
+  /** What schema.org calls this page; every page with a path gets a JSON-LD graph. */
+  pageType?: PageType;
+  /** Nodes the page adds to its graph, about its own subject. */
+  schema?: Node[];
   /** Path of the page's Markdown version; by default the twin the build writes, /about.md for /about. */
   markdown?: string;
 }
 
-const { title, description, path, og, noindex = false, jsonLd, markdown } = Astro.props;
-// "<" escaped so no string in the data can close the script element.
-const jsonLdText = jsonLd && JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+const { title, description, path, og, noindex = false, pageType = "WebPage", schema = [], markdown } = Astro.props;
 const markdownHref = markdown ?? (path ? (path === "/" ? "/index.md" : `${path}.md`) : undefined);
 const url = path && Astro.site ? new URL(path, Astro.site).href : undefined;
 const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href : undefined;
+// The page's own name: the title without the site name, "Running, off the desk. Noé Valmont" -> "Running".
+const name = title.replace(/\. Noé Valmont$/, "").replace(/, off the desk$/, "");
+const graph = path && Astro.site
+  ? [
+      page({ site: Astro.site, path, name, description, type: pageType, image }),
+      breadcrumb(Astro.site, path, name),
+      ...schema,
+    ].filter((node) => node !== undefined)
+  : [];
+// "<" escaped so no string in the data can close the script element.
+const jsonLdText = graph.length
+  ? JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")
+  : undefined;
 ---
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -55,7 +69,11 @@ const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href 
 {markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref}>}
 <link rel="alternate" type="application/rss+xml" title={`Notes, ${SITE_NAME}`} href="/rss.xml">
 {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
+<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#1e4a39">
 <script is:inline>
   // Runs in <head>, before the first render. When the page arrives through a view transition,
   // mark it so motion.ts does not hide and reveal the title a second time while it morphs.

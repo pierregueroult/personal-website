@@ -1,9 +1,30 @@
 ---
 import Sheet from "../../layouts/Sheet.astro";
+import { author } from "../../lib/schema";
 import Cartouche from "../../components/Cartouche.astro";
 import "../../styles/pages/work-f0rge.css";
+const schema = Astro.site ? [{
+  "@type": "TechArticle",
+  "@id": new URL("/work/f0rge#case-study", Astro.site).href,
+  headline: "f0rge, a remote build cache for Rust monorepos",
+  description: "How f0rge took median CI time from 22 minutes to 4 minutes 10 by keying the cache on the resolved dependency graph.",
+  url: new URL("/work/f0rge", Astro.site).href,
+  image: new URL("/og/f0rge.png", Astro.site).href,
+  inLanguage: "en",
+  author: author(Astro.site),
+  mainEntityOfPage: { "@id": new URL("/work/f0rge#page", Astro.site).href },
+  about: {
+    "@type": "SoftwareSourceCode",
+    name: "f0rge",
+    description: "A remote build cache for Rust monorepos, keyed on the resolved dependency graph.",
+    programmingLanguage: "Rust",
+    runtimePlatform: "GitHub Actions",
+    author: author(Astro.site),
+  },
+}] : [];
 ---
 <Sheet
+  schema={schema}
   title={"f0rge, a remote build cache for Rust monorepos. Noé Valmont"}
   description={"How f0rge took median CI time from 22 minutes to 4 minutes 10 by keying the cache on the resolved dependency graph."}
   path={"/work/f0rge"}

@@ -11,7 +11,8 @@ pub enum Route {
     Redirect(String),
     /// Liveness probe for the container platform.
     Health,
-    /// Hidden files such as /.env: answered like any missing page.
+    /// Hidden files such as /.env: answered like any missing page. /.well-known is the one
+    /// dot folder served, and only at the top of the site.
     Hidden,
     Bad,
 }
@@ -45,7 +46,7 @@ pub fn route(target: &str) -> Route {
         if segment.contains(['/', '\\']) || segment.chars().any(char::is_control) {
             return Route::Bad;
         }
-        if segment.starts_with('.') {
+        if segment.starts_with('.') && !(segments.is_empty() && segment == ".well-known") {
             return Route::Hidden;
         }
         segments.push(segment);
@@ -190,6 +191,15 @@ mod tests {
         assert_eq!(route("/a/.git/config"), Route::Hidden);
         assert_eq!(route("/%2Eenv"), Route::Hidden);
         assert_eq!(route("/.html"), Route::Hidden);
+        assert_eq!(route("/a/.well-known/security.txt"), Route::Hidden);
+        assert_eq!(route("/.well-known/.env"), Route::Hidden);
+        assert_eq!(route("/.well-known/../.env"), Route::Bad);
+    }
+
+    #[test]
+    fn well_known_is_served_at_the_top() {
+        assert_eq!(route("/.well-known/security.txt"), page(&[".well-known", "security.txt"]));
+        assert_eq!(route("/%2Ewell-known/gpc.json"), page(&[".well-known", "gpc.json"]));
     }
 
     #[test]

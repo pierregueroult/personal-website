@@ -1,0 +1,50 @@
+/* The legend and the red pen (scripts/legend.ts, scripts/markup.ts). Fetched the first time
+   either opens, so the pages' inlined CSS does not carry it. Dialog motion comes from .palette. */
+:root { --redline: #ff7a6b; }
+:root[data-ink="on"] { --redline: #ff9b8f; }
+
+/* ------------------------------------------------------------------ red pen */
+.markup {
+  position: absolute; z-index: 35; top: 0; left: 0; overflow: visible; pointer-events: none;
+  fill: none; stroke: var(--redline); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+}
+.is-marking .markup { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.markup-bar {
+  position: fixed; z-index: 45; left: 50%; bottom: 16px; transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px;
+  width: max-content; max-width: calc(100vw - 32px); padding: 10px 14px;
+  background: var(--mat-deep); border: 1.5px solid var(--redline); box-shadow: 0 18px 50px #0009;
+  font: 13px var(--mono); color: var(--soft);
+}
+.markup-bar[hidden] { display: none; }
+.markup-bar__pen { width: 22px; height: 4px; border-radius: 2px; background: var(--redline); transform: rotate(-20deg); }
+.markup-bar__count { color: var(--ink); }
+.markup-bar :is(button, a) {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 0; border: 0; background: none;
+  color: var(--soft); font: inherit; text-decoration: underline 1px; text-underline-offset: 3px; cursor: pointer;
+}
+.markup-bar :is(button, a):hover { color: var(--ink); }
+.markup-bar [data-markup="send"] { color: var(--redline); }
+.markup-bar [hidden] { display: none; }
+@media print { .markup, .markup-bar { display: none; } }
+
+/* ------------------------------------------------------------------ legend */
+.legend__sheet { display: flex; flex-direction: column; gap: 16px; padding: 20px 22px 22px; overflow-y: auto; }
+.legend__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.legend__head h2 { margin: 0; font: 26px var(--hand); color: var(--pen); }
+.legend__close { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--soft); font: 12px var(--mono); cursor: pointer; }
+.legend__keys { display: grid; gap: 10px; margin: 0; padding: 14px 0; border-block: 1px solid var(--major); }
+.legend__keys div { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 16px; align-items: baseline; }
+.legend__keys dt { display: flex; gap: 4px; }
+.legend__keys dd { margin: 0; font-size: 15px; }
+.legend__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.legend__act {
+  padding: 8px 12px; border: 1px solid var(--major); background: none; color: var(--ink);
+  font: 13px var(--mono); cursor: pointer;
+}
+.legend__act:hover { border-color: var(--ruler); }
+.legend__act[aria-pressed="true"] { border-color: var(--pen); color: var(--pen); }
+.legend__act[aria-pressed="true"]::before { content: "✓ "; }
+.legend__act--pen { border-color: var(--redline); color: var(--redline); }
+.legend__label { margin: 0 0 -6px; font: 11px var(--mono); color: var(--soft); }
+.legend__now { margin: 0; padding-top: 14px; border-top: 1px dashed var(--major); font: 17px var(--hand); color: var(--soft); }

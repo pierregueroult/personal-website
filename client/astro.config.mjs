@@ -2,6 +2,7 @@ import { access, readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
+import { UPDATED } from "./src/data/updated.ts";
 import { htmlToMarkdown } from "./src/lib/html-to-markdown.ts";
 
 /**
@@ -48,8 +49,18 @@ export default defineConfig({
   // No Markdown content is rendered by Astro (the twins are written after the build), and Shiki's
   // inline styles would not pass the CSP below.
   markdown: { syntaxHighlight: false },
-  // sitemap-index.xml and sitemap-0.xml list every page; robots.txt points to the index
-  integrations: [sitemap(), markdownTwins()],
+  // sitemap-index.xml and sitemap-0.xml list every page, each with the date it last changed
+  // (src/data/updated.ts); robots.txt points to the index
+  integrations: [
+    sitemap({
+      serialize(item) {
+        const path = new URL(item.url).pathname.replace(/(.)\/$/, "$1");
+        const date = UPDATED[path];
+        return date ? { ...item, lastmod: date } : item;
+      },
+    }),
+    markdownTwins(),
+  ],
   // Self-hosted faces from the pinned Fontsource packages, latin subset only: nothing is fetched at
   // build time. Astro writes the @font-face rules, the preload links and a fallback face whose
   // metrics match each font, so the text keeps its size while the font loads.

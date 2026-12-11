@@ -41,9 +41,11 @@ docker build -t deskmat . && docker run --rm -e INDEXABLE=true -p 8080:80 deskma
 ## Rules the site depends on
 
 - **First TCP window.** Each page's HTML, brotli-compressed, stays under about 14 KB (the
-  heaviest is 13.5 KB today). Above that, every visit pays an extra round trip. Measure after
+  heaviest is 13.9 KB today). Above that, every visit pays an extra round trip. Measure after
   any change to markup, inline styles or the head (command in the `lighthouse-ab` skill). When a
-  page outgrows it, split it, as `off-the-desk` was split into one page per chapter.
+  page outgrows it, split it, as `off-the-desk` was split into one page per chapter. CSS is
+  inlined in every page, so styles only a few visitors need (the legend, the red pen) live in
+  `src/styles/extras.css`, fetched by `src/scripts/extras.ts` the first time they open.
 - **Content Security Policy.** `security.csp` in `client/astro.config.mjs` puts a CSP meta tag
   in every page with a hash for each script and `<style>`. Everything loads from the site's own
   origin: no CDN, no third-party script, font or image. Shiki is off, because it is incompatible
@@ -64,6 +66,14 @@ docker build -t deskmat . && docker run --rm -e INDEXABLE=true -p 8080:80 deskma
   cannot use in text (svg, buttons, forms) are skipped. A new page or note also goes into
   `src/data/summary.ts`, and a new note into `src/data/notes.ts`: the build fails if a note
   page is missing from the feed. The sitemap comes from `@astrojs/sitemap`.
+- **Structured data.** SiteHead writes one JSON-LD `@graph` per page from `src/lib/schema.ts`:
+  the page, its breadcrumb, and the nodes the page passes in `schema` (`pageType` names the
+  kind of page). A new page also gets a date in `src/data/updated.ts`, bumped when its content
+  changes for a reader: the sitemap's `<lastmod>` and `dateModified` read it, and a test fails
+  when a page is missing.
+- **Icons and `/.well-known`.** Raster icons are generated from `public/favicon.svg` by
+  `sh icons/build.sh` (ImageMagick). The server hides every dot path except `/.well-known` at
+  the top of the site, where `security.txt` (expires a year after each build) and `gpc.json` live.
 - **Pen notes.** Decorative, so `aria-hidden="true"` and `pointer-events: none`, and they hide
   wherever they would cover content.
 - **Motion.** Respect `prefers-reduced-motion`. Do not fill or animate elements in a way that

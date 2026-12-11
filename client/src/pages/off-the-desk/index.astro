@@ -1,9 +1,17 @@
 ---
 import Sheet from "../../layouts/Sheet.astro";
+import { itemList } from "../../lib/schema";
 import Cartouche from "../../components/Cartouche.astro";
 import "../../styles/pages/off-the-desk.css";
+const schema = Astro.site ? [itemList(Astro.site, "/off-the-desk#chapters", [
+  { name: "Strength", href: "/off-the-desk/strength" },
+  { name: "Driving", href: "/off-the-desk/driving" },
+  { name: "Running", href: "/off-the-desk/running" },
+])] : [];
 ---
 <Sheet
+  pageType="CollectionPage"
+  schema={schema}
   title={"Off the desk. Noé Valmont"}
   description={"What Noé Valmont does away from the keyboard, measured like any other system: strength training, driving and running."}
   path={"/off-the-desk"}

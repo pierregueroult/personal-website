@@ -1,0 +1,198 @@
+// Structured data (schema.org JSON-LD) for every sheet. SiteHead writes one @graph per page:
+// the page itself, its breadcrumb trail, and whatever the page adds about its own subject.
+// Nodes link by @id, and each page repeats the name and URL of what it links to, because
+// a crawler reads one page at a time.
+import type { PublishedNote } from "../data/notes";
+import { SITE_NAME } from "../data/site";
+import { UPDATED } from "../data/updated";
+
+export type Node = Record<string, unknown>;
+
+/** The kinds of page schema.org names that this site has. */
+export type PageType = "WebPage" | "ProfilePage" | "CollectionPage" | "ContactPage" | "AboutPage";
+
+/** Section names for the breadcrumb, by first path segment. */
+const SECTIONS: Record<string, string> = {
+  work: "Work",
+  notes: "Notes",
+  "off-the-desk": "Off the desk",
+};
+
+const ref = (id: string): Node => ({ "@id": id });
+
+export const personId = (site: URL): string => new URL("/#person", site).href;
+export const websiteId = (site: URL): string => new URL("/#website", site).href;
+export const pageId = (url: string): string => `${url}#page`;
+
+/** Who the site is about and who wrote it, short enough to repeat on every page. */
+export const author = (site: URL): Node => ({
+  "@type": "Person",
+  "@id": personId(site),
+  name: SITE_NAME,
+  url: new URL("/", site).href,
+});
+
+/** The full record, on the cover and on /about. */
+export function person(site: URL): Node {
+  return {
+    ...author(site),
+    givenName: "Noé",
+    familyName: "Valmont",
+    jobTitle: "Software engineer, backend and tooling",
+    description: "Designs and builds backend systems and developer tools, with agents in the loop and a human signing off.",
+    email: "mailto:hello@noevalmont.dev",
+    address: { "@type": "PostalAddress", addressLocality: "Nantes", addressRegion: "Pays de la Loire", addressCountry: "FR" },
+    homeLocation: { "@type": "Place", name: "Nantes, France" },
+    knowsLanguage: [
+      { "@type": "Language", name: "French", alternateName: "fr" },
+      { "@type": "Language", name: "English", alternateName: "en" },
+    ],
+    knowsAbout: [
+      "Distributed systems",
+      "Postgres",
+      "Rust",
+      "Go",
+      "TypeScript",
+      "Developer tools",
+      "Build caching and CI",
+      "API design",
+      "Coding agents",
+    ],
+    hasOccupation: {
+      "@type": "Occupation",
+      name: "Backend and platform engineer",
+      occupationLocation: { "@type": "City", name: "Nantes" },
+      skills: "Rust, Go, Postgres, Kubernetes, Terraform, CI pipelines",
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "work enquiries",
+      email: "hello@noevalmont.dev",
+      url: new URL("/contact", site).href,
+      availableLanguage: ["English", "French"],
+    },
+    mainEntityOfPage: new URL("/about", site).href,
+  };
+}
+
+export function website(site: URL): Node {
+  return {
+    "@type": "WebSite",
+    "@id": websiteId(site),
+    url: new URL("/", site).href,
+    name: SITE_NAME,
+    alternateName: "noevalmont.dev",
+    description: "The portfolio, notes and résumé of Noé Valmont, drawn on a cutting mat.",
+    inLanguage: "en",
+    author: ref(personId(site)),
+    publisher: ref(personId(site)),
+    copyrightHolder: ref(personId(site)),
+  };
+}
+
+/** Home, then each section, then the page: /off-the-desk/running reads Home, Off the desk, Running. */
+export function breadcrumb(site: URL, path: string, name: string): Node | undefined {
+  const segments = path.split("/").filter(Boolean);
+  if (!segments.length) return undefined;
+  const trail = [{ name: SITE_NAME, href: "/" }];
+  segments.slice(0, -1).forEach((segment, i) => {
+    trail.push({ name: SECTIONS[segment] ?? segment, href: `/${segments.slice(0, i + 1).join("/")}` });
+  });
+  trail.push({ name, href: path });
+  const url = new URL(path, site).href;
+  return {
+    "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
+    itemListElement: trail.map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.name,
+      item: new URL(crumb.href, site).href,
+    })),
+  };
+}
+
+interface PageInput {
+  site: URL;
+  path: string;
+  /** The page's own name, without the site name. */
+  name: string;
+  description?: string;
+  type: PageType;
+  image?: string;
+}
+
+export function page({ site, path, name, description, type, image }: PageInput): Node {
+  const url = new URL(path, site).href;
+  const isCover = path === "/";
+  return {
+    "@type": type,
+    "@id": pageId(url),
+    url,
+    name,
+    ...(description && { description }),
+    inLanguage: "en",
+    ...(UPDATED[path] && { dateModified: UPDATED[path] }),
+    isPartOf: { "@type": "WebSite", "@id": websiteId(site), name: SITE_NAME, url: new URL("/", site).href },
+    author: author(site),
+    ...(isCover || type === "ProfilePage" ? { mainEntity: ref(personId(site)), about: ref(personId(site)) } : {}),
+    ...(image && { primaryImageOfPage: { "@type": "ImageObject", url: image, width: 1200, height: 630 } }),
+    ...(!isCover && { breadcrumb: ref(`${url}#breadcrumb`) }),
+  };
+}
+
+/** A published note, as a blog post of the notes index. */
+export function blogPosting(site: URL, note: PublishedNote, minutes: number): Node {
+  const url = new URL(`/notes/${note.slug}`, site).href;
+  return {
+    "@type": "BlogPosting",
+    "@id": `${url}#post`,
+    headline: note.title,
+    description: note.description,
+    url,
+    datePublished: note.published,
+    dateModified: UPDATED[`/notes/${note.slug}`] ?? note.published,
+    keywords: note.tags,
+    timeRequired: `PT${minutes}M`,
+    inLanguage: "en",
+    image: new URL(`/og/${note.slug}.png`, site).href,
+    author: author(site),
+    publisher: author(site),
+    mainEntityOfPage: ref(pageId(url)),
+    isPartOf: ref(new URL("/notes#blog", site).href),
+  };
+}
+
+export function blog(site: URL, notes: PublishedNote[]): Node {
+  return {
+    "@type": "Blog",
+    "@id": new URL("/notes#blog", site).href,
+    name: `Notes, ${SITE_NAME}`,
+    url: new URL("/notes", site).href,
+    inLanguage: "en",
+    author: author(site),
+    blogPost: notes.map((note) => ({
+      "@type": "BlogPosting",
+      "@id": new URL(`/notes/${note.slug}#post`, site).href,
+      headline: note.title,
+      url: new URL(`/notes/${note.slug}`, site).href,
+      datePublished: note.published,
+    })),
+  };
+}
+
+/** An ordered list of links, for the pages that index other pages. */
+export function itemList(site: URL, id: string, items: { name: string; href: string; description?: string }[]): Node {
+  return {
+    "@type": "ItemList",
+    "@id": new URL(id, site).href,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      url: new URL(item.href, site).href,
+      ...(item.description && { description: item.description }),
+    })),
+  };
+}

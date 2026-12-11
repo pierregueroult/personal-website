@@ -1,4 +1,6 @@
 // Deskmat sketch: rulers, pen marks, sheet tracking. No dependencies.
+import { nantesTime, statusAt } from "../lib/status";
+
 type Point = [x: number, y: number];
 type Random = () => number;
 
@@ -67,8 +69,15 @@ function trackPointer(): void {
 function startClock(): void {
   const clock = document.getElementById("clock");
   if (!clock) return;
-  const format = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
-  const tick = () => { clock.textContent = `Nantes ${format.format(new Date())}`; };
+  // the status needs room: CSS shows it on wide screens only, the legend shows it everywhere
+  const status = document.createElement("span");
+  status.className = "readout__status";
+  const tick = () => {
+    const now = nantesTime(new Date());
+    clock.textContent = `Nantes ${now.time}`;
+    status.textContent = `, ${statusAt(now)}`;
+    clock.append(status);
+  };
   tick();
   setInterval(tick, 30_000);
 }

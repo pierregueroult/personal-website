@@ -111,6 +111,7 @@ body.pointer-in .ruler__marker { opacity: 1; }
 .topbar nav a:hover { background-size: 100% 1.5px; }
 .topbar nav a:hover, .topbar nav a[aria-current="true"] { color: var(--ink); }
 .readout { margin: 0 0 0 auto; display: flex; gap: 16px; color: var(--soft); font-variant-numeric: tabular-nums; }
+@media (max-width: 1199px) { .readout__status { display: none; } }
 
 /* ------------------------------------------------------------------ sheets */
 main { padding-left: var(--ruler-size); }

@@ -1,4 +1,6 @@
 // Command palette: ⌘K / Ctrl+K or "/" opens a search over pages, notes and actions.
+import { openLegend } from "./legend";
+import { toggleMarkup } from "./markup";
 import { toggleMode } from "./reading";
 
 interface EntryBase {
@@ -54,6 +56,8 @@ interface Result extends Score {
     { group: "actions", title: "Read the plain-text version", hint: "llms.txt", href: "llms.txt", keys: "agents text" },
     { group: "actions", title: "High contrast", hint: "ink", run: () => toggleMode("ink"), keys: "contrast accessibility a11y ink low vision" },
     { group: "actions", title: "Lettering for dyslexic readers", hint: "lettering", run: () => toggleMode("lettering"), keys: "dyslexia dyslexic font typeface readable accessibility a11y" },
+    { group: "actions", title: "Red pen, mark up this sheet", hint: "R", run: () => toggleMarkup(), keys: "annotate draw markup review comment pen feedback" },
+    { group: "actions", title: "Legend, keys and modes", hint: "?", run: () => openLegend(), keys: "help keyboard shortcuts keys legend" },
     { group: "actions", title: "Back to top", hint: "home key", run: () => window.scrollTo({ top: 0 }), keys: "scroll up" },
   ];
 
@@ -256,6 +260,7 @@ interface Result extends Score {
     }
   });
   document.querySelectorAll("[data-palette]").forEach((button) => button.addEventListener("click", open));
+  document.addEventListener("palette:open", open);
 
   // show the right modifier key
   const mac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform);

@@ -1,9 +1,14 @@
 ---
 import Sheet from "../../layouts/Sheet.astro";
+import { blog } from "../../lib/schema";
+import { PUBLISHED_NOTES } from "../../data/notes";
 import Cartouche from "../../components/Cartouche.astro";
 import "../../styles/pages/notes-index.css";
+const schema = Astro.site ? [blog(Astro.site, PUBLISHED_NOTES)] : [];
 ---
 <Sheet
+  pageType="CollectionPage"
+  schema={schema}
   title={"Notes. Noé Valmont"}
   description={"Technical notes on Postgres, Rust, CI and working with coding agents, written when something was learned the hard way."}
   path={"/notes"}

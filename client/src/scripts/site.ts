@@ -2,4 +2,6 @@
 import "./reading";
 import "./app";
 import "./palette";
+import "./legend";
+import "./markup";
 import "./motion";

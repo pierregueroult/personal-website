@@ -1,9 +1,14 @@
 ---
 import Sheet from "../../layouts/Sheet.astro";
+import { blogPosting } from "../../lib/schema";
+import { PUBLISHED_NOTES } from "../../data/notes";
 import Cartouche from "../../components/Cartouche.astro";
 import "../../styles/pages/notes-idempotency-keys.css";
+const note = PUBLISHED_NOTES.find((entry) => entry.slug === "idempotency-keys");
+const schema = Astro.site && note ? [blogPosting(Astro.site, note, 9)] : [];
 ---
 <Sheet
+  schema={schema}
   title={"Idempotency keys are a schema decision. Noé Valmont"}
   description={"Why an idempotency key belongs in your database schema, with a state machine, the SQL and the failure cases."}
   path={"/notes/idempotency-keys"}

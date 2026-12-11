@@ -2,15 +2,6 @@
 import Sheet from "../../layouts/Sheet.astro";
 import Cartouche from "../../components/Cartouche.astro";
 import "../../styles/pages/off-the-desk.css";
-
-const crumbs = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Off the desk", item: new URL("/off-the-desk", Astro.site).href },
-    { "@type": "ListItem", position: 2, name: "Strength" },
-  ],
-};
 ---
 <Sheet
   title={"Strength, off the desk. Noé Valmont"}
@@ -18,7 +9,6 @@ const crumbs = {
   path={"/off-the-desk/strength"}
   og={{"slug": "off-the-desk", "type": "article"}}
   mainClass={"doc doc--off doc--chapter"}
-  jsonLd={crumbs}
 >
     <p class="doc__ref"><a href="/off-the-desk">off the desk</a> / chapter 01 / season 2026</p>
 
