@@ -34,6 +34,7 @@ const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href 
 <Font cssVariable="--font-sans" preload />
 <Font cssVariable="--font-mono" preload />
 <Font cssVariable="--font-hand" preload />
+<Font cssVariable="--font-dys" />
 {description && <meta name="description" content={description}>}
 {noindex && <meta name="robots" content="noindex">}
 {url && <link rel="canonical" href={url}>}
@@ -61,4 +62,11 @@ const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href 
   addEventListener("pagereveal", (event) => {
     if (event.viewTransition) document.documentElement.classList.add("vt-arrived");
   });
+  // Reading modes (scripts/reading.ts), set here so the page never paints in the wrong one.
+  // A reader who asks their system for more contrast gets ink unless they turned it off.
+  try {
+    const ink = localStorage.getItem("ink") ?? (matchMedia("(prefers-contrast: more)").matches ? "on" : "off");
+    if (ink === "on") document.documentElement.dataset.ink = "on";
+    if (localStorage.getItem("lettering") === "on") document.documentElement.dataset.lettering = "on";
+  } catch { /* storage blocked: default modes */ }
 </script>

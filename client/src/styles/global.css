@@ -191,6 +191,55 @@ main { padding-left: var(--ruler-size); }
 .cartouche__rev { border-bottom: 1px solid var(--ruler); color: var(--ink); }
 .cartouche__sheet { grid-column: 1 / -1; color: var(--soft); }
 .cartouche__colophon { display: none; }
+.cartouche > .cartouche__modes { grid-column: 1 / -1; display: flex; padding: 0; border-top: 1px solid var(--ruler); }
+.mode {
+  display: flex; align-items: center; gap: 7px; padding: 6px 12px;
+  background: none; border: 0; color: var(--soft); font: inherit; cursor: pointer;
+}
+.mode + .mode { border-left: 1px solid var(--ruler); }
+.mode:hover, .mode[aria-pressed="true"] { color: var(--ink); }
+.mode__box { width: 11px; height: 11px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.2; }
+.mode__box .pen { stroke: var(--pen); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.mode[aria-pressed="true"] .mode__box .pen { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .mode__box .pen { transition: stroke-dashoffset .25s ease-out; }
+  .mode__box .pen + .pen { transition-delay: .12s; }
+}
+
+/* ------------------------------------------------------------------ reading modes */
+/* Ink: the pencil drawing gone over in ink. Construction lines drop out, every text pair clears 7:1. */
+:root[data-ink="on"] {
+  --mat: #04140d;
+  --mat-deep: #000;
+  --grid: #10291d;
+  --major: #86ad99;
+  --ruler: #fff;
+  --ink: #fff;
+  --soft: #d4e6db;
+  --line: #eef8f2;
+  --pen: #ffd84d;
+  --warn: #ffb38a;
+}
+:root[data-ink="on"] body {
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 120px 120px;
+}
+:root[data-ink="on"] :focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+:root[data-ink="on"] a:not([class]) { text-decoration-thickness: 2px; }
+
+/* Lettering: steadier letters, more air between them, no slanted or handwritten type.
+   !important is the point here: the reader's choice wins over every page rule. */
+:root[data-lettering="on"] { --sans: var(--font-dys); --hand: var(--font-dys); }
+:root[data-lettering="on"] body { overflow-wrap: anywhere; }
+:root[data-lettering="on"] .note span { font-size: 15px; }
+/* The 404 numeral is drawn as an outline, not read: it keeps its face. */
+:root[data-lettering="on"] .lost__code { font-family: var(--font-sans); }
+:root[data-lettering="on"] body :not(pre, pre *, code, kbd, svg, svg *) {
+  letter-spacing: 0.02em !important; word-spacing: 0.08em !important; font-style: normal !important;
+}
+:root[data-lettering="on"] body :is(h1, h2, h3, h1 *, h2 *, h3 *) { letter-spacing: 0 !important; word-spacing: normal !important; }
+@media (max-width: 379px) { :root[data-lettering="on"] .note span { white-space: normal; } }
+:root[data-lettering="on"] :is(p, li, dd, td, blockquote) { line-height: 1.75 !important; }
 @media (max-width: 700px) { .cartouche { position: static; margin: 0 16px 16px calc(var(--ruler-size) + 16px); } .readout { display: none; } .topbar nav { display: none; } }
 
 @media (max-width: 640px) { .hero__title br { display: none; } }

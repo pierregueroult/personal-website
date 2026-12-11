@@ -75,6 +75,20 @@ export default defineConfig({
       fallbacks: ["Comic Neue", "cursive"],
       options: { variants: [{ src: ["@fontsource/architects-daughter/files/architects-daughter-latin-400-normal.woff2"], weight: "400", style: "normal" }] },
     },
+    {
+      // Only for the "lettering" reading mode: declared on every page, never preloaded,
+      // so only readers who turn the mode on download it.
+      provider: fontProviders.local(),
+      name: "OpenDyslexic",
+      cssVariable: "--font-dys",
+      fallbacks: ["Verdana", "sans-serif"],
+      options: {
+        variants: [
+          // One weight: the site sets 400 and 500, both served by this file; <strong> is emboldened by the browser.
+          { src: ["@fontsource/opendyslexic/files/opendyslexic-latin-400-normal.woff2"], weight: "400", style: "normal" },
+        ],
+      },
+    },
   ],
   // Content Security Policy as a <meta> on every page: scripts and <style> elements only run when
   // their hash was computed at build time. Style attributes (style="--v: .95") stay allowed: they

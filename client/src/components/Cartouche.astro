@@ -11,4 +11,14 @@ const { rev = "rev 2027" } = Astro.props;
   <div class="cartouche__name">{PERSON}</div>
   <div class="cartouche__rev">{rev}</div>
   <div class="cartouche__sheet"><slot /></div>
+  <div class="cartouche__modes">
+    <button class="mode" type="button" data-mode="ink" aria-pressed="false" title="High contrast">
+      <svg class="mode__box" viewBox="0 0 12 12" aria-hidden="true"><rect x="0.75" y="0.75" width="10.5" height="10.5"/><path class="pen" pathLength="1" d="M3 3 9 9"/><path class="pen" pathLength="1" d="M9 3 3 9"/></svg>
+      ink<span class="visually-hidden">, high contrast</span>
+    </button>
+    <button class="mode" type="button" data-mode="lettering" aria-pressed="false" title="Lettering for dyslexic readers">
+      <svg class="mode__box" viewBox="0 0 12 12" aria-hidden="true"><rect x="0.75" y="0.75" width="10.5" height="10.5"/><path class="pen" pathLength="1" d="M3 3 9 9"/><path class="pen" pathLength="1" d="M9 3 3 9"/></svg>
+      lettering<span class="visually-hidden">, for dyslexic readers</span>
+    </button>
+  </div>
 </footer>

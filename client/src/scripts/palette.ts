@@ -1,4 +1,5 @@
 // Command palette: ⌘K / Ctrl+K or "/" opens a search over pages, notes and actions.
+import { toggleMode } from "./reading";
 
 interface EntryBase {
   group: string;
@@ -51,6 +52,8 @@ interface Result extends Score {
     { group: "actions", title: "Copy email address", hint: EMAIL, run: () => navigator.clipboard.writeText(EMAIL), keys: "contact mail" },
     { group: "actions", title: "Print résumé", hint: "A4", href: "about#print", keys: "cv pdf resume" },
     { group: "actions", title: "Read the plain-text version", hint: "llms.txt", href: "llms.txt", keys: "agents text" },
+    { group: "actions", title: "High contrast", hint: "ink", run: () => toggleMode("ink"), keys: "contrast accessibility a11y ink low vision" },
+    { group: "actions", title: "Lettering for dyslexic readers", hint: "lettering", run: () => toggleMode("lettering"), keys: "dyslexia dyslexic font typeface readable accessibility a11y" },
     { group: "actions", title: "Back to top", hint: "home key", run: () => window.scrollTo({ top: 0 }), keys: "scroll up" },
   ];
 
