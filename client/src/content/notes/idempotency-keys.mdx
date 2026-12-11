@@ -1,0 +1,122 @@
+---
+title: Idempotency keys are a schema decision
+description: Why an idempotency key belongs in your database schema, with a state machine, the SQL and the failure cases.
+dek: A client retries a payment. Your API charges twice. The fix everyone reaches for is a cache. The fix that holds is a table, a unique constraint and three states.
+published: 2026-11-18
+updated: 2026-11-20
+tags: [postgres, apis]
+topic: APIs, Postgres
+level: Intermediate
+code: SQL, TypeScript
+minutes: 9
+number: 23
+cartouche: idempotency
+preview: state
+keywords: [payments]
+---
+
+import Sequence from "../../components/note/Sequence.astro";
+import States from "../../components/note/States.astro";
+import Sidenote from "../../components/note/Sidenote.astro";
+import Code from "../../components/note/Code.astro";
+import Verdict from "../../components/note/Verdict.astro";
+
+## The retry that charged twice
+
+The client sends `POST /payments`. The server charges the card, writes the row, and starts to answer. The connection drops. The client never sees the response, so it does what every good client does: it retries.
+
+<Sequence
+  fig={1}
+  label="Sequence: the first request succeeds but its response is lost, the retry charges again"
+  caption="a lost response turns a safe retry into a double charge"
+  actors={["client", "api", "payment provider"]}
+  steps={[
+    { from: "client", to: "api", text: "POST /payments, 40 €" },
+    { from: "api", to: "payment provider", text: "charge 40 €" },
+    { from: "payment provider", to: "api", text: "ok" },
+    { from: "api", to: "client", text: "201, lost on the way", kind: "lost" },
+    "gap",
+    { from: "client", to: "api", text: "retry, same body" },
+    { from: "api", to: "payment provider", text: "charge 40 € again", kind: "hot" },
+  ]}
+  note={{ text: "the customer now paid 80 €", step: 5 }}
+/>
+
+The client did nothing wrong. Retrying on a timeout is correct behaviour. The server had no way to know the second request was the same intent as the first.
+
+## Why a cache is not enough
+
+The usual fix: the client sends an `Idempotency-Key` header, and the server stores the response in Redis under that key. On a retry, it returns the stored response.
+
+This works until two copies of the request arrive at the same time. Both look up the key, both miss, both charge. A cache answers "have I seen this?", but the question you need answered is **"am I the one who gets to do this?"**. That is a lock, and a lock you can trust lives next to your data.
+
+<Sidenote>two pods, same retry, 3 ms apart. Happened twice in prod.</Sidenote>
+
+## The table
+
+Put the key in Postgres, in the same transaction as the work it protects. The unique constraint does the locking for you.
+
+<Code file="migrations/0042_idempotency.sql">
+
+```sql
+create table idempotency_keys (
+  key           text        not null,
+  account_id    uuid        not null,
+  request_hash  bytea       not null,  -- same key, different body = error
+  state         text        not null check (state in ('started', 'done', 'failed')),
+  response      jsonb,
+  locked_until  timestamptz not null,
+  primary key (account_id, key)
+);
+```
+
+</Code>
+
+<Sidenote>scope keys per account, or two customers can collide</Sidenote>
+
+The first request inserts the row in state `started`. The second gets a unique violation and knows, without any race, that someone else owns this intent.
+
+## Three states
+
+A key is either being worked on, finished, or failed in a way that is safe to retry. Every request reads the state and does exactly one thing.
+
+<States
+  fig={2}
+  label="State machine: started goes to done or failed; a stale started can be taken over"
+  caption="the three states and who may move between them"
+  height={300}
+  states={[
+    { id: "started", at: [60, 110], hot: true },
+    { id: "done", at: [460, 40] },
+    { id: "failed", at: [460, 190] },
+  ]}
+  edges={[
+    { from: "started", to: "done", text: "commit with response" },
+    { from: "started", to: "failed", text: "provider said no" },
+    { from: "started", to: "started", text: "locked_until passed: take over", hot: true },
+  ]}
+  exits={[
+    { from: "done", text: "replay response" },
+    { from: "failed", text: "allow retry" },
+  ]}
+  note={{ text: "a crash leaves it here", at: [340, 34], to: "started" }}
+/>
+
+The interesting edge is the loop on `started`. If a worker crashes mid-request, the row stays `started` forever. `locked_until` lets a later request take over once the lock has expired, instead of answering "in progress" until the end of time.
+
+## Options compared
+
+| approach | survives concurrent retries | survives a crash | extra infra |
+| --- | --- | --- | --- |
+| Redis response cache | <Verdict no>no</Verdict> | <Verdict no>no</Verdict> | Redis |
+| Redis lock + cache | <Verdict yes>mostly</Verdict> | <Verdict no>lock may expire mid-work</Verdict> | Redis |
+| Postgres table, same transaction | <Verdict yes>yes</Verdict> | <Verdict yes>yes, with locked_until</Verdict> | none |
+
+## Rules I keep
+
+1. The key is scoped to the account, never global.
+2. Same key with a different body is a `422`, not a replay.
+3. The key row and the business row are written in one transaction.
+4. Keys expire after 24 hours, by a job, not by a TTL nobody watches.
+
+None of this is clever. It is a schema decision made early, which is the cheapest time to make it.

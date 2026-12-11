@@ -1,0 +1,116 @@
+---
+// Boxes and arrows: what talks to what. Boxes sit at [x, y] on the sheet (900 wide by default),
+// zones are dashed areas around a group, links run straight between the facing edges of two
+// boxes, and notes are handwritten remarks with an arrow to a box.
+//
+// <Architecture fig={1} label="..." caption="..." height={380}
+//   zones={[{ label: "CI runner", at: [20, 40], size: [420, 300] }]}
+//   boxes={[{ id: "client", label: "f0rge client", at: [250, 90], hot: true },
+//           { id: "hasher", label: "graph hasher", sub: "blake3, per crate", at: [250, 230] }]}
+//   links={[{ from: "client", to: "hasher", text: "hash" },
+//           { from: "client", to: "api", text: "GET", offset: -10 }]}   // offset: two links side by side
+//   notes={[{ text: ["two lines", "of pen"], at: [720, 276], to: "audit" }]} />
+import Figure from "./Figure.astro";
+
+type Point = [number, number];
+interface Box { id: string; label: string; sub?: string; at: Point; size?: Point; hot?: boolean }
+interface Link { from: string; to: string; text?: string; hot?: boolean; offset?: number }
+
+interface Props {
+  label: string;
+  fig: number;
+  caption: string;
+  width?: number;
+  height: number;
+  zones?: { label: string; at: Point; size: Point }[];
+  boxes: Box[];
+  links: Link[];
+  notes?: { text: string | string[]; at: Point; to: string }[];
+}
+
+const { label, fig, caption, width = 900, height, zones = [], boxes, links, notes = [] } = Astro.props;
+const SIZE: Point = [160, 64];
+
+const rect = (id: string) => {
+  const box = boxes.find((b) => b.id === id);
+  if (!box) throw new Error(`Architecture: no box "${id}"`);
+  const [x, y] = box.at;
+  const [w, h] = box.size ?? SIZE;
+  return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
+};
+
+const drawn = links.map((link) => {
+  const a = rect(link.from);
+  const b = rect(link.to);
+  const offset = link.offset ?? 0;
+  const side = b.x >= a.x + a.w || b.x + b.w <= a.x;
+  if (side) {
+    // Side by side: a horizontal line through the middle of the rows they share.
+    const y = (Math.max(a.y, b.y) + Math.min(a.y + a.h, b.y + b.h)) / 2 + offset;
+    const dir = b.x > a.x ? 1 : -1;
+    const x1 = dir > 0 ? a.x + a.w : a.x;
+    const x2 = dir > 0 ? b.x : b.x + b.w;
+    return { ...link, wire: `M${x1} ${y} H${x2 - dir * 6}`, head: `M${x2} ${y} l${-dir * 9} -5 v10z`,
+      tx: Math.min(x1, x2) + 20, ty: offset > 0 ? y + 20 : y - 10 };
+  }
+  // Stacked: a vertical line through the middle of the columns they share.
+  const x = (Math.max(a.x, b.x) + Math.min(a.x + a.w, b.x + b.w)) / 2 + offset;
+  const dir = b.y > a.y ? 1 : -1;
+  const y1 = dir > 0 ? a.y + a.h : a.y;
+  const y2 = dir > 0 ? b.y : b.y + b.h;
+  return { ...link, wire: `M${x} ${y1} V${y2 - dir * 6}`, head: `M${x} ${y2} l-5 ${-dir * 9} h10z`,
+    tx: x + 10, ty: (y1 + y2) / 2 + 4 };
+});
+
+// A pen arrow from the note to the nearest edge of its box, with a two-stroke head.
+const penned = notes.map((note) => {
+  const box = rect(note.to);
+  const lines = Array.isArray(note.text) ? note.text : [note.text];
+  const [nx, ny] = note.at;
+  // A note left or right of its box points at that side; one under it points at its bottom.
+  const below = nx + 100 >= box.x && nx <= box.x + box.w;
+  const tip: Point = below ? [box.cx, box.y + box.h + 18] : nx < box.x ? [box.x - 6, box.cy + 6] : [box.x + box.w + 6, box.cy + 6];
+  const start: Point = below ? [tip[0] + 10, ny - 26] : [nx + 110, ny - 30];
+  const c1: Point = [start[0] + (below ? -30 : 40), start[1] + (below ? -10 : 30)];
+  const c2: Point = [tip[0] + (below ? -30 : -14), tip[1] + (below ? 38 : 32)];
+  const angle = Math.atan2(tip[1] - c2[1], tip[0] - c2[0]);
+  const barb = (turn: number) => `l${(-12 * Math.cos(angle + turn)).toFixed(1)} ${(-12 * Math.sin(angle + turn)).toFixed(1)}`;
+  return {
+    lines, at: note.at,
+    curve: `M${start[0]} ${start[1]} C ${c1[0]} ${c1[1]}, ${c2[0]} ${c2[1]}, ${tip[0]} ${tip[1]}`,
+    head: `M${tip[0]} ${tip[1]} ${barb(0.5)} M${tip[0]} ${tip[1]} ${barb(-0.5)}`,
+  };
+});
+---
+<Figure label={label} fig={fig} caption={caption} width={width} height={height}>
+  {zones.map((zone) => (
+    <>
+      <rect class="dg-zone" x={zone.at[0]} y={zone.at[1]} width={zone.size[0]} height={zone.size[1]} />
+      <text class="dg-small" x={zone.at[0] + 16} y={zone.at[1] + 24}>{zone.label}</text>
+    </>
+  ))}
+  {boxes.map((box) => {
+    const r = rect(box.id);
+    return (
+      <>
+        <rect class:list={["dg-box", { "dg-box--hot": box.hot }]} x={r.x} y={r.y} width={r.w} height={r.h} />
+        <text class="dg-label" x={r.x + 16} y={r.y + (box.sub ? 30 : 38)}>{box.label}</text>
+        {box.sub && <text class="dg-small" x={r.x + 16} y={r.y + 50}>{box.sub}</text>}
+      </>
+    );
+  })}
+  {drawn.map((link) => (
+    <>
+      <path class:list={["dg-wire", { "dg-wire--hot": link.hot }]} d={link.wire} />
+      <path class:list={["dg-head", { "dg-head--hot": link.hot }]} d={link.head} />
+      {link.text && <text class="dg-small" x={link.tx} y={link.ty}>{link.text}</text>}
+    </>
+  ))}
+  {penned.map((note) => (
+    <>
+      <path class="pen" d={note.curve} />
+      <path class="pen" d={note.head} />
+      {note.lines.map((line, i) => <text class="dg-note" x={note.at[0]} y={note.at[1] + i * 22}>{line}</text>)}
+    </>
+  ))}
+</Figure>

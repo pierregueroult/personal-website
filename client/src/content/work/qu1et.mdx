@@ -1,0 +1,17 @@
+---
+ref: A-02
+name: qu1et
+what: Alert deduplication for Kubernetes clusters
+short: Alert deduplication
+year: 2025
+status: live
+tags: [go]
+problem: On-call got 340 pages a week, most of them echoes of the same three faults.
+decision: Group alerts by the dependency that failed, read from the service graph, instead of by alert name.
+result: 41 pages a week, zero missed incidents over six months.
+role: Lead, with one SRE.
+stack: go / prometheus / k8s
+dim: { label: Pages per week before and after, before: "340", after: "41", ratio: .12, caption: pages per week }
+wip: true
+llms: alert deduplication for Kubernetes. Pages per week from 340 to 41.
+---

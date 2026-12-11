@@ -1,0 +1,10 @@
+---
+// A before and after pair of dimension bars, the after bar drawn to scale against the before one.
+interface Props { label: string; before: string; after: string; ratio: number; caption: string }
+const { label, before, after, ratio, caption } = Astro.props;
+---
+<figure class="dim" aria-label={label}>
+  <div class="dim__row"><span class="dim__label">before</span><div class="dim__bar" style="--v: 1"><span>{before}</span></div></div>
+  <div class="dim__row dim__row--after"><span class="dim__label">after</span><div class="dim__bar" style={`--v: ${ratio}`}><span>{after}</span></div></div>
+  <figcaption>{caption}</figcaption>
+</figure>

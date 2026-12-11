@@ -1,0 +1,12 @@
+---
+// Progress written as a git log, newest first.
+// <Changelog entries={[{ hash: "a41f0c2", date: "2026-11-28", type: "feat", scope: "deadlift", text: "185 × 1, +2.5 kg" }]} />
+interface Entry { hash: string; date: string; type: string; scope: string; text: string }
+interface Props { entries: Entry[] }
+const { entries } = Astro.props;
+---
+<ol class="gitlog">
+  {entries.map((entry) => (
+    <li><code class="gitlog__hash">{entry.hash}</code><time datetime={entry.date}>{entry.date.slice(5)}</time><span><b>{entry.type}({entry.scope})</b>: {entry.text}</span></li>
+  ))}
+</ol>

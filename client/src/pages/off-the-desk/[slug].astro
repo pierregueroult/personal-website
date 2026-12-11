@@ -1,0 +1,57 @@
+---
+// Every off-the-desk chapter, from its MDX file in src/content/chapters.
+import { render } from "astro:content";
+import Sheet from "../../layouts/Sheet.astro";
+import Cartouche from "../../components/Cartouche.astro";
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import { chapterLabel, chapters, type Chapter } from "../../lib/chapters";
+import "../../styles/pages/off-the-desk.css";
+
+export async function getStaticPaths() {
+  const all = await chapters();
+  return all.map((chapter, i) => ({ params: { slug: chapter.id }, props: { chapter, following: all[i + 1] } }));
+}
+
+interface Props { chapter: Chapter; following?: Chapter }
+const { chapter, following } = Astro.props;
+const { data } = chapter;
+const { Content } = await render(chapter);
+const label = chapterLabel(chapter);
+// A chapter with its own interactive figures has src/components/chapter/<id>/Script.astro.
+const scripts = import.meta.glob<{ default: AstroComponentFactory }>("../../components/chapter/*/Script.astro", { eager: true });
+const Script = scripts[`../../components/chapter/${chapter.id}/Script.astro`]?.default;
+const next = data.next
+  ?? (following ? { label: chapterLabel(following), text: following.data.title, href: `/off-the-desk/${following.id}` } : undefined);
+---
+<Sheet
+  title={`${data.title}, off the desk. Noé Valmont`}
+  description={data.description}
+  path={`/off-the-desk/${chapter.id}`}
+  og={{ slug: "off-the-desk", type: "article" }}
+  mainClass="doc doc--off doc--chapter"
+>
+    <p class="doc__ref"><a href="/off-the-desk">off the desk</a> / {label} / season {data.season}</p>
+
+    <section class="chapter-sheet" id={chapter.id} aria-labelledby={`h-${chapter.id}`}>
+      <header class="chapter-sheet__head">
+        <p class="chapter-sheet__n">{label}</p>
+        <h1 id={`h-${chapter.id}`}>{data.title}</h1>
+        <p>{data.lede}</p>
+      </header>
+
+      <Content />
+    </section>
+
+    {next && (
+      <nav class="next" aria-label="Next">
+        <span>{next.label}</span>
+        <a href={next.href}>{next.text}</a>
+      </nav>
+    )}
+
+  <Fragment slot="after">
+  <Cartouche rev={`season ${data.season}`}>field notes, <span id="sheet-t">{data.title.toLowerCase()}</span></Cartouche>
+  </Fragment>
+
+  {Script && <Script />}
+</Sheet>

@@ -1,0 +1,73 @@
+---
+// Every published note, from its MDX file in src/content/notes.
+import { existsSync } from "node:fs";
+import { render } from "astro:content";
+import Sheet from "../../layouts/Sheet.astro";
+import Cartouche from "../../components/Cartouche.astro";
+import Table from "../../components/note/Table.astro";
+import { allListings, listingHref, postFacts, publishedNotes, type Note } from "../../lib/notes";
+import { blogPosting } from "../../lib/schema";
+import "../../styles/pages/doc.css";
+import "../../styles/prism.css";
+
+export async function getStaticPaths() {
+  return (await publishedNotes()).map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+
+interface Props { note: Note }
+const { note } = Astro.props;
+const { data } = note;
+const { Content, headings } = await render(note);
+
+const sections = headings.filter((heading) => heading.depth === 2);
+const listings = await allListings();
+const next = listings[listings.findIndex((entry) => entry.slug === note.id) + 1];
+// A note without its own sharing card yet borrows the one of the notes index.
+// Relative to the project root, where the build runs.
+const hasCard = existsSync(`public/og/${note.id}.png`);
+const schema = Astro.site ? [blogPosting(Astro.site, postFacts(note), hasCard)] : [];
+---
+<Sheet
+  schema={schema}
+  title={`${data.title}. Noé Valmont`}
+  description={data.description}
+  path={`/notes/${note.id}`}
+  og={{ slug: hasCard ? note.id : "notes", type: "article" }}
+  mainClass="doc"
+  current="notes"
+  progress
+>
+    <a class="doc__back" href="/notes">back to notes</a>
+    <p class="doc__ref">note {data.number} / <time datetime={data.published}>{data.published}</time> / {data.minutes} min</p>
+    <h1 class="doc__title">{data.title}</h1>
+    <p class="doc__dek">{data.dek}</p>
+    <dl class="doc__meta">
+      <div><dt>topic</dt><dd>{data.topic}</dd></div>
+      <div><dt>level</dt><dd>{data.level}</dd></div>
+      <div><dt>reading</dt><dd>{data.minutes} minutes</dd></div>
+      {data.code && <div><dt>code</dt><dd>{data.code}</dd></div>}
+      <div><dt>updated</dt><dd>{data.updated}</dd></div>
+    </dl>
+
+    <div class="doc__body prose">
+      {sections.length > 2 && (
+        <nav class="toc" aria-label="On this page">
+          <p>on this page</p>
+          <ol>{sections.map((section) => <li><a href={`#${section.slug}`}>{section.text}</a></li>)}</ol>
+        </nav>
+      )}
+
+      <Content components={{ table: Table }} />
+
+      {next && (
+        <nav class="next wide" aria-label="Next note">
+          <span>next note</span>
+          <a href={listingHref(next)}>{next.title}</a>
+        </nav>
+      )}
+    </div>
+
+  <Fragment slot="after">
+  <Cartouche>note {data.number}, <span id="sheet-t">{data.cartouche}</span></Cartouche>
+  </Fragment>
+</Sheet>

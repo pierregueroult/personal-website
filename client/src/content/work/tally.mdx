@@ -1,0 +1,17 @@
+---
+ref: A-03
+name: tally
+what: Double-entry ledger for a payments startup
+short: Double-entry ledger
+year: 2025
+status: live
+tags: [typescript, postgres]
+problem: Balances drifted by a few cents a day across services, and nobody could say why.
+decision: One table of entries, balanced by a deferred database constraint. The application can't write a lopsided transfer.
+result: Drift went to zero and stayed there. Month-end close from two days to forty minutes.
+role: Backend, in a team of three.
+stack: typescript / postgres / property tests
+dim: { label: Month-end close time before and after, before: 2 days, after: 40 min, ratio: .1, caption: month-end close }
+link: { text: the note it led to, href: /notes/idempotency-keys }
+llms: double-entry ledger service. Every entry balanced by a database constraint.
+---

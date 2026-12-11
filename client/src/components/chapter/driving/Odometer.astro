@@ -1,0 +1,11 @@
+---
+// Chapter 02: an odometer that rolls from `from` to `to` (scripts/driving.ts, loaded by ./Script.astro), with tiles beside it in the slot.
+interface Props { from: number; to: number }
+const { from, to } = Astro.props;
+---
+<div class="odo-block">
+  <div class="odo" role="img" aria-label={`Odometer, ${to.toLocaleString("en-GB")} km`} data-odo-from={from} data-odo-to={to}>
+    <span class="odo__digits" aria-hidden="true"></span><span class="odo__unit">km</span>
+  </div>
+  <slot />
+</div>

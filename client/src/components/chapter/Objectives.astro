@@ -1,0 +1,15 @@
+---
+// Objectives measured like SLOs: a value against a target, met or missed.
+// <Objectives items={[{ name: "sleep, median", value: "7 h 20", target: "target ≥ 7 h", met: true }]} />
+interface Item { name: string; value: string; target: string; met: boolean }
+interface Props { items: Item[] }
+const { items } = Astro.props;
+---
+<ul class="slo__list">
+  {items.map((item) => (
+    <li class={item.met ? "is-met" : "is-missed"}>
+      <p class="slo__name">{item.name}</p><p class="slo__val">{item.value}</p><p class="slo__target">{item.target}</p>
+      <p class="slo__state">{item.met ? <><span aria-hidden="true">✓</span> met</> : <><span aria-hidden="true">!</span> missed</>}</p>
+    </li>
+  ))}
+</ul>

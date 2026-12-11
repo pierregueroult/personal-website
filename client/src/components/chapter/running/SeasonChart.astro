@@ -1,0 +1,14 @@
+---
+// Chapter 03: distance per week, with the numbers as a table for screen readers (scripts/running.ts, loaded by ./Script.astro).
+---
+<figure class="season__fig">
+  <div class="chart-scroll">
+    <svg id="season-chart" viewBox="0 0 1000 280" role="img" aria-label="Weekly distance in 2026, rising from about 35 km to a peak of 91 km in week 38, a taper, the race in week 41, then recovery"></svg>
+    <div class="chart-tip" id="season-tip" role="status" hidden></div>
+  </div>
+  <figcaption>fig. 4, km per week. Weeks 50 to 52 aren't run yet.</figcaption>
+</figure>
+<details class="datatable">
+  <summary>Show the numbers as a table</summary>
+  <table id="season-table"><thead><tr><th scope="col">week</th><th scope="col">km</th><th scope="col">runs</th></tr></thead><tbody></tbody></table>
+</details>

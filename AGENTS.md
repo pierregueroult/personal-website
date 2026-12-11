@@ -14,8 +14,19 @@ Keep it that way: no real personal data in pages, tests or fixtures.
     the reading modes before the first paint.
   - `src/scripts/`: one script per page that needs one, plus the shared ones loaded by `site.ts`
     (`reading`, `app`, `palette`, `motion`). Animation is GSAP.
-  - `src/data/`: page data (JSON and TS). `notes.ts` feeds the RSS feed, `summary.ts` feeds
-    `llms.txt` and the home page's Markdown twin.
+  - `src/content/notes/*.mdx`: published notes, one file each, frontmatter checked by
+    `src/content.config.ts`, drawn with `src/components/note/` and rendered by
+    `src/pages/notes/[slug].astro`. The index, the cover, RSS, sitemap dates and JSON-LD read
+    them (`src/lib/notes.ts`).
+  - `src/content/work/*.mdx`: one project each, a drawer of the plan chest; a body plus
+    `caseStudy` makes its case study at `/work/<name>` (`src/pages/work/[slug].astro`). The plan
+    chest, llms.txt, sitemap dates and JSON-LD read them (`src/lib/work.ts`).
+  - `src/content/chapters/*.mdx`: one off-the-desk chapter each, at `/off-the-desk/<name>`
+    (`src/pages/off-the-desk/[slug].astro`), drawn with `src/components/chapter/`. The hub reads
+    them (`src/lib/chapters.ts`); its card drawings are `src/components/chapter/cards/<name>.astro`.
+  - To publish a note, a project or a chapter from a draft, follow `.claude/skills/publish`.
+  - `src/data/`: page data (JSON and TS). `notes.ts` holds the notes still in draft,
+    `summary.ts` feeds `llms.txt` and the home page's Markdown twin.
   - `src/styles/global.css` holds the tokens and shared rules; `src/styles/pages/*.css` holds one
     page each.
   - `src/lib/html-to-markdown.ts`: turns a built page's `<main>` into its Markdown twin.
@@ -30,7 +41,7 @@ Keep it that way: no real personal data in pages, tests or fixtures.
 cd client && bun install --frozen-lockfile
 bun run dev                 # dev server
 bun run build               # astro check, then the build (Markdown twins included)
-bun test                    # html-to-markdown tests
+bun test                    # unit tests (Markdown twins, dates, status, notes, work, chapters)
 
 cd server && cargo test --release --locked && cargo build --release --locked
 PORT=4321 ROOT=client/dist INDEXABLE=true server/target/release/sheet-server   # from the repo root: the built site as production serves it

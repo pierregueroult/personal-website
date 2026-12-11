@@ -1,6 +1,9 @@
 // The site in Markdown, for agents: served as /llms.txt and as /index.md, the Markdown twin of the cover.
 // Links are built from the `site` setting, so a new domain changes one line in astro.config.mjs.
-export function siteSummary(site: URL): string {
+/** A project's line in the Work list. */
+export interface ProjectLine { name: string; status: string; line: string; href?: string }
+
+export function siteSummary(site: URL, projects: ProjectLine[]): string {
   const link = (label: string, path: string): string => `[${label}](${new URL(path, site).href})`;
   return `# Noé Valmont
 
@@ -14,12 +17,7 @@ export function siteSummary(site: URL): string {
 
 ## Work
 
-- ${link("f0rge", "/work/f0rge")}: remote build cache for Rust monorepos. Median CI time from 22:00 to 04:10, 91 % cache hits.
-- qu1et: alert deduplication for Kubernetes. Pages per week from 340 to 41.
-- tally: double-entry ledger service. Every entry balanced by a database constraint.
-- relay: webhook delivery with replayable retries. 2.1 M deliveries a day.
-- ferry (retired): zero-downtime Postgres migrations in expand, backfill and contract steps.
-- p1ng (archived): uptime checks for 38 student associations.
+${projects.map((p) => `- ${p.href ? link(p.name, p.href) : p.name}${p.status === "live" ? "" : ` (${p.status})`}: ${p.line}`).join("\n")}
 
 All projects: ${link("work", "/work")}.
 

@@ -1,10 +1,14 @@
 ---
 import Sheet from "../../layouts/Sheet.astro";
 import { blog } from "../../lib/schema";
-import { PUBLISHED_NOTES } from "../../data/notes";
+import { NOTE_TAGS } from "../../data/notes";
+import { allListings, listingHref, postFacts, publishedNotes } from "../../lib/notes";
 import Cartouche from "../../components/Cartouche.astro";
 import "../../styles/pages/notes-index.css";
-const schema = Astro.site ? [blog(Astro.site, PUBLISHED_NOTES)] : [];
+const schema = Astro.site ? [blog(Astro.site, (await publishedNotes()).map(postFacts))] : [];
+const listings = await allListings();
+const years = [...new Set(listings.map((note) => note.published.slice(0, 4)))];
+const first = years.at(-1);
 ---
 <Sheet
   pageType="CollectionPage"
@@ -16,7 +20,7 @@ const schema = Astro.site ? [blog(Astro.site, PUBLISHED_NOTES)] : [];
   mainClass={"doc doc--index"}
   current={"notes"}
 >
-    <p class="doc__ref">index / <span data-total>13</span> notes / since 2024</p>
+    <p class="doc__ref">index / <span data-total>{listings.length}</span> notes / since {first}</p>
     <h1 class="doc__title">Notes</h1>
     <p class="doc__dek">Written when I learn something the hard way. Mostly Postgres, Rust and CI, and how I work with agents without handing them the decisions.</p>
 
@@ -33,13 +37,8 @@ const schema = Astro.site ? [blog(Astro.site, PUBLISHED_NOTES)] : [];
 
     <div class="filters" role="toolbar" aria-label="Filter notes">
       <div class="filters__tags">
-        <button type="button" data-tag="all" aria-pressed="true">all <sup>13</sup></button>
-        <button type="button" data-tag="agents" aria-pressed="false">agents <sup>3</sup></button>
-        <button type="button" data-tag="postgres" aria-pressed="false">postgres <sup>4</sup></button>
-        <button type="button" data-tag="rust" aria-pressed="false">rust <sup>2</sup></button>
-        <button type="button" data-tag="ci" aria-pressed="false">ci <sup>4</sup></button>
-        <button type="button" data-tag="apis" aria-pressed="false">apis <sup>3</sup></button>
-        <button type="button" data-tag="ops" aria-pressed="false">ops <sup>2</sup></button>
+        <button type="button" data-tag="all" aria-pressed="true">all <sup>{listings.length}</sup></button>
+        {NOTE_TAGS.map((tag) => <button type="button" data-tag={tag} aria-pressed="false">{tag} <sup>{listings.filter((note) => note.tags.includes(tag)).length}</sup></button>)}
         <span class="filters__pen" aria-hidden="true"></span>
       </div>
       <label class="filters__search">
@@ -50,62 +49,18 @@ const schema = Astro.site ? [blog(Astro.site, PUBLISHED_NOTES)] : [];
     <p class="filters__status" role="status" aria-live="polite"></p>
 
     <div class="years">
-      <section class="year" aria-labelledby="y2026" data-flip-id="year-2026">
-        <h2 class="year__num" id="y2026">2026</h2>
-        <ol class="entries">
-          <li class="entry" id="idempotency-keys" data-tags="postgres apis" data-preview="state" data-flip-id="idempotency-keys">
-            <a href="/notes/idempotency-keys"><time datetime="2026-11-18">11.18</time><span class="entry__title">Idempotency keys are a schema decision</span><span class="entry__tags">postgres, apis</span><span class="entry__len">9 min</span></a>
-          </li>
-          <li class="entry" id="reviewing-agent-diffs" data-tags="agents" data-preview="bars" data-flip-id="reviewing-agent-diffs">
-            <a href="#reviewing-agent-diffs"><time datetime="2026-10-02">10.02</time><span class="entry__title">Reviewing 40 agent diffs a day without going numb <em class="entry__series">part 3 of 3</em></span><span class="entry__tags">agents</span><span class="entry__len">12 min</span></a>
-          </li>
-          <li class="entry" id="postgres-queue" data-tags="postgres" data-preview="queue" data-flip-id="postgres-queue">
-            <a href="#postgres-queue"><time datetime="2026-08-21">08.21</time><span class="entry__title">Postgres is a fine queue until it isn't</span><span class="entry__tags">postgres</span><span class="entry__len">7 min</span></a>
-          </li>
-          <li class="entry" id="cache-hits" data-tags="rust ci" data-preview="graph" data-flip-id="cache-hits">
-            <a href="#cache-hits"><time datetime="2026-06-11">06.11</time><span class="entry__title">What 91 % cache hits actually took</span><span class="entry__tags">rust, ci</span><span class="entry__len">15 min</span></a>
-          </li>
-          <li class="entry" id="spec-first" data-tags="agents" data-preview="seq" data-flip-id="spec-first">
-            <a href="#spec-first"><time datetime="2026-03-30">03.30</time><span class="entry__title">Write the spec, then let the agent argue with it <em class="entry__series">part 2 of 3</em></span><span class="entry__tags">agents</span><span class="entry__len">6 min</span></a>
-          </li>
-          <li class="entry" id="worktrees" data-tags="agents ci" data-preview="graph" data-flip-id="worktrees">
-            <a href="#worktrees"><time datetime="2026-01-14">01.14</time><span class="entry__title">One worktree per agent, and why the merge is mine <em class="entry__series">part 1 of 3</em></span><span class="entry__tags">agents, ci</span><span class="entry__len">8 min</span></a>
-          </li>
-        </ol>
-      </section>
-
-      <section class="year" aria-labelledby="y2025" data-flip-id="year-2025">
-        <h2 class="year__num" id="y2025">2025</h2>
-        <ol class="entries">
-          <li class="entry" id="skip-locked" data-tags="postgres" data-preview="queue" data-flip-id="skip-locked">
-            <a href="#skip-locked"><time datetime="2025-11-05">11.05</time><span class="entry__title">SKIP LOCKED, explained with a parking lot</span><span class="entry__tags">postgres</span><span class="entry__len">10 min</span></a>
-          </li>
-          <li class="entry" id="retry-budgets" data-tags="apis ops" data-preview="bars" data-flip-id="retry-budgets">
-            <a href="#retry-budgets"><time datetime="2025-08-19">08.19</time><span class="entry__title">Retry budgets beat exponential backoff alone</span><span class="entry__tags">apis, ops</span><span class="entry__len">7 min</span></a>
-          </li>
-          <li class="entry" id="rust-compile-times" data-tags="rust ci" data-preview="bars" data-flip-id="rust-compile-times">
-            <a href="#rust-compile-times"><time datetime="2025-05-02">05.02</time><span class="entry__title">Where our Rust compile time actually went</span><span class="entry__tags">rust, ci</span><span class="entry__len">11 min</span></a>
-          </li>
-          <li class="entry" id="webhook-signatures" data-tags="apis" data-preview="seq" data-flip-id="webhook-signatures">
-            <a href="#webhook-signatures"><time datetime="2025-02-10">02.10</time><span class="entry__title">Signing webhooks without leaking a shared secret</span><span class="entry__tags">apis</span><span class="entry__len">8 min</span></a>
-          </li>
-        </ol>
-      </section>
-
-      <section class="year" aria-labelledby="y2024" data-flip-id="year-2024">
-        <h2 class="year__num" id="y2024">2024</h2>
-        <ol class="entries">
-          <li class="entry" id="ledger-invariants" data-tags="postgres" data-preview="state" data-flip-id="ledger-invariants">
-            <a href="#ledger-invariants"><time datetime="2024-10-28">10.28</time><span class="entry__title">Three invariants every ledger table needs</span><span class="entry__tags">postgres</span><span class="entry__len">9 min</span></a>
-          </li>
-          <li class="entry" id="oncall-first-week" data-tags="ops" data-preview="bars" data-flip-id="oncall-first-week">
-            <a href="#oncall-first-week"><time datetime="2024-06-03">06.03</time><span class="entry__title">My first on-call week, minute by minute</span><span class="entry__tags">ops</span><span class="entry__len">5 min</span></a>
-          </li>
-          <li class="entry" id="nix-shell" data-tags="ci" data-preview="graph" data-flip-id="nix-shell">
-            <a href="#nix-shell"><time datetime="2024-02-20">02.20</time><span class="entry__title">A Nix shell for the whole team in 40 lines</span><span class="entry__tags">ci</span><span class="entry__len">4 min</span></a>
-          </li>
-        </ol>
-      </section>
+      {years.map((year) => (
+        <section class="year" aria-labelledby={`y${year}`} data-flip-id={`year-${year}`}>
+          <h2 class="year__num" id={`y${year}`}>{year}</h2>
+          <ol class="entries">
+            {listings.filter((note) => note.published.startsWith(year)).map((note) => (
+              <li class="entry" id={note.slug} data-tags={note.tags.join(" ")} data-preview={note.preview} data-flip-id={note.slug}>
+                <a href={listingHref(note, `#${note.slug}`)}><time datetime={note.published}>{note.published.slice(5).replace("-", ".")}</time><span class="entry__title">{note.title}{note.series && <> <em class="entry__series">{note.series}</em></>}</span><span class="entry__tags">{note.tags.join(", ")}</span><span class="entry__len">{note.minutes} min</span></a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
     </div>
 
     <div class="none" hidden>

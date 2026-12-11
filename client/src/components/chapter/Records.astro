@@ -1,0 +1,18 @@
+---
+// Personal records with the gap to last season. `delta` empty marks a first.
+// <Records versus="vs 2025" rows={[{ name: "5 km", time: "18:42", pace: "3:44 /km", date: "2026-04-19", delta: "−0:41", next: "sub 18:30" }]} />
+interface Row { name: string; time: string; pace: string; date: string; delta?: string; next: string }
+interface Props { rows: Row[]; versus: string }
+const { rows, versus } = Astro.props;
+---
+<div class="table-wrap">
+  <table class="records__table">
+    <thead><tr><th scope="col">distance</th><th scope="col">time</th><th scope="col">pace</th><th scope="col">set</th><th scope="col">{versus}</th><th scope="col">next target</th></tr></thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr><th scope="row">{row.name}</th><td>{row.time}</td><td>{row.pace}</td><td>{row.date}</td>
+          {row.delta ? <td class="delta">{row.delta}</td> : <td class="delta delta--new">first</td>}<td>{row.next}</td></tr>
+      ))}
+    </tbody>
+  </table>
+</div>

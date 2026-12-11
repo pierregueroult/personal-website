@@ -1,0 +1,41 @@
+---
+number: 2
+letter: B
+title: Driving
+description: "Noé Valmont's 2011 diesel hatchback, run like the oldest system he maintains: the odometer, a metro map of the year's trips, consumption at every fill-up and an incident log."
+lede: A 2011 manual diesel hatchback that I service myself. It's the oldest system I maintain, and the one with the best uptime.
+season: 2026
+updated: 2026-12-11
+summary: A 2011 diesel hatchback I service myself, the oldest system I maintain.
+---
+
+import Odometer from "../../components/chapter/driving/Odometer.astro";
+import RouteMap from "../../components/chapter/driving/RouteMap.astro";
+import FillChart from "../../components/chapter/driving/FillChart.astro";
+import Section from "../../components/chapter/Section.astro";
+import Tiles from "../../components/chapter/Tiles.astro";
+import IncidentLog from "../../components/chapter/IncidentLog.astro";
+
+<Odometer from={200526} to={214622}>
+  <Tiles items={[
+    { term: "driven in 2026", value: "14,096 km", count: 14096, suffix: " km" },
+    { term: "average, all year", value: "5.33", unit: "L/100 km" },
+    { term: "longest day", value: "879 km", note: "Nantes to Annecy, one coffee stop" },
+  ]} />
+</Odometer>
+
+<RouteMap />
+
+<Section kind="fills" title="Consumption at every fill-up" sub="Litres per 100 km for each tank, against a target of 5.5. Hollow dots missed it.">
+  <FillChart />
+</Section>
+
+<Section kind="incidents" title="Maintenance, kept as an incident log">
+  <IncidentLog entries={[
+    { type: "preventive", date: "2026-11-03", at: "213,900 km", title: "Winter tyres on, rotated front to back", body: "6.2 mm of tread left. Next check at 220,000 km." },
+    { type: "corrective", date: "2026-08-22", at: "209,450 km", title: "Rear brake caliper seized", body: "Detected by a 4 % rise in consumption over three tanks, before any noise. Monitoring works on cars too." },
+    { type: "preventive", date: "2026-05-14", at: "204,100 km", title: "Oil, oil filter, air filter", body: "Done on the driveway in 50 minutes. Runbook updated with the torque values." },
+    { type: "incident", date: "2026-02-02", at: "201,300 km", title: "Dead battery at −4 °C", body: "Root cause: a seven-year-old battery and too many short trips. Replaced, and a voltmeter now lives in the lighter socket." },
+    { type: "milestone", date: "2025-12-10", at: "200,000 km", title: "200,000 km", body: "Pulled over to photograph the dash. Five times round the Earth." },
+  ]} />
+</Section>

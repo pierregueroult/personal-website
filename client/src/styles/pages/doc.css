@@ -1,0 +1,6 @@
+/* Rules the long reads use, notes (notes/[slug].astro) and case studies (work/[slug].astro).
+   Their code colours are in ../prism.css. */
+.toc a[aria-current="true"] { color: var(--ink); border-left-color: var(--pen); }
+.no { color: var(--warn); }
+.prose blockquote { margin: 32px 0; padding: 4px 0 4px 24px; border-left: 2px solid var(--pen); font-size: 22px; color: var(--ink); }
+@media print { .prose blockquote { font-size: 11pt; border-left-color: #111; } }

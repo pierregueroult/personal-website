@@ -1,0 +1,80 @@
+---
+// Every case study: a project in src/content/work whose file has a body.
+import { existsSync } from "node:fs";
+import { render } from "astro:content";
+import Sheet from "../../layouts/Sheet.astro";
+import Cartouche from "../../components/Cartouche.astro";
+import Dim from "../../components/Dim.astro";
+import Table from "../../components/note/Table.astro";
+import { techArticle } from "../../lib/schema";
+import { hasCaseStudy, projectHref, projects, type Project } from "../../lib/work";
+import "../../styles/pages/doc.css";
+import "../../styles/prism.css";
+import "../../styles/pages/work-case.css";
+
+export async function getStaticPaths() {
+  return (await projects()).filter(hasCaseStudy).map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props { project: Project }
+const { project } = Astro.props;
+const { data } = project;
+const study = data.caseStudy;
+if (!study) throw new Error(`${project.id} has no case study`);
+const { Content, headings } = await render(project);
+
+const sections = headings.filter((heading) => heading.depth === 2);
+const all = await projects();
+const next = all[all.findIndex((entry) => entry.id === project.id) + 1];
+// Relative to the project root, where the build runs.
+const hasCard = existsSync(`public/og/${project.id}.png`);
+const schema = Astro.site ? [techArticle(Astro.site, { slug: project.id, name: data.name, title: study.pageTitle ?? study.title, description: study.description,
+  summary: data.decision, published: study.published, language: study.language, platform: study.platform }, hasCard)] : [];
+---
+<Sheet
+  schema={schema}
+  title={`${study.pageTitle ?? study.title}. Noé Valmont`}
+  description={study.description}
+  path={`/work/${project.id}`}
+  og={{ slug: hasCard ? project.id : "work", type: "article" }}
+  mainClass="doc"
+  current="work"
+  progress
+>
+    <a class="doc__back" href="/work">back to all work</a>
+    <p class="doc__ref">part {data.ref} / case study / {data.year}</p>
+    <h1 class="doc__title">{study.title}</h1>
+    <p class="doc__dek">{study.dek}</p>
+    <dl class="doc__meta">
+      {study.meta.map((item) => <div><dt>{item.term}</dt><dd>{item.detail}</dd></div>)}
+    </dl>
+
+    {study.headline && data.dim && (
+      <section class="result" aria-label="Headline result">
+        <p class="result__num"><span data-count={study.headline.count} data-format={study.headline.format}>{study.headline.value}</span><small>{study.headline.caption}</small></p>
+        <Dim {...data.dim} caption={study.headline.dimCaption} />
+      </section>
+    )}
+
+    <div class="doc__body prose">
+      {sections.length > 2 && (
+        <nav class="toc" aria-label="On this page">
+          <p>on this page</p>
+          <ol>{sections.map((section) => <li><a href={`#${section.slug}`}>{section.text}</a></li>)}</ol>
+        </nav>
+      )}
+
+      <Content components={{ table: Table }} />
+
+      {next && (
+        <nav class="next wide" aria-label="Next project">
+          <span>next part, {next.data.ref}</span>
+          <a href={projectHref(next)}>{next.data.name}, {next.data.short.toLowerCase()}</a>
+        </nav>
+      )}
+    </div>
+
+  <Fragment slot="after">
+  <Cartouche>part {data.ref}, <span id="sheet-t">{data.name}</span></Cartouche>
+  </Fragment>
+</Sheet>

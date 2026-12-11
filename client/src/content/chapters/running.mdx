@@ -1,0 +1,57 @@
+---
+number: 3
+letter: C
+title: Running
+description: "Noé Valmont's running season: the 3:00:50 marathon replayed every 200 m, weekly distance, personal records and objectives measured like SLOs."
+lede: Mostly along the Loire, mostly before work. A watch records everything; I prefer to plot it myself.
+season: 2026
+updated: 2026-12-11
+summary: Mostly along the Loire, before work. A first marathon, 50 seconds over three hours.
+next: { label: back to the work, text: "Now, rev D", href: /now }
+---
+
+import RaceReplay from "../../components/chapter/running/RaceReplay.astro";
+import SeasonChart from "../../components/chapter/running/SeasonChart.astro";
+import Section from "../../components/chapter/Section.astro";
+import Tiles from "../../components/chapter/Tiles.astro";
+import Records from "../../components/chapter/Records.astro";
+import Objectives from "../../components/chapter/Objectives.astro";
+import Shares from "../../components/chapter/Shares.astro";
+
+<Tiles items={[
+  { term: "distance, 2026", value: "2,682 km", count: 2682, suffix: " km" },
+  { term: "runs", value: "228", count: 228 },
+  { term: "easy pace", value: "5:05", unit: "/km" },
+  { term: "marathon", value: "3:00:50", note: "sub-3 missed by 50 s" },
+]} />
+
+<RaceReplay />
+
+<Section kind="season" title="The season, week by week" sub="Distance per week, 2026. Build, taper, race, recover, start again.">
+  <SeasonChart />
+</Section>
+
+<Section kind="records" title="Personal records, with tolerances">
+  <Records versus="vs 2025" rows={[
+    { name: "5 km", time: "18:42", pace: "3:44 /km", date: "2026-04-19", delta: "−0:41", next: "sub 18:30" },
+    { name: "10 km", time: "39:10", pace: "3:55 /km", date: "2026-05-24", delta: "−1:12", next: "sub 38:30" },
+    { name: "Half marathon", time: "1:27:05", pace: "4:08 /km", date: "2026-03-08", delta: "−2:40", next: "sub 1:25" },
+    { name: "Marathon", time: "3:00:50", pace: "4:17 /km", date: "2026-10-11", next: "sub 3:00, start slower" },
+  ]} />
+</Section>
+
+<Section kind="slo" title="Objectives, measured like SLOs">
+  <Objectives items={[
+    { name: "easy running share", value: "81 %", target: "target ≥ 80 %", met: true },
+    { name: "sleep, median", value: "7 h 20", target: "target ≥ 7 h", met: true },
+    { name: "days lost to injury", value: "0", target: "target 0", met: true },
+    { name: "mobility sessions", value: "1.2 /wk", target: "target ≥ 3 /wk", met: false },
+  ]} />
+  <Shares title="time in heart-rate zone, 2026" note="boring on purpose" items={[
+    { name: "Z1 recovery", pct: 12 },
+    { name: "Z2 easy", pct: 69 },
+    { name: "Z3 tempo", pct: 9 },
+    { name: "Z4 threshold", pct: 7 },
+    { name: "Z5 max", pct: 3 },
+  ]} />
+</Section>

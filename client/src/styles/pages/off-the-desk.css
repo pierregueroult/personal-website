@@ -1,3 +1,6 @@
+/* A chapter may hold a code block. Imported here, not by the chapter page, so the hub and the
+   chapters inline the same stylesheet: each distinct one adds a hash to every page's CSP. */
+@import "../prism.css";
 /* Rules only the off-the-desk page uses, split out of global.css. */
 /* The index: one detail drawing per chapter, drawn in on load */
 .details { margin: 56px 0 0; padding: 0; list-style: none; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); max-width: 1200px; }

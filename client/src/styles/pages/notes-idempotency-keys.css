@@ -1,3 +1,0 @@
-/* Rules only the notes/idempotency-keys page uses, split out of global.css. */
-.toc a[aria-current="true"] { color: var(--ink); border-left-color: var(--pen); }
-.no { color: var(--warn); }

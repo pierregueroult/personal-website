@@ -1,0 +1,136 @@
+---
+ref: A-01
+name: f0rge
+what: Remote build cache for Rust monorepos
+short: Remote build cache for Rust monorepos
+year: 2026
+status: live
+tags: [rust]
+problem: CI builds took 22 minutes and cache hits were a coin flip.
+decision: Content-addressed artifacts keyed on the resolved dependency graph, not on lockfiles.
+result: Median CI time down to 4 min 10 s, hit rate 91 %.
+role: Design and build, solo, 2 reviewers.
+stack: rust / s3 / bazel remote api
+dim: { label: Median CI time before and after, before: "22:00", after: "04:10", ratio: .19, caption: "median CI time, min:s" }
+llms: remote build cache for Rust monorepos. Median CI time from 22:00 to 04:10, 91 % cache hits.
+caseStudy:
+  title: "f0rge: a build cache that trusts the graph, not the lockfile"
+  pageTitle: f0rge, a remote build cache for Rust monorepos
+  description: How f0rge took median CI time from 22 minutes to 4 minutes 10 by keying the cache on the resolved dependency graph.
+  dek: "Our Rust monorepo spent more time compiling in CI than engineers spent reviewing. f0rge made builds fast by changing one thing: what a cache key means."
+  published: 2026-12-11
+  updated: 2026-12-11
+  meta:
+    - { term: role, detail: "Design and build, solo" }
+    - { term: reviewers, detail: 2 platform engineers }
+    - { term: timeline, detail: "5 months, 2025 to 2026" }
+    - { term: stack, detail: "Rust, S3, Bazel remote API" }
+    - { term: status, detail: "In production, 140 builds a day" }
+  headline: { value: "04:10", count: 4.17, format: time, caption: "median CI time, was 22:00", dimCaption: "median over 30 days, min:s" }
+  language: Rust
+  platform: GitHub Actions
+---
+
+import Architecture from "../../components/note/Architecture.astro";
+import Code from "../../components/note/Code.astro";
+import Sidenote from "../../components/note/Sidenote.astro";
+import Verdict from "../../components/note/Verdict.astro";
+
+## The problem
+
+Forty-one crates, one workspace, and a CI that rebuilt most of them on every push. The existing cache keyed artifacts on `Cargo.lock` plus the toolchain version. Touch the lockfile for any reason, even a dev dependency of an unrelated crate, and every key changed at once.
+
+The result was a cache that worked on Tuesdays. Hit rate hovered around 38 %, and the median pipeline took **22 minutes**.
+
+<Sidenote>38 % on a good week. Some weeks, 9 %.</Sidenote>
+
+## Constraints
+
+- No change to how engineers run `cargo build` locally.
+- Correctness over speed: a wrong cache hit ships a wrong binary.
+- Storage on plain S3, no new database to operate.
+- Rollback by deleting one line of CI config.
+
+## Architecture
+
+f0rge sits between the CI runner and the compiler. Before each crate compiles, it computes a key from what the crate actually depends on, asks the cache, and either downloads the artifact or compiles and uploads it.
+
+<Architecture
+  fig={1}
+  label="Architecture: CI runner, f0rge client, graph hasher, cache API and S3"
+  caption="where f0rge sits in a CI job"
+  width={900}
+  height={380}
+  zones={[
+    { label: "CI runner", at: [20, 40], size: [420, 300] },
+    { label: "cache service", at: [500, 40], size: [380, 300] },
+  ]}
+  boxes={[
+    { id: "cargo", label: "cargo build", at: [50, 90] },
+    { id: "client", label: "f0rge client", at: [250, 90], hot: true },
+    { id: "hasher", label: "graph hasher", sub: "blake3, per crate", at: [250, 230] },
+    { id: "api", label: "cache API", at: [540, 90], size: [150, 64] },
+    { id: "s3", label: "S3 bucket", at: [540, 230], size: [150, 64] },
+    { id: "audit", label: "audit log", at: [730, 90], size: [130, 64] },
+  ]}
+  links={[
+    { from: "cargo", to: "client" },
+    { from: "client", to: "hasher" },
+    { from: "client", to: "api", text: "GET /k/{hash}", hot: true, offset: -10 },
+    { from: "api", to: "client", text: "artifact / 404", offset: 14 },
+    { from: "api", to: "s3" },
+    { from: "api", to: "audit" },
+  ]}
+  notes={[
+    { text: ["every hit is logged,", "so a bad one is traceable"], at: [720, 276], to: "audit" },
+    { text: "the whole trick lives here", at: [40, 330], to: "hasher" },
+  ]}
+/>
+
+## The cache key
+
+The key is a hash of the **resolved** dependency graph for one crate: its own sources, the exact versions and features of everything it pulls in, the target triple and the compiler. Nothing else. A change to an unrelated crate's dev dependency no longer touches it.
+
+<Code file="f0rge/src/key.rs">
+
+```rust
+pub fn crate_key(node: &ResolvedCrate, env: &BuildEnv) -> Key {
+    let mut h = blake3::Hasher::new();
+    h.update(env.rustc_version.as_bytes());
+    h.update(env.target.as_bytes());
+    // sources first, in a stable order
+    for file in node.sources_sorted() {
+        h.update(file.digest());
+    }
+    // then the resolved deps: name, version, enabled features
+    for dep in node.deps_sorted() {
+        h.update(dep.key().as_bytes()); // recursive, memoized
+    }
+    Key(h.finalize())
+}
+```
+
+</Code>
+
+<Sidenote>memoized, or hashing alone took 40 s</Sidenote>
+
+Because each dependency's key feeds into its dependents, a change only invalidates the crates downstream of it. That is the whole idea; the rest is plumbing.
+
+## Results
+
+| metric, 30-day median | before | after |
+| --- | --- | --- |
+| CI pipeline time | 22:00 | <Verdict yes>04:10</Verdict> |
+| cache hit rate | 38 % | <Verdict yes>91 %</Verdict> |
+| compute per month | 1,900 runner hours | <Verdict yes>410 runner hours</Verdict> |
+| wrong hits found | unknown | <Verdict yes>0, checked by the audit log</Verdict> |
+
+## Where agents helped
+
+Agents wrote the S3 client wrapper, the property tests' generators and most of the CLI. I wrote the key function and the invalidation rules by hand, and reviewed every generated line against a spec I wrote first.
+
+> The part that decides correctness is forty lines long. I wanted to be the one who could explain every one of them.
+
+## What I'd change
+
+I would add the audit log on day one instead of month three. Until it existed, nobody fully trusted a cache hit, and trust was the real bottleneck.

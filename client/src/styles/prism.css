@@ -1,0 +1,12 @@
+/* For pages with a fenced code block in their MDX (src/components/note/Code.astro). */
+/* Prism's token classes, in the colours of the hand-highlighted blocks elsewhere on the site */
+/* SQL spells not, in and and as operators: they read as keywords */
+.code .token:is(.keyword, .builtin, .boolean, .important, .operator) { color: #9fd3ff; }
+.code .token:is(.string, .char, .number, .regex) { color: #f6cf57; }
+.code .token.comment { color: #7fa892; font-style: italic; }
+.code .token.punctuation { color: var(--soft); }
+@media print {
+  .code .token:is(.keyword, .builtin, .boolean, .important, .operator) { color: #0b4f8a; }
+  .code .token:is(.string, .char, .number, .regex) { color: #7a5200; }
+  .code .token.comment { color: #555; }
+}

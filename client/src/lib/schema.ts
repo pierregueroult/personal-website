@@ -2,7 +2,6 @@
 // the page itself, its breadcrumb trail, and whatever the page adds about its own subject.
 // Nodes link by @id, and each page repeats the name and URL of what it links to, because
 // a crawler reads one page at a time.
-import type { PublishedNote } from "../data/notes";
 import { SITE_NAME } from "../data/site";
 import { UPDATED } from "../data/updated";
 
@@ -141,8 +140,11 @@ export function page({ site, path, name, description, type, image }: PageInput):
   };
 }
 
+/** What the structured data needs to know about a published note. */
+export interface PostFacts { slug: string; title: string; description: string; published: string; tags: readonly string[]; minutes: number }
+
 /** A published note, as a blog post of the notes index. */
-export function blogPosting(site: URL, note: PublishedNote, minutes: number): Node {
+export function blogPosting(site: URL, note: PostFacts, hasCard: boolean): Node {
   const url = new URL(`/notes/${note.slug}`, site).href;
   return {
     "@type": "BlogPosting",
@@ -153,9 +155,9 @@ export function blogPosting(site: URL, note: PublishedNote, minutes: number): No
     datePublished: note.published,
     dateModified: UPDATED[`/notes/${note.slug}`] ?? note.published,
     keywords: note.tags,
-    timeRequired: `PT${minutes}M`,
+    timeRequired: `PT${note.minutes}M`,
     inLanguage: "en",
-    image: new URL(`/og/${note.slug}.png`, site).href,
+    image: new URL(`/og/${hasCard ? note.slug : "notes"}.png`, site).href,
     author: author(site),
     publisher: author(site),
     mainEntityOfPage: ref(pageId(url)),
@@ -163,7 +165,7 @@ export function blogPosting(site: URL, note: PublishedNote, minutes: number): No
   };
 }
 
-export function blog(site: URL, notes: PublishedNote[]): Node {
+export function blog(site: URL, notes: Pick<PostFacts, "slug" | "title" | "published">[]): Node {
   return {
     "@type": "Blog",
     "@id": new URL("/notes#blog", site).href,
@@ -178,6 +180,35 @@ export function blog(site: URL, notes: PublishedNote[]): Node {
       url: new URL(`/notes/${note.slug}`, site).href,
       datePublished: note.published,
     })),
+  };
+}
+
+/** What the structured data needs to know about a case study. */
+export interface CaseStudyFacts { slug: string; name: string; title: string; description: string; summary: string; published: string; language?: string; platform?: string }
+
+/** A case study, as an article about the software it describes. */
+export function techArticle(site: URL, study: CaseStudyFacts, hasCard: boolean): Node {
+  const url = new URL(`/work/${study.slug}`, site).href;
+  return {
+    "@type": "TechArticle",
+    "@id": `${url}#case-study`,
+    headline: study.title,
+    description: study.description,
+    url,
+    datePublished: study.published,
+    dateModified: UPDATED[`/work/${study.slug}`] ?? study.published,
+    image: new URL(`/og/${hasCard ? study.slug : "work"}.png`, site).href,
+    inLanguage: "en",
+    author: author(site),
+    mainEntityOfPage: ref(pageId(url)),
+    about: {
+      "@type": "SoftwareSourceCode",
+      name: study.name,
+      description: study.summary,
+      ...(study.language && { programmingLanguage: study.language }),
+      ...(study.platform && { runtimePlatform: study.platform }),
+      author: author(site),
+    },
   };
 }
 

@@ -1,0 +1,23 @@
+---
+// Chapter 01: the best lift of each kind, loaded plate by plate on a drawn bar (scripts/strength.ts, loaded by ./Script.astro,
+// data in data/off-the-desk-strength.json).
+---
+<section class="bar-loader" aria-labelledby="h-bar">
+  <div class="bar-loader__head">
+    <h2 id="h-bar">Current best, loaded on the bar</h2>
+    <div class="lift-tabs" role="tablist" aria-label="Lift">
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" data-lift="squat">squat</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" data-lift="bench">bench</button>
+      <button type="button" role="tab" aria-selected="true" data-lift="deadlift">deadlift</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" data-lift="ohp">overhead</button>
+    </div>
+  </div>
+  <figure class="bar-loader__fig" role="tabpanel" aria-label="Loaded bar">
+    <div class="bar-loader__total" aria-live="polite">
+      <span class="bar-loader__kg" data-bar-total>185</span><span class="bar-loader__unit">kg</span>
+      <span class="bar-loader__ratio" data-bar-ratio>2.43 × bodyweight</span>
+    </div>
+    <svg id="bar-chart" viewBox="0 0 1000 320" role="img" aria-label="Barbell loaded for the selected lift"></svg>
+    <figcaption>fig. 1, barbell, side view, plates in competition colours with the weight on each. Bar 20 kg, collars not counted.</figcaption>
+  </figure>
+</section>

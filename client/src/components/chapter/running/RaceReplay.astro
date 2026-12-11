@@ -1,0 +1,25 @@
+---
+// Chapter 03: the marathon replayed every 200 m with live telemetry and a scrubber (scripts/running.ts, loaded by ./Script.astro).
+---
+<section class="race" aria-labelledby="h-race">
+  <div class="race__head">
+    <h2 id="h-race"><span class="race__name"></span><span class="race__date"></span></h2>
+    <dl class="telemetry" aria-live="off">
+      <div><dt>km</dt><dd data-t="km">0.0</dd></div>
+      <div><dt>elapsed</dt><dd data-t="time">0:00:00</dd></div>
+      <div><dt>pace</dt><dd data-t="pace">0:00 /km</dd></div>
+      <div><dt>vs sub-3</dt><dd data-t="gap">+0:00</dd></div>
+      <div><dt>heart rate</dt><dd data-t="hr">0 bpm</dd></div>
+    </dl>
+  </div>
+  <figure class="race__fig">
+    <div class="chart-scroll">
+      <svg id="race-chart" viewBox="0 0 1000 380" role="img" aria-label="Pace over the marathon: fast start, steady around 4:16 per kilometre, a slowdown from km 33 to 38, a final kick"></svg>
+    </div>
+    <div class="race__scrub">
+      <label for="race-scrub">scrub the race</label>
+      <input type="range" id="race-scrub" min="0" max="211" step="1" value="211">
+    </div>
+    <figcaption>fig. 2, pace per 200 m, faster is higher. The dashed line is sub-3 pace, 4:15.9 /km. Scroll, drag or hover to run it again.</figcaption>
+  </figure>
+</section>

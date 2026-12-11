@@ -1,5 +1,6 @@
 import { access, readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 import { UPDATED } from "./src/data/updated.ts";
@@ -46,12 +47,13 @@ export default defineConfig({
   // CSS inlined in each page: no render-blocking request before the first paint.
   build: { format: "file", inlineStylesheets: "always" },
   trailingSlash: "never",
-  // No Markdown content is rendered by Astro (the twins are written after the build), and Shiki's
-  // inline styles would not pass the CSP below.
+  // Shiki's inline styles would not pass the CSP below. Notes (MDX, src/content/notes) are
+  // highlighted by Prism instead, which writes classes that src/styles/pages/note.css colours.
   markdown: { syntaxHighlight: false },
   // sitemap-index.xml and sitemap-0.xml list every page, each with the date it last changed
   // (src/data/updated.ts); robots.txt points to the index
   integrations: [
+    mdx({ syntaxHighlight: "prism" }),
     sitemap({
       serialize(item) {
         const path = new URL(item.url).pathname.replace(/(.)\/$/, "$1");

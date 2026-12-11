@@ -1,0 +1,20 @@
+---
+// A drawing in the house style. Sequence and States build on it; for anything else, draw inside
+// it with the dg-* classes (dg-box, dg-wire, dg-head, dg-label, dg-small, dg-note, pen):
+// motion.ts draws the wires and pen strokes in as the figure scrolls into view.
+interface Props {
+  /** What the drawing shows, for screen readers and the Markdown twin. Required. */
+  label: string;
+  /** Figure number in the note. */
+  fig: number;
+  /** The caption after "fig. n, ". */
+  caption: string;
+  width?: number;
+  height: number;
+}
+const { label, fig, caption, width = 860, height } = Astro.props;
+---
+<figure class="diagram wide">
+  <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}><slot /></svg>
+  <figcaption>fig. {fig}, {caption}</figcaption>
+</figure>

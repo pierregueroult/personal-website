@@ -1,0 +1,20 @@
+---
+// The big numbers of a chapter. A tile with `count` counts up to it on scroll.
+// <Tiles items={[{ term: "runs", value: "228", count: 228 }, { term: "easy pace", value: "5:05", unit: "/km" },
+//   { term: "marathon", value: "3:00:50", note: "sub-3 missed by 50 s" }]} />
+interface Tile { term: string; value: string; count?: number; suffix?: string; unit?: string; note?: string }
+interface Props { items: Tile[] }
+const { items } = Astro.props;
+---
+<dl class:list={["tiles", { "tiles--three": items.length === 3 }]}>
+  {items.map((tile) => (
+    <div>
+      <dt>{tile.term}</dt>
+      <dd>
+        {tile.count === undefined ? tile.value : <span data-count={tile.count} data-suffix={tile.suffix}>{tile.value}</span>}
+        {tile.unit && <> <small>{tile.unit}</small></>}
+        {tile.note && <p class="tiles__note">{tile.note}</p>}
+      </dd>
+    </div>
+  ))}
+</dl>

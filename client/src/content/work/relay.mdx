@@ -1,0 +1,16 @@
+---
+ref: A-04
+name: relay
+what: Webhook delivery with retries you can replay
+short: Webhook delivery
+year: 2024
+status: live
+tags: [rust]
+problem: Webhooks got lost, and there was no way to know which ones.
+decision: Every attempt is an event in a log. A delivery is a replay of that log, so a failure is just a position to replay from.
+result: 2.1 M deliveries a day, every failure replayable from a dashboard.
+role: Design and build, as an apprentice.
+stack: rust / nats / clickhouse
+wip: true
+llms: webhook delivery with replayable retries. 2.1 M deliveries a day.
+---

@@ -1,0 +1,14 @@
+---
+// A titled part of a chapter. `kind` is the class the chapter stylesheet lays it out with
+// (fills, incidents, season, records, slo); leave it out for a plain section. The heading's
+// anchor is #h-<id>, #h-<kind> by default: keep it once published, links point at it.
+interface Props { title: string; sub?: string; kind?: string; id?: string }
+const { title, sub, kind } = Astro.props;
+const slug = Astro.props.id ?? kind ?? title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const id = `h-${slug}`;
+---
+<section class={kind} aria-labelledby={id}>
+  <h2 id={id}>{title}</h2>
+  {sub && <p class="season__sub">{sub}</p>}
+  <slot />
+</section>

@@ -1,0 +1,82 @@
+---
+// A sequence diagram: actors as dashed lifelines, messages as arrows down the page.
+//
+// <Sequence fig={1} label="..." caption="..." actors={["client", "api", "db"]} steps={[
+//   { from: "client", to: "api", text: "POST /payments" },
+//   { from: "api", to: "client", text: "201", kind: "lost" },   // dashed, crossed out halfway
+//   "gap",                                                       // a pause in time
+//   { from: "api", to: "db", text: "insert again", kind: "hot" }, // in pen yellow
+// ]} note={{ text: "the customer paid twice", step: 5 }} />
+import Figure from "./Figure.astro";
+
+type Step = { from: string; to: string; text: string; kind?: "hot" | "lost" } | "gap";
+
+interface Props {
+  label: string;
+  fig: number;
+  caption: string;
+  actors: string[];
+  steps: Step[];
+  /** A handwritten remark under one message; step counts messages from 0, gaps excluded. */
+  note?: { text: string; step: number };
+}
+
+const { label, fig, caption, actors, steps, note } = Astro.props;
+const WIDTH = 860;
+const LEFT = 100;
+const RIGHT = 760;
+const TOP = 80;
+const ROW = 40;
+
+const xOf = (actor: string): number => {
+  const i = actors.indexOf(actor);
+  if (i < 0) throw new Error(`Sequence: "${actor}" is not one of the actors ${actors.join(", ")}`);
+  return actors.length === 1 ? LEFT : LEFT + ((RIGHT - LEFT) * i) / (actors.length - 1);
+};
+
+interface Message { y: number; kind?: "hot" | "lost"; wire: string; head?: string; cross?: string; textX: number; text: string; fromX: number; toX: number }
+
+let y = TOP - ROW;
+const messages: Message[] = [];
+for (const step of steps) {
+  if (step === "gap") { y += ROW / 2; continue; }
+  y += ROW;
+  const fromX = xOf(step.from);
+  const toX = xOf(step.to);
+  const dir = Math.sign(toX - fromX) || 1;
+  if (step.kind === "lost") {
+    // The answer stops halfway, crossed out by the pen.
+    const end = fromX + (toX - fromX) * 0.55;
+    messages.push({ y, kind: "lost", wire: `M${fromX} ${y} H${end}`, cross: `M${end - 16} ${y - 8} l16 16 M${end} ${y - 8} l-16 16`,
+      textX: dir < 0 ? end + 10 : fromX + 50, text: step.text, fromX, toX });
+  } else {
+    messages.push({ y, kind: step.kind, wire: `M${fromX} ${y} H${toX - dir * 8}`, head: `M${toX} ${y} l${-dir * 9} -5 v10z`,
+      textX: Math.min(fromX, toX) + 50, text: step.text, fromX, toX });
+  }
+}
+
+const target = note ? messages[note.step] : undefined;
+if (note && !target) throw new Error(`Sequence: note.step ${note.step} has no message`);
+const bottom = y + (target ? 100 : 40);
+const tipX = target ? target.fromX + (target.toX - target.fromX) * 0.7 : 0;
+const tipY = target ? target.y + 12 : 0;
+---
+<Figure label={label} fig={fig} caption={caption} width={WIDTH} height={bottom}>
+  {actors.map((actor) => <text class="dg-label" x={xOf(actor)} y="30" text-anchor="middle">{actor}</text>)}
+  <path class="dg-zone" d={actors.map((actor) => `M${xOf(actor)} 44 V${bottom - 20}`).join(" ")} />
+  {messages.map((m) => (
+    <>
+      <path class:list={["dg-wire", { "dg-wire--hot": m.kind === "hot", "dg-wire--bad": m.kind === "lost" }]} d={m.wire} />
+      {m.head && <path class:list={["dg-head", { "dg-head--hot": m.kind === "hot" }]} d={m.head} />}
+      {m.cross && <path class="pen" d={m.cross} />}
+      <text class="dg-small" x={m.textX} y={m.y - 8}>{m.text}</text>
+    </>
+  ))}
+  {target && note && (
+    <>
+      <path class="pen" d={`M${tipX - 80} ${tipY + 28} C ${tipX - 40} ${tipY + 48}, ${tipX} ${tipY + 28}, ${tipX} ${tipY}`} />
+      <path class="pen" d={`M${tipX} ${tipY} l-7 10 M${tipX} ${tipY} l7 9`} />
+      <text class="dg-note" x={Math.min(target.fromX, target.toX) + 10} y={tipY + 60}>{note.text}</text>
+    </>
+  )}
+</Figure>

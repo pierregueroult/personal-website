@@ -1,0 +1,16 @@
+---
+// A code block with its file name and a copy button. Put a fenced block inside:
+// <Code file="migrations/0042.sql">
+//
+// ```sql
+// create table ...
+// ```
+//
+// </Code>
+interface Props { file: string }
+const { file } = Astro.props;
+---
+<div class="code">
+  <div class="code__bar"><span>{file}</span><button type="button" data-copy-code>copy</button></div>
+  <slot />
+</div>

@@ -1,0 +1,20 @@
+---
+// How a whole splits into parts, as bars in the zone colours (1 to 5), with an optional pen note.
+// <Shares title="time in heart-rate zone, 2026" note="boring on purpose" items={[{ name: "Z1 recovery", pct: 12 }]} />
+interface Props { title: string; items: { name: string; pct: number }[]; note?: string }
+const { title, items, note } = Astro.props;
+---
+<div class="zones">
+  <p class="zones__title">{title}</p>
+  <ol class="zones__list">
+    {items.map((item, i) => (
+      <li style={`--v: ${item.pct / 100}; --z: ${Math.min(i + 1, 5)}`}><span class="zones__name">{item.name}</span><span class="zones__bar"></span><span class="zones__pct">{item.pct} %</span></li>
+    ))}
+  </ol>
+  {note && (
+    <span class="note note--zones" aria-hidden="true">
+      <svg viewBox="0 0 90 40"><path class="pen" d="M86 30 C 60 36, 30 30, 6 12"/><path class="pen" d="M6 12 l 13 2 M6 12 l 3 12"/></svg>
+      <span>{note}</span>
+    </span>
+  )}
+</div>

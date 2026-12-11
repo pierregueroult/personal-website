@@ -2,9 +2,12 @@
 import Sheet from "../layouts/Sheet.astro";
 import { person, website } from "../lib/schema";
 import Cartouche from "../components/Cartouche.astro";
+import { allListings, listingHref } from "../lib/notes";
 import "../styles/pages/index.css";
 // Who the site is about, for crawlers and agents. Same facts as the spec block below.
 const schema = Astro.site ? [website(Astro.site), person(Astro.site)] : [];
+// The five latest notes, published or still drafts.
+const notes = (await allListings()).slice(0, 5);
 ---
 <Sheet
   schema={schema}
@@ -188,11 +191,7 @@ const schema = Astro.site ? [website(Astro.site), person(Astro.site)] : [];
         <p>Written when I learn something the hard way.</p>
       </header>
       <ul class="notes">
-        <li><a data-cursor="read, 9 min" href="/notes/idempotency-keys"><time datetime="2026-11-18">2026-11-18</time><span class="notes__title">Idempotency keys are a schema decision</span><span class="notes__len">9 min</span></a></li>
-        <li><a data-cursor="read, 12 min" href="#"><time datetime="2026-10-02">2026-10-02</time><span class="notes__title">Reviewing 40 agent diffs a day without going numb</span><span class="notes__len">12 min</span></a></li>
-        <li><a data-cursor="read, 7 min" href="#"><time datetime="2026-08-21">2026-08-21</time><span class="notes__title">Postgres is a fine queue until it isn't</span><span class="notes__len">7 min</span></a></li>
-        <li><a data-cursor="read, 15 min" href="#"><time datetime="2026-06-11">2026-06-11</time><span class="notes__title">What 91 % cache hits actually took</span><span class="notes__len">15 min</span></a></li>
-        <li><a data-cursor="read, 6 min" href="#"><time datetime="2026-03-30">2026-03-30</time><span class="notes__title">Write the spec, then let the agent argue with it</span><span class="notes__len">6 min</span></a></li>
+        {notes.map((note) => <li><a data-cursor={`read, ${note.minutes} min`} href={listingHref(note, "/notes")}><time datetime={note.published}>{note.published}</time><span class="notes__title">{note.title}</span><span class="notes__len">{note.minutes} min</span></a></li>)}
       </ul>
       <a class="more" href="/notes">All 13 notes</a>
     </section>

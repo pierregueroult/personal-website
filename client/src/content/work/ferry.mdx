@@ -1,0 +1,15 @@
+---
+ref: A-05
+name: ferry
+what: Zero-downtime Postgres migrations, in steps
+short: Zero-downtime migrations
+year: 2024
+status: retired
+tags: [go, postgres]
+problem: Renaming a column meant a maintenance window, so nobody renamed anything.
+decision: Split every change into expand, backfill and contract steps, each one safe to deploy alone.
+result: 31 migrations without downtime. Retired in 2025 when the team moved to the framework's own tooling, which had caught up.
+role: Solo, internal tool.
+stack: go / postgres
+llms: zero-downtime Postgres migrations in expand, backfill and contract steps.
+---

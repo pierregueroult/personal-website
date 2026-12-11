@@ -1,0 +1,6 @@
+---
+// A yes or no in a comparison table: <Verdict no>lock may expire</Verdict>, or <Verdict yes>yes</Verdict>.
+interface Props { yes?: boolean; no?: boolean }
+const { no = false } = Astro.props;
+---
+<span class={no ? "no" : "yes"}><slot /></span>

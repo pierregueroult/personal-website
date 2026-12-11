@@ -1,0 +1,87 @@
+---
+// A state machine: boxes placed on the 860-wide sheet, arrows between them, a loop for a state
+// that can return to itself, short exits for what happens after a final state.
+//
+// <States fig={2} label="..." caption="..." height={300}
+//   states={[{ id: "started", at: [60, 110], hot: true }, { id: "done", at: [460, 40] }]}
+//   edges={[{ from: "started", to: "done", text: "commit" }, { from: "started", to: "started", text: "lock expired", hot: true }]}
+//   exits={[{ from: "done", text: "replay response" }]}
+//   note={{ text: "a crash leaves it here", at: [340, 34], to: "started" }} />
+import Figure from "./Figure.astro";
+
+interface State { id: string; label?: string; at: [number, number]; hot?: boolean }
+interface Edge { from: string; to: string; text: string; hot?: boolean }
+
+interface Props {
+  label: string;
+  fig: number;
+  caption: string;
+  height: number;
+  states: State[];
+  edges: Edge[];
+  exits?: { from: string; text: string }[];
+  note?: { text: string; at: [number, number]; to: string };
+}
+
+const { label, fig, caption, height, states, edges, exits = [], note } = Astro.props;
+const W = 170;
+const H = 70;
+
+const box = (id: string): State => {
+  const state = states.find((s) => s.id === id);
+  if (!state) throw new Error(`States: no state "${id}"`);
+  return state;
+};
+
+const drawn = edges.map((edge) => {
+  const a = box(edge.from);
+  const [ax, ay] = a.at;
+  if (edge.from === edge.to) {
+    return { ...edge, d: `M${ax + 50} ${ay + H} C ${ax + 30} ${ay + H + 70}, ${ax + 140} ${ay + H + 70}, ${ax + 120} ${ay + H + 8}`,
+      head: `M${ax + 121} ${ay + H + 2} l-6 9 l9 2z`, tx: ax, ty: ay + H + 96 };
+  }
+  const outgoing = edges.filter((e) => e.from === edge.from && e.to !== e.from);
+  const i = outgoing.indexOf(edge);
+  const sx = ax + W;
+  const sy = ay + H / 2 + (i - (outgoing.length - 1) / 2) * 30;
+  const [bx, by] = box(edge.to).at;
+  const ex = bx - 8;
+  const ey = by + H / 2;
+  return { ...edge, d: `M${sx} ${sy} C ${sx + 100} ${sy}, ${ex - 100} ${ey}, ${ex} ${ey}`,
+    head: `M${bx} ${ey} l-9 -5 v10z`, tx: sx + 32 + (ey > sy ? 28 : 0), ty: ey < sy ? sy + 18 : sy + 68 };
+});
+
+const target = note ? box(note.to) : undefined;
+const tip = target ? [target.at[0] + W + 10, target.at[1] - 6] : [0, 0];
+---
+<Figure label={label} fig={fig} caption={caption} height={height}>
+  {states.map((s) => (
+    <>
+      <rect class:list={["dg-box", { "dg-box--hot": s.hot }]} x={s.at[0]} y={s.at[1]} width={W} height={H} />
+      <text class="dg-label" x={s.at[0] + 24} y={s.at[1] + 40}>{s.label ?? s.id}</text>
+    </>
+  ))}
+  {drawn.map((e) => (
+    <>
+      <path class:list={["dg-wire", { "dg-wire--hot": e.hot }]} d={e.d} />
+      <path class:list={["dg-head", { "dg-head--hot": e.hot }]} d={e.head} />
+      <text class="dg-small" x={e.tx} y={e.ty}>{e.text}</text>
+    </>
+  ))}
+  {exits.map((exit) => {
+    const [x, y] = box(exit.from).at;
+    return (
+      <>
+        <path class="dg-wire" d={`M${x + W} ${y + H / 2} H${x + W + 70}`} />
+        <text class="dg-small" x={x + W + 78} y={y + H / 2 + 5}>{exit.text}</text>
+      </>
+    );
+  })}
+  {note && target && (
+    <>
+      <path class="pen" d={`M${note.at[0] - 10} ${note.at[1] - 4} C ${note.at[0] - 60} ${note.at[1] + 6}, ${tip[0] + 10} ${note.at[1] + 36}, ${tip[0]} ${tip[1]}`} />
+      <path class="pen" d={`M${tip[0]} ${tip[1]} l-3 -12 M${tip[0]} ${tip[1]} l10 -7`} />
+      <text class="dg-note" x={note.at[0]} y={note.at[1]}>{note.text}</text>
+    </>
+  )}
+</Figure>

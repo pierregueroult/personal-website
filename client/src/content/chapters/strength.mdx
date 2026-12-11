@@ -1,0 +1,47 @@
+---
+number: 1
+letter: A
+title: Strength
+description: "Noé Valmont's strength training, measured like a production service: the loaded bar, estimated one-rep max month by month, a changelog and the programme as a crontab."
+lede: Four lifts, three mornings a week, one spreadsheet I'm not proud of. Progressive overload is just a slow, well-monitored rollout.
+season: 2026
+updated: 2026-12-11
+summary: Four lifts, three mornings a week. Best so far, a 185 kg deadlift.
+---
+
+import BarLoader from "../../components/chapter/strength/BarLoader.astro";
+import LiftMultiples from "../../components/chapter/strength/LiftMultiples.astro";
+import Pair from "../../components/chapter/Pair.astro";
+import Section from "../../components/chapter/Section.astro";
+import Changelog from "../../components/chapter/Changelog.astro";
+import Code from "../../components/note/Code.astro";
+
+<BarLoader />
+
+<LiftMultiples />
+
+<Pair>
+  <Section id="gitlog" title="Changelog">
+    <Changelog entries={[
+      { hash: "a41f0c2", date: "2026-11-28", type: "feat", scope: "deadlift", text: "185 × 1, +2.5 kg" },
+      { hash: "9be71d0", date: "2026-11-14", type: "fix", scope: "squat", text: "depth, filmed and checked frame by frame" },
+      { hash: "5c0e8aa", date: "2026-10-30", type: "revert", scope: "bench", text: "107.5 failed twice, back to 105" },
+      { hash: "e2d94b7", date: "2026-10-02", type: "perf", scope: "ohp", text: "67.5 × 1 at RPE 9" },
+      { hash: "71aa3f5", date: "2026-09-12", type: "chore", scope: "deload", text: "one week at 60 %, marathon taper" },
+      { hash: "0c58e19", date: "2026-08-01", type: "feat", scope: "squat", text: "first 145, belt on" },
+    ]} />
+  </Section>
+  <Section id="cron" title="The programme, as a crontab">
+    <Code file="crontab -l">
+
+```bash
+# m  h  dom mon dow  command
+30 6  *   *   1,4  lift --lower squat deadlift
+30 6  *   *   2,5  lift --upper bench ohp rows
+0  7  *   *   6    run --long
+0  20 *   *   0    deload --if "rpe_avg > 8.5"
+```
+
+    </Code>
+  </Section>
+</Pair>
