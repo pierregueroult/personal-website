@@ -1,9 +1,9 @@
-// The legend: "?" opens a drawing legend that lists the keys, the reading modes and where Noé
+// The legend: "?" opens a drawing legend that lists the keys, the reading modes and where Pierre
 // probably is right now. It is also how touch visitors find the red pen.
 import { loadExtras } from "./extras";
 import { afterDialogs, startMarkup } from "./markup";
 import { isModeOn, isReadingMode } from "./reading";
-import { nantesTime, statusAt } from "../lib/status";
+import { parisTime, statusAt } from "../lib/status";
 
 let dialog: HTMLDialogElement | undefined;
 
@@ -68,9 +68,9 @@ export async function openLegend(): Promise<void> {
   dialog.querySelectorAll<HTMLButtonElement>("button[data-mode]").forEach((button) => {
     if (isReadingMode(button.dataset.mode)) button.setAttribute("aria-pressed", String(isModeOn(button.dataset.mode)));
   });
-  const now = nantesTime(new Date());
+  const now = parisTime(new Date());
   const line = dialog.querySelector(".legend__now");
-  if (line) line.textContent = `In Nantes it is ${now.time}: Noé is probably ${statusAt(now)}. A guess from the schedule, not a tracker.`;
+  if (line) line.textContent = `In Paris it is ${now.time}: Pierre is probably ${statusAt(now)}. A guess from the schedule, not a tracker.`;
   dialog.showModal();
   dialog.querySelector<HTMLElement>("[data-legend-close]")?.focus();
 }

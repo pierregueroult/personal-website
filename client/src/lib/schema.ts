@@ -2,7 +2,7 @@
 // the page itself, its breadcrumb trail, and whatever the page adds about its own subject.
 // Nodes link by @id, and each page repeats the name and URL of what it links to, because
 // a crawler reads one page at a time.
-import { SITE_NAME } from "../data/site";
+import { EMAIL, LINKS, SITE_NAME } from "../data/site";
 import { UPDATED } from "../data/updated";
 
 export type Node = Record<string, unknown>;
@@ -35,38 +35,37 @@ export const author = (site: URL): Node => ({
 export function person(site: URL): Node {
   return {
     ...author(site),
-    givenName: "Noé",
-    familyName: "Valmont",
-    jobTitle: "Software engineer, backend and tooling",
-    description: "Designs and builds backend systems and developer tools, with agents in the loop and a human signing off.",
-    email: "mailto:hello@noevalmont.dev",
-    address: { "@type": "PostalAddress", addressLocality: "Nantes", addressRegion: "Pays de la Loire", addressCountry: "FR" },
-    homeLocation: { "@type": "Place", name: "Nantes, France" },
+    givenName: "Pierre",
+    familyName: "Guéroult",
+    jobTitle: "Artificial intelligence and software engineer",
+    description: "Designs and builds software, from architecture to code, with agents in the loop and a human signing off.",
+    email: `mailto:${EMAIL}`,
+    address: { "@type": "PostalAddress", addressLocality: "Paris", addressRegion: "Île-de-France", addressCountry: "FR" },
+    homeLocation: { "@type": "Place", name: "Paris, France" },
+    sameAs: Object.values(LINKS),
     knowsLanguage: [
       { "@type": "Language", name: "French", alternateName: "fr" },
       { "@type": "Language", name: "English", alternateName: "en" },
+      { "@type": "Language", name: "Arabic", alternateName: "ar" },
+      { "@type": "Language", name: "Esperanto", alternateName: "eo" },
     ],
-    knowsAbout: [
-      "Distributed systems",
-      "Postgres",
-      "Rust",
-      "Go",
-      "TypeScript",
-      "Developer tools",
-      "Build caching and CI",
-      "API design",
-      "Coding agents",
+    knowsAbout: ["Software architecture", "Software design", "Artificial intelligence", "Java", "TypeScript", "Rust", "Python", "Web accessibility", "Coding agents"],
+    alumniOf: [
+      { "@type": "CollegeOrUniversity", name: "ESIEE Paris" },
+      { "@type": "CollegeOrUniversity", name: "IUT de Rouen" },
     ],
+    worksFor: { "@type": "Organization", name: "Altelis", url: "https://altelis.com/" },
+    hasCredential: { "@type": "EducationalOccupationalCredential", name: "Opquast, web quality, expert level (908/1000)", dateCreated: "2025-03" },
     hasOccupation: {
       "@type": "Occupation",
-      name: "Backend and platform engineer",
-      occupationLocation: { "@type": "City", name: "Nantes" },
-      skills: "Rust, Go, Postgres, Kubernetes, Terraform, CI pipelines",
+      name: "Artificial intelligence and software engineer",
+      occupationLocation: { "@type": "City", name: "Paris" },
+      skills: "Java, TypeScript, Rust, Python, React, Vue.js, Angular, Spring, .NET, PostgreSQL, Docker, CI/CD",
     },
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "work enquiries",
-      email: "hello@noevalmont.dev",
+      email: EMAIL,
       url: new URL("/contact", site).href,
       availableLanguage: ["English", "French"],
     },
@@ -80,8 +79,8 @@ export function website(site: URL): Node {
     "@id": websiteId(site),
     url: new URL("/", site).href,
     name: SITE_NAME,
-    alternateName: "noevalmont.dev",
-    description: "The portfolio, notes and résumé of Noé Valmont, drawn on a cutting mat.",
+    alternateName: "pierre.engineering",
+    description: "The portfolio, notes and résumé of Pierre Guéroult, drawn on a cutting mat.",
     inLanguage: "en",
     author: ref(personId(site)),
     publisher: ref(personId(site)),

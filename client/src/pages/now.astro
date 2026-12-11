@@ -1,121 +1,86 @@
 ---
 import Sheet from "../layouts/Sheet.astro";
 import Cartouche from "../components/Cartouche.astro";
+import { CURRENT, REVISIONS, type NowLine } from "../data/now";
 import "../styles/pages/now.css";
+// The diff against the previous revision, line by line, matched on the term.
+const previous = REVISIONS[1];
+const diff = previous
+  ? [...new Set([...previous.lines, ...CURRENT.lines].map((line) => line.term))].flatMap((term) => {
+      const before = previous.lines.find((line) => line.term === term);
+      const after = CURRENT.lines.find((line) => line.term === term);
+      if (before && after && before.text === after.text) return [{ kind: "ctx", mark: " ", line: after }];
+      return [
+        ...(before ? [{ kind: "del", mark: "-", line: before }] : []),
+        ...(after ? [{ kind: "add", mark: "+", line: after }] : []),
+      ];
+    })
+  : [];
+const older = REVISIONS.slice(1);
+const short = (line: NowLine): string => `${line.term}: ${line.text}`;
 ---
 <Sheet
-  title={"Now. Noé Valmont"}
-  description={"What Noé Valmont is focused on this month, with every past revision kept and struck through."}
+  title={"Now. Pierre Guéroult"}
+  description={"What Pierre Guéroult is focused on right now, with every past revision kept and struck through."}
   path={"/now"}
   og={{"slug": "now", "type": "website"}}
   mainClass={"doc doc--now"}
 >
     <div class="now-head">
       <div>
-        <p class="doc__ref">now / revision D / <span data-since="2026-12-01">updated 2026-12-01</span></p>
+        <p class="doc__ref">now / revision {CURRENT.id} / <span data-since={CURRENT.date}>updated {CURRENT.date}</span></p>
         <h1 class="doc__title">Now</h1>
-        <p class="doc__dek">What I'm pointed at this month. Every older revision stays below, struck through where it's done, because the history is the interesting part.</p>
+        <p class="doc__dek">What I'm pointed at right now. Every older revision stays below, struck through where it's done, because the history is the interesting part.</p>
       </div>
-      <div class="stamp" aria-label="Revision D, approved 2026-12-01">
-        <span class="stamp__rev">rev D</span>
-        <span class="stamp__date">2026-12-01</span>
-        <span class="stamp__by">approved, n.v.</span>
+      <div class="stamp" aria-label={`Revision ${CURRENT.id}, approved ${CURRENT.date}`}>
+        <span class="stamp__rev">rev {CURRENT.id}</span>
+        <span class="stamp__date">{CURRENT.date}</span>
+        <span class="stamp__by">approved, p.g.</span>
       </div>
     </div>
 
-    <!-- the current revision -->
+    <!-- the current revision, from src/data/now.ts -->
     <section class="rev-now" aria-labelledby="h-current">
       <h2 class="visually-hidden" id="h-current">Current revision</h2>
       <dl class="now-list">
-        <div>
-          <dt>building</dt>
-          <dd>
-            <p>A replayable job queue on Postgres, for my thesis. Jobs can be re-run from any point in their history without running a side effect twice.</p>
-            <div class="gauge" style="--v: .62" role="img" aria-label="Thesis 62 percent done"><span class="gauge__bar"></span><span class="gauge__label">chapter 3 of 5, 62 %</span></div>
-          </dd>
-        </div>
-        <div>
-          <dt>reading</dt>
-          <dd>
-            <p><em>Designing Data-Intensive Applications</em>, second edition. Slowly, with a pencil.</p>
-            <div class="gauge" style="--v: .34" role="img" aria-label="Book 34 percent read"><span class="gauge__bar"></span><span class="gauge__label">page 212 of 620</span></div>
-          </dd>
-        </div>
-        <div>
-          <dt>learning</dt>
-          <dd><p>TLA+. Last week my first spec found a real bug: two workers could claim the same job after a lock timeout. It was in the code too.</p></dd>
-        </div>
-        <div>
-          <dt>looking for</dt>
-          <dd><p>A backend or platform team from September 2027, in Nantes or remote in Europe. <a href="/about">Résumé</a>.</p></dd>
-        </div>
-        <div>
-          <dt>running</dt>
-          <dd><p>Recovering from my first marathon, 50 seconds over three hours, and building back towards another go at sub-3. <a href="/off-the-desk/running">The numbers</a>.</p></dd>
-        </div>
-        <div>
-          <dt>where</dt>
-          <dd><p>Nantes, France.<span data-md="skip"> It's <span data-now-clock>--:--</span> here.</span></p></dd>
-        </div>
-        <div class="now-list__no">
-          <dt>not doing</dt>
-          <dd>
-            <p>No new side project until the thesis is handed in.</p>
-            <span class="note note--now" aria-hidden="true">
-              <svg viewBox="0 0 90 40"><path class="pen" d="M86 30 C 60 36, 30 30, 6 12"/><path class="pen" d="M6 12 l 13 2 M6 12 l 3 12"/></svg>
-              <span>hold me to it</span>
-            </span>
-          </dd>
-        </div>
+        {CURRENT.lines.map((line) => (
+          <div>
+            <dt>{line.term}</dt>
+            <dd><p>{line.text}{line.link && <> <a href={line.link.href}>{line.link.label}</a>.</>}{line.clock && <span data-md="skip"> It's <span data-now-clock>--:--</span> here.</span>}</p></dd>
+          </div>
+        ))}
       </dl>
     </section>
 
-    <!-- what changed, as a diff -->
+    {previous && (
     <section class="about-block" aria-labelledby="h-diff">
-      <h2 class="about-block__title" id="h-diff"><span>diff</span>Since rev C</h2>
-      <div class="diff" role="group" aria-label="Changes since revision C">
-        <p class="diff__head">now.md, rev C → rev D</p>
+      <h2 class="about-block__title" id="h-diff"><span>diff</span>Since rev {previous.id}</h2>
+      <div class="diff" role="group" aria-label={`Changes since revision ${previous.id}`}>
+        <p class="diff__head">now.md, rev {previous.id} → rev {CURRENT.id}</p>
         <ol>
-          <li class="diff__del"><span aria-hidden="true">-</span>building: f0rge v2, remote execution</li>
-          <li class="diff__add"><span aria-hidden="true">+</span>building: replayable job queue, thesis</li>
-          <li class="diff__ctx"><span aria-hidden="true"> </span>reading: Designing Data-Intensive Applications</li>
-          <li class="diff__del"><span aria-hidden="true">-</span>learning: Kubernetes, for the CKA exam</li>
-          <li class="diff__add"><span aria-hidden="true">+</span>learning: TLA+</li>
-          <li class="diff__add"><span aria-hidden="true">+</span>not doing: new side projects</li>
+          {diff.map(({ kind, mark, line }) => <li class={`diff__${kind}`}><span aria-hidden="true">{mark}</span>{short(line)}</li>)}
         </ol>
       </div>
     </section>
+    )}
 
-    <!-- history -->
+    {older.length > 0 && (
     <section class="about-block" aria-labelledby="h-history">
       <h2 class="about-block__title" id="h-history"><span>history</span>Older revisions</h2>
       <div class="revs">
-        <details class="rev" open>
-          <summary><span class="rev__id">rev C</span><time datetime="2026-09-02">2026-09-02</time><span class="rev__sum">f0rge v2, the CKA, DDIA</span></summary>
-          <ul>
-            <li><span class="struck">Ship f0rge v2 with remote execution</span> <em class="rev__done">shipped in October</em></li>
-            <li><span class="struck">Pass the CKA</span> <em class="rev__done">passed, 2026-11-04</em></li>
-            <li>Read DDIA, second edition <em class="rev__open">still going</em></li>
-          </ul>
-        </details>
-        <details class="rev">
-          <summary><span class="rev__id">rev B</span><time datetime="2026-06-01">2026-06-01</time><span class="rev__sum">payouts, on-call, first note series</span></summary>
-          <ul>
-            <li><span class="struck">Take over payment reconciliation at work</span> <em class="rev__done">0 unmatched since June</em></li>
-            <li><span class="struck">Join the on-call rotation</span> <em class="rev__done">one week in five</em></li>
-            <li><span class="struck">Write the "agents in the loop" series</span> <em class="rev__done">3 notes</em></li>
-          </ul>
-        </details>
-        <details class="rev">
-          <summary><span class="rev__id">rev A</span><time datetime="2026-03-01">2026-03-01</time><span class="rev__sum">the apprenticeship, this site</span></summary>
-          <ul>
-            <li><span class="struck">Settle into the apprenticeship</span> <em class="rev__done">promoted in March</em></li>
-            <li><span class="struck">Rebuild this site by hand</span> <em class="rev__done">you're on it</em></li>
-            <li>Learn to like the split keyboard <em class="rev__open">mostly</em></li>
-          </ul>
-        </details>
+        {older.map((revision, i) => (
+          <details class="rev" open={i === 0}>
+            <summary><span class="rev__id">rev {revision.id}</span><time datetime={revision.date}>{revision.date}</time><span class="rev__sum">{revision.summary}</span></summary>
+            <ul>
+              {revision.lines.filter((line) => !line.clock).map((line) => (
+                <li>{line.outcome?.done ? <span class="struck">{short(line)}</span> : short(line)}{line.outcome && <> <em class={line.outcome.done ? "rev__done" : "rev__open"}>{line.outcome.note}</em></>}</li>
+              ))}
+            </ul>
+          </details>
+        ))}
       </div>
     </section>
+    )}
 
     <p class="feed">This is a <a href="https://nownownow.com/about">now page</a>. I update it about once a quarter, when the answer to "what are you working on?" changes.</p>
 
@@ -126,7 +91,7 @@ import "../styles/pages/now.css";
   
 
   <Fragment slot="after">
-  <Cartouche rev="rev D">revision log, <span id="sheet-t">now</span></Cartouche>
+  <Cartouche rev={`rev ${CURRENT.id}`}>revision log, <span id="sheet-t">now</span></Cartouche>
   </Fragment>
 
   <script src="../scripts/now.ts"></script>

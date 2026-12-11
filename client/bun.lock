@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "deskmat-site-sketch",
+      "name": "pierre-engineering",
       "dependencies": {
         "@astrojs/mdx": "8.2.0",
         "@astrojs/rss": "4.0.20",

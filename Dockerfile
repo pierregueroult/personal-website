@@ -22,9 +22,6 @@ RUN cargo test --release --locked && cargo build --release --locked
 FROM scratch
 COPY --from=server /server/target/release/sheet-server /sheet-server
 COPY --from=build /app/dist /public
-# The test deployment stays out of search engines: build with --build-arg INDEXABLE=true
-# for the real site, or set INDEXABLE=true when the container starts.
-ARG INDEXABLE=false
-ENV INDEXABLE=$INDEXABLE PORT=80 ROOT=/public
+ENV PORT=80 ROOT=/public
 EXPOSE 80
 ENTRYPOINT ["/sheet-server"]

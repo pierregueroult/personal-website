@@ -29,7 +29,7 @@ const schema = Astro.site ? [blogPosting(Astro.site, postFacts(note), hasCard)] 
 ---
 <Sheet
   schema={schema}
-  title={`${data.title}. Noé Valmont`}
+  title={`${data.title}. Pierre Guéroult`}
   description={data.description}
   path={`/notes/${note.id}`}
   og={{ slug: hasCard ? note.id : "notes", type: "article" }}

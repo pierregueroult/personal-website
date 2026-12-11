@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- LinkedIn banner, 1584 x 396. Rendered by `bun run brand` into brand/linkedin-banner.png, with the
+     exploded desk of /uses injected at the desk comment. The profile photo covers the lower left
+     corner on LinkedIn: everything that matters sits right of x = 540. -->
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="brand.css">
+<style>
+  html, body { width: 1584px; height: 396px; }
+  .line { position: absolute; left: 560px; top: 78px; width: 580px; font-weight: 500; font-size: 46px; line-height: 1.06; letter-spacing: -0.035em; }
+  .note { position: absolute; left: 572px; top: 262px; display: flex; align-items: center; gap: 10px; font: 25px var(--hand); color: var(--pen); transform: rotate(-2.5deg); transform-origin: left center; }
+  .note svg { width: 64px; height: 30px; overflow: visible; }
+  .site { position: absolute; left: 560px; bottom: 34px; font: 15px var(--mono); color: var(--soft); }
+  .site b { font-weight: 500; color: var(--ink); }
+  .desk { position: absolute; right: 40px; top: 22px; width: 440px; height: 386px; }
+  /* the numbers only mean something next to the parts list of /uses */
+  .desk .balloon { display: none; }
+  .desk svg { width: 100%; height: 100%; overflow: visible; }
+  .fig { position: absolute; right: 36px; bottom: 10px; font: 11px var(--mono); color: var(--soft); }
+</style>
+</head>
+<body>
+  <div class="rx"></div><div class="ry"></div><div class="corner"></div><div id="nums"></div>
+  <p class="line">I design the system, write the hard parts, and let agents do the typing.</p>
+  <p class="note"><svg viewBox="0 0 64 30"><path class="pen" d="M4 24 C 22 28, 42 22, 58 8"/><path class="pen" d="M58 8 l -11 2 M58 8 l -2 11"/></svg>open to an international internship, now</p>
+  <p class="site"><b>pierre.engineering</b>, AI and software engineer in Paris</p>
+  <div class="desk"><!-- desk --></div>
+  <p class="fig">fig. 1, the desk, exploded</p>
+  <script src="rulers.js"></script>
+</body>
+</html>

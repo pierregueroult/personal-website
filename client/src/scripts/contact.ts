@@ -1,3 +1,4 @@
+import { EMAIL } from "../data/site";
 import "./site";
 import { gsap } from "./gsap";
 
@@ -14,7 +15,6 @@ interface Check {
 (() => {
   const form = document.getElementById("cr-form");
   if (!(form instanceof HTMLFormElement)) return;
-  const EMAIL = "hello@noevalmont.dev";
   const MAX = 1500;
   const motionOk = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

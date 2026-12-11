@@ -13,17 +13,20 @@ const first = years.at(-1);
 <Sheet
   pageType="CollectionPage"
   schema={schema}
-  title={"Notes. Noé Valmont"}
-  description={"Technical notes on Postgres, Rust, CI and working with coding agents, written when something was learned the hard way."}
+  title={"Notes. Pierre Guéroult"}
+  description={"Technical notes on software design and working with coding agents, written when something was learned the hard way."}
   path={"/notes"}
   og={{"slug": "notes", "type": "website"}}
   mainClass={"doc doc--index"}
   current={"notes"}
 >
-    <p class="doc__ref">index / <span data-total>{listings.length}</span> notes / since {first}</p>
+    <p class="doc__ref">index / <span data-total>{listings.length}</span> notes{first && ` / since ${first}`}</p>
     <h1 class="doc__title">Notes</h1>
-    <p class="doc__dek">Written when I learn something the hard way. Mostly Postgres, Rust and CI, and how I work with agents without handing them the decisions.</p>
+    <p class="doc__dek">Written when I learn something the hard way, and how I work with agents without handing them the decisions.</p>
 
+    {listings.length === 0 ? (
+    <p class="doc__dek">Nothing published yet: the first notes are being written. <a href="/rss.xml">RSS</a> will tell you when one lands.</p>
+    ) : (<>
     <aside class="series" aria-labelledby="series-title">
       <svg class="series__brace" viewBox="0 0 24 200" preserveAspectRatio="none" aria-hidden="true"><path class="pen" d="M20 4 C 8 6, 12 60, 10 96 C 9 100, 4 100, 2 100 C 4 100, 9 101, 10 104 C 12 140, 8 194, 20 196"/></svg>
       <p class="series__label" id="series-title">series, <em>agents in the loop</em></p>
@@ -68,6 +71,7 @@ const first = years.at(-1);
       <p>No note matches. The pen is still drawing that one.</p>
       <button type="button" class="copy" data-reset>Show all notes</button>
     </div>
+    </>)}
 
     <p class="feed">Follow along: <a href="/rss.xml">RSS</a>, or <a href="/llms.txt">llms.txt</a> if you are an agent.</p>
   

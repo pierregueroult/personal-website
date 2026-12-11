@@ -1,4 +1,19 @@
-export const PERSON = "noé valmont";
-export const SITE_NAME = "Noé Valmont";
+export const PERSON = "pierre guéroult";
+export const SITE_NAME = "Pierre Guéroult";
 
 export type Section = "work" | "about" | "notes" | "contact";
+
+/** The public address: pierre.engineering has no mail server yet. */
+export const EMAIL = "contact@pierregueroult.dev";
+
+export const LINKS = {
+  github: "https://github.com/pierregueroult",
+  linkedin: "https://www.linkedin.com/in/pierregueroult/",
+  instagram: "https://www.instagram.com/pierre.gueroult/",
+} as const;
+
+/** What has shipped so far, on the cover and on /about: change the two numbers here. */
+export const SHIPPED = { services: 0, tools: 0 } as const;
+
+/** Where things stand, on the cover, /about and llms.txt. */
+export const AVAILABILITY = "Open to an international internship now, and to software engineering roles from September 2028";

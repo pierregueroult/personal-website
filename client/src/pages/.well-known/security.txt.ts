@@ -9,7 +9,7 @@ export const GET: APIRoute = ({ site }) => {
   const expires = new Date(Date.now() + YEAR_MS).toISOString().replace(/\.\d{3}Z$/, "Z");
   const body = [
     "# Found a vulnerability on this site? Write privately, in English or French.",
-    "Contact: mailto:hello@noevalmont.dev",
+    "Contact: mailto:contact@pierregueroult.dev",
     `Contact: ${new URL("/contact", site).href}`,
     `Expires: ${expires}`,
     "Preferred-Languages: en, fr",

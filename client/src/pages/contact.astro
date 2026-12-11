@@ -1,12 +1,13 @@
 ---
 import Sheet from "../layouts/Sheet.astro";
 import Cartouche from "../components/Cartouche.astro";
+import { EMAIL, LINKS } from "../data/site";
 import "../styles/pages/contact.css";
 ---
 <Sheet
   pageType="ContactPage"
-  title={"Contact. Noé Valmont"}
-  description={"Write to Noé Valmont, backend engineer in Nantes: a job, a freelance build, a talk, or just hello."}
+  title={"Contact. Pierre Guéroult"}
+  description={"Write to Pierre Guéroult, AI and software engineer in Paris: an internship, a job, a project, a talk, or just hello."}
   path={"/contact"}
   og={{"slug": "contact", "type": "website"}}
   mainClass={"doc doc--contact"}
@@ -39,7 +40,7 @@ import "../styles/pages/contact.css";
         <fieldset class="cr-field cr-types">
           <legend>03 / type of change</legend>
           <div class="cr-types__grid">
-          <label class="cr-type"><input type="radio" name="type" value="A job" checked><span class="cr-type__k">job</span><span class="cr-type__d">A backend or platform role, from Sept. 2027</span></label>
+          <label class="cr-type"><input type="radio" name="type" value="A job" checked><span class="cr-type__k">job</span><span class="cr-type__d">An international internship now, or an engineering role from Sept. 2028</span></label>
           <label class="cr-type"><input type="radio" name="type" value="A freelance build"><span class="cr-type__k">build</span><span class="cr-type__d">A short freelance project, evenings and weekends</span></label>
           <label class="cr-type"><input type="radio" name="type" value="A talk"><span class="cr-type__k">talk</span><span class="cr-type__d">A meetup, a podcast, a school</span></label>
           <label class="cr-type"><input type="radio" name="type" value="Just hello"><span class="cr-type__k">hello</span><span class="cr-type__d">No agenda, that's fine too</span></label>
@@ -71,7 +72,7 @@ import "../styles/pages/contact.css";
         <div class="cr-stamp" aria-hidden="true">
           <span class="cr-stamp__top">received</span>
           <span class="cr-stamp__ref" data-cr-stamp-ref>CR-2026-0000</span>
-          <span class="cr-stamp__by">n.v., Nantes</span>
+          <span class="cr-stamp__by">p.g., Paris</span>
         </div>
         <p class="cr-done" role="status" data-cr-done></p>
       </form>
@@ -79,26 +80,23 @@ import "../styles/pages/contact.css";
       <aside class="contact-side" aria-label="Other ways to reach me">
         <section>
           <h2>Or skip the form</h2>
-          <p class="contact-side__mail">hello@noevalmont.dev</p>
-          <button class="kbd-btn" type="button" data-copy="hello@noevalmont.dev">Copy email</button>
+          <p class="contact-side__mail">{EMAIL}</p>
+          <button class="kbd-btn" type="button" data-copy={EMAIL}>Copy email</button>
         </section>
         <section>
           <h2>Service level</h2>
           <dl class="contact-slo">
             <div><dt>first reply</dt><dd>under 2 working days</dd></div>
-            <div><dt>met last quarter</dt><dd>47 of 48 emails</dd></div>
-            <div data-md="skip"><dt>my time now</dt><dd><span data-now-clock>--:--</span> in Nantes</dd></div>
+            <div><dt>met last quarter</dt><dd>0 of 0 emails</dd></div>
+            <div data-md="skip"><dt>my time now</dt><dd><span data-now-clock>--:--</span> in Paris</dd></div>
           </dl>
-          <span class="note note--slo" aria-hidden="true">
-            <svg viewBox="0 0 90 40"><path class="pen" d="M86 8 C 60 2, 30 10, 8 30"/><path class="pen" d="M8 30 l 3 -13 M8 30 l 13 -3"/></svg>
-            <span>the one I missed was in August</span>
-          </span>
         </section>
         <section>
           <h2>Elsewhere</h2>
           <ul class="contact-links">
-            <li><a href="#">GitHub</a><span>code, mostly Rust and Go</span></li>
-            <li><a href="#">LinkedIn</a><span>the formal version</span></li>
+            <li><a href={LINKS.github}>GitHub</a><span>code, mostly TypeScript</span></li>
+            <li><a href={LINKS.linkedin}>LinkedIn</a><span>the formal version</span></li>
+            <li><a href={LINKS.instagram}>Instagram</a><span>off the desk</span></li>
             <li><a href="/notes">Notes</a><span>long-form, about once a month</span></li>
             <li><a href="/privacy">Privacy</a><span>what happens to your message</span></li>
           </ul>

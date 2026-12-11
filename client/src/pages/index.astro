@@ -2,24 +2,28 @@
 import Sheet from "../layouts/Sheet.astro";
 import { person, website } from "../lib/schema";
 import Cartouche from "../components/Cartouche.astro";
+import { AVAILABILITY, EMAIL, LINKS, SHIPPED } from "../data/site";
+import { CURRENT } from "../data/now";
+import { activityLevels, activityStats } from "../lib/activity";
 import { allListings, listingHref } from "../lib/notes";
 import "../styles/pages/index.css";
 // Who the site is about, for crawlers and agents. Same facts as the spec block below.
 const schema = Astro.site ? [website(Astro.site), person(Astro.site)] : [];
 // The five latest notes, published or still drafts.
 const notes = (await allListings()).slice(0, 5);
+const activity = activityStats();
 ---
 <Sheet
   schema={schema}
-  title={"Noé Valmont, software engineer"}
-  description={"Noé Valmont designs and builds backend systems and developer tools, with agents in the loop and a human signing off."}
+  title={"Pierre Guéroult, AI and software engineer"}
+  description={"Pierre Guéroult designs and builds software, from architecture to code, with agents in the loop and a human signing off."}
   path={"/"}
   og={{"slug": "home", "type": "website"}}
   nav={"cover"}
 >
     <!-- 01 hero -->
     <section class="sheet hero" id="top" data-sheet="01" data-title="cover">
-      <p class="hero__status"><span class="dot"></span>Open to backend and platform roles from September 2027</p>
+      <p class="hero__status"><span class="dot"></span>{AVAILABILITY}</p>
       <h1 class="hero__title">
         <span class="hl">I design the <span class="circled">system</span>,</span>
         <span class="hl"><span class="anchor">write the hard parts<span class="note note--hero-a" aria-hidden="true"><svg viewBox="0 0 90 40"><path class="pen" d="M86 28 C 60 34, 30 30, 6 14"/><path class="pen" d="M6 14 l 14 1 M6 14 l 5 13"/></svg><span>by hand, every day</span></span></span>,</span>
@@ -27,86 +31,27 @@ const notes = (await allListings()).slice(0, 5);
       </h1>
       <div class="hero__grid">
         <dl class="spec">
-          <div><dt>role</dt><dd>Software engineer, backend and tooling</dd></div>
-          <div><dt>based</dt><dd>Nantes, France (UTC+1)</dd></div>
-          <div><dt>focus</dt><dd>Distributed systems, Postgres, developer tools</dd></div>
-          <div><dt>languages</dt><dd>Rust, TypeScript, Go, SQL</dd></div>
-          <div><dt>shipped</dt><dd>9 services in production, 3 open-source tools</dd></div>
+          <div><dt>role</dt><dd>Artificial intelligence and software engineer</dd></div>
+          <div><dt>based</dt><dd>Paris, France (UTC+1)</dd></div>
+          <div><dt>focus</dt><dd>Designing and building software, from architecture to code</dd></div>
+          <div><dt>languages</dt><dd>Java, TypeScript, Rust, Python</dd></div>
+          <div><dt>shipped</dt><dd>{SHIPPED.services} services in production, {SHIPPED.tools} open-source tools</dd></div>
         </dl>
         <p class="hero__lede">
-          Four years building the boring, critical parts: queues, ledgers, deploy pipelines.
+          Apprentice engineer at ESIEE Paris and at Altelis, where I work on Livie, an AI assistant for hotels.
           I work with coding agents every day, and I treat their output the way I treat a junior's pull request:{" "}
           <span class="underlined">read, tested, then merged</span>.
         </p>
       </div>
-      <a class="hero__scroll" href="#work">scroll to the work</a>
+      <a class="hero__scroll" href="#method">scroll to the method</a>
     </section>
 
-    <!-- 02 work -->
+    <!-- 02 work: the demo drawing of this sheet is in templates/home-selected-work.astro -->
     <section class="sheet" id="work" data-sheet="02" data-title="selected work">
       <header class="sheet__head">
         <h2>Selected work</h2>
-        <p>Four projects, each with the problem, the decision that mattered, and what changed. <a href="/work">All six drawers</a>.</p>
+        <p>The case studies are being written: each one will show the problem, the decision that mattered, and what changed. Until then, <a href="/about">the record</a> says where I have worked and on what.</p>
       </header>
-      <div class="parts">
-        <article class="part part--wide" data-cursor="open part A-01">
-          <span class="crop" aria-hidden="true"></span>
-          <p class="part__ref">part A-01 / 2026</p>
-          <h3><a href="/work/f0rge">f0rge</a></h3>
-          <p class="part__what">Remote build cache for Rust monorepos.</p>
-          <dl class="part__facts">
-            <div><dt>problem</dt><dd>CI builds took 22 minutes and cache hits were a coin flip.</dd></div>
-            <div><dt>decision</dt><dd>Content-addressed artifacts keyed on the resolved dependency graph, not on lockfiles.</dd></div>
-            <div><dt>result</dt><dd>Median CI time down to 4 min 10 s, hit rate 91 %.</dd></div>
-          </dl>
-          <figure class="dim" aria-label="Median CI time before and after">
-            <div class="dim__row"><span class="dim__label">before</span><div class="dim__bar" style="--v: 1"><span>22:00</span></div></div>
-            <div class="dim__row dim__row--after"><span class="dim__label">after</span><div class="dim__bar" style="--v: .19"><span>04:10</span></div></div>
-            <figcaption>median CI time, min:s</figcaption>
-          </figure>
-          <p class="part__stack">rust / s3 / bazel remote api</p>
-          <p class="part__links"><a href="/work/f0rge">case study</a><a href="#">source</a></p>
-          <div class="note note--part" aria-hidden="true"><span>the one I'm proudest of</span>
-            <svg viewBox="0 0 80 50"><path class="pen" d="M6 6 C 30 10, 60 20, 70 44"/><path class="pen" d="M70 44 l -12 -6 M70 44 l 2 -13"/></svg>
-          </div>
-        </article>
-        <article class="part" data-cursor="open part A-02">
-          <span class="crop" aria-hidden="true"></span>
-          <p class="part__ref">part A-02 / 2025</p>
-          <h3>qu1et</h3>
-          <p class="part__what">Alert deduplication for Kubernetes clusters.</p>
-          <dl class="part__facts">
-            <div><dt>problem</dt><dd>On-call got 340 pages a week, most of them echoes.</dd></div>
-            <div><dt>result</dt><dd>41 pages a week, zero missed incidents over six months.</dd></div>
-          </dl>
-          <p class="part__stack">go / prometheus / k8s</p>
-          <p class="part__links"><a href="#">case study</a><a href="#">source</a></p>
-        </article>
-        <article class="part" data-cursor="open part A-03">
-          <span class="crop" aria-hidden="true"></span>
-          <p class="part__ref">part A-03 / 2025</p>
-          <h3>tally</h3>
-          <p class="part__what">Double-entry ledger service for a payments startup.</p>
-          <dl class="part__facts">
-            <div><dt>problem</dt><dd>Balances drifted by a few cents a day across services.</dd></div>
-            <div><dt>result</dt><dd>Every entry balanced by a database constraint. Drift: zero.</dd></div>
-          </dl>
-          <p class="part__stack">typescript / postgres / property tests</p>
-          <p class="part__links"><a href="#">case study</a></p>
-        </article>
-        <article class="part" data-cursor="open part A-04">
-          <span class="crop" aria-hidden="true"></span>
-          <p class="part__ref">part A-04 / 2024</p>
-          <h3>relay</h3>
-          <p class="part__what">Webhook delivery with retries you can replay.</p>
-          <dl class="part__facts">
-            <div><dt>problem</dt><dd>Lost webhooks, and no way to know which ones.</dd></div>
-            <div><dt>result</dt><dd>2.1 M deliveries a day, every failure replayable from a dashboard.</dd></div>
-          </dl>
-          <p class="part__stack">rust / nats / clickhouse</p>
-          <p class="part__links"><a href="#">case study</a><a href="#">source</a></p>
-        </article>
-      </div>
     </section>
 
     <!-- 03 method -->
@@ -159,28 +104,28 @@ const notes = (await allListings()).slice(0, 5);
         <table class="bom">
           <thead><tr><th scope="col">item</th><th scope="col">where</th><th scope="col">role</th><th scope="col">period</th><th scope="col">notes</th></tr></thead>
           <tbody>
-            <tr><td>04</td><td>Hôtel Brumelonde Group</td><td>Backend engineer, apprentice</td><td>2025, now</td><td>Booking engine, payment reconciliation, on-call rotation</td></tr>
-            <tr><td>03</td><td>Marnegrise Labs</td><td>Platform intern</td><td>2024</td><td>Built the CI cache that became f0rge</td></tr>
-            <tr><td>02</td><td>Freelance</td><td>Web developer</td><td>2022, 2024</td><td>Twelve client sites, three still running untouched</td></tr>
-            <tr><td>01</td><td>École Vaulnaire</td><td>MSc computer science</td><td>2022, 2027</td><td>Distributed systems track, thesis on idempotent queues</td></tr>
+            <tr><td>04</td><td>Altelis</td><td>Web and AI engineer, apprentice</td><td>2025, now</td><td>Livie, the AI chatbot for hotels</td></tr>
+            <tr><td>03</td><td>ESIEE Paris</td><td>Engineering degree, apprentice</td><td>2025, now</td><td>Computer science, design, architecture and development</td></tr>
+            <tr><td>02</td><td>Groupe Frame IP</td><td>Web developer, intern then apprentice</td><td>2024, 2025</td><td>Incident tool for the SOC, careers site, CRM</td></tr>
+            <tr><td>01</td><td>IUT de Rouen</td><td>BUT multimedia and internet</td><td>2022, 2025</td><td>Final-year project ranked first in the class</td></tr>
           </tbody>
         </table>
       </div>
-      <a class="more" href="/about">Full record, skills and recommendations</a>
+      <a class="more" href="/about">Full record and skills</a>
     </section>
 
     <!-- 05 open source -->
     <section class="sheet" id="activity" data-sheet="05" data-title="activity">
       <header class="sheet__head">
         <h2>In the open</h2>
-        <p>One square per day over the last year. Darker means more commits.</p>
+        <p>One square per day over the last year, GitHub and the Altelis GitLab together. The lighter the square, the more contributions.</p>
       </header>
-      <div class="heat" id="heat" role="img" aria-label="Commit activity over the last 52 weeks"></div>
+      <div class="heat" id="heat" role="img" aria-label={`${activity.total} contributions over the last 52 weeks`} data-levels={activityLevels()}></div>
       <dl class="stats">
-        <div><dt>commits this year</dt><dd data-count="1284">1,284</dd></div>
-        <div><dt>merged upstream PRs</dt><dd data-count="37">37</dd></div>
-        <div><dt>projects maintained</dt><dd data-count="3">3</dd></div>
-        <div><dt>longest streak</dt><dd data-count="41" data-suffix=" days">41 days</dd></div>
+        <div><dt>contributions in 12 months</dt><dd data-count={activity.total}>{activity.total.toLocaleString("en-GB")}</dd></div>
+        <div><dt>active days</dt><dd data-count={activity.active}>{activity.active}</dd></div>
+        <div><dt>busiest day</dt><dd data-count={activity.busiest}>{activity.busiest}</dd></div>
+        <div><dt>longest streak</dt><dd data-count={activity.streak} data-suffix=" days">{activity.streak} days</dd></div>
       </dl>
     </section>
 
@@ -190,10 +135,12 @@ const notes = (await allListings()).slice(0, 5);
         <h2>Notes</h2>
         <p>Written when I learn something the hard way.</p>
       </header>
+      {notes.length ? (<>
       <ul class="notes">
         {notes.map((note) => <li><a data-cursor={`read, ${note.minutes} min`} href={listingHref(note, "/notes")}><time datetime={note.published}>{note.published}</time><span class="notes__title">{note.title}</span><span class="notes__len">{note.minutes} min</span></a></li>)}
       </ul>
-      <a class="more" href="/notes">All 13 notes</a>
+      <a class="more" href="/notes">All notes</a>
+      </>) : <p>The first notes are being written.</p>}
     </section>
 
     <!-- 07 stack and now -->
@@ -202,21 +149,18 @@ const notes = (await allListings()).slice(0, 5);
         <div>
           <header class="sheet__head"><h2>Stack</h2></header>
           <dl class="uses">
-            <div><dt>daily</dt><dd>Rust, TypeScript, Go, SQL</dd></div>
-            <div><dt>data</dt><dd>Postgres, ClickHouse, NATS, Redis</dd></div>
-            <div><dt>infra</dt><dd>Kubernetes, Terraform, Nix, GitHub Actions</dd></div>
-            <div><dt>editor</dt><dd>Neovim, a terminal multiplexer, one agent per pane</dd></div>
-            <div><dt>hardware</dt><dd>A laptop, a split keyboard, a green cutting mat</dd></div>
+            <div><dt>daily</dt><dd>TypeScript, Java, Rust, Python</dd></div>
+            <div><dt>web</dt><dd>React, Next.js, Astro, Hono, Effect</dd></div>
+            <div><dt>data</dt><dd>PostgreSQL, Drizzle, pg-boss</dd></div>
+            <div><dt>infra</dt><dd>Docker, GitLab CI, K3s, Turborepo</dd></div>
+            <div><dt>ai</dt><dd>Vercel AI SDK, LangGraph, MCP servers</dd></div>
           </dl>
           <a class="more" href="/uses">The whole desk, exploded</a>
         </div>
         <div>
-          <header class="sheet__head"><h2>Now</h2><p class="now-date">Updated 2026-12-01</p></header>
+          <header class="sheet__head"><h2>Now</h2><p class="now-date">Updated {CURRENT.date}</p></header>
           <dl class="uses">
-            <div><dt>building</dt><dd>A replayable job queue on Postgres for my thesis</dd></div>
-            <div><dt>reading</dt><dd>Designing Data-Intensive Applications, second edition</dd></div>
-            <div><dt>learning</dt><dd>Formal specs with TLA+, slowly</dd></div>
-            <div><dt>looking for</dt><dd>A backend or platform team, from September 2027</dd></div>
+            {CURRENT.lines.filter((line) => !line.clock).map((line) => <div><dt>{line.term}</dt><dd>{line.text}</dd></div>)}
           </dl>
           <a class="more" href="/now">Now, with every past revision</a>
         </div>
@@ -227,16 +171,17 @@ const notes = (await allListings()).slice(0, 5);
     <section class="sheet contact" id="contact" data-sheet="08" data-title="contact">
       <h2 class="contact__title">Let's build something that stays up.</h2>
       <div class="contact__mail">
-        <a href="mailto:hello@noevalmont.dev">hello@noevalmont.dev</a>
-        <button class="copy" type="button" data-copy="hello@noevalmont.dev">Copy email</button>
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <button class="copy" type="button" data-copy={EMAIL}>Copy email</button>
         <span class="note note--contact" aria-hidden="true">
           <svg viewBox="0 0 90 40"><path class="pen" d="M86 28 C 60 34, 30 30, 6 14"/><path class="pen" d="M6 14 l 14 1 M6 14 l 5 13"/></svg>
           <span>replies within 2 days</span>
         </span>
       </div>
       <ul class="links">
-        <li><a href="#">GitHub</a></li>
-        <li><a href="#">LinkedIn</a></li>
+        <li><a href={LINKS.github}>GitHub</a></li>
+        <li><a href={LINKS.linkedin}>LinkedIn</a></li>
+        <li><a href={LINKS.instagram}>Instagram</a></li>
         <li><a href="/about">Résumé</a></li>
         <li><a href="/contact">Change request form</a></li>
         <li><a href="/colophon">Colophon</a></li>

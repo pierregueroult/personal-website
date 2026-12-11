@@ -1,5 +1,5 @@
 // Deskmat sketch: rulers, pen marks, sheet tracking. No dependencies.
-import { nantesTime, statusAt } from "../lib/status";
+import { parisTime, statusAt } from "../lib/status";
 
 type Point = [x: number, y: number];
 type Random = () => number;
@@ -48,6 +48,8 @@ function trackPointer(): void {
   if (!markerX || !markerY || !coords) return;
   let frame = 0;
   let last = { x: 0, y: 0 };
+  // the resting text has the same shape as a reading, so the readout never changes width
+  const resting = coords.textContent;
 
   const render = () => {
     frame = 0;
@@ -63,7 +65,12 @@ function trackPointer(): void {
     document.body.classList.add("pointer-in");
     if (!frame) frame = requestAnimationFrame(render);
   }, { passive: true });
-  document.addEventListener("pointerleave", () => document.body.classList.remove("pointer-in"));
+  document.addEventListener("pointerleave", () => {
+    document.body.classList.remove("pointer-in");
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    coords.textContent = resting;
+  });
 }
 
 function startClock(): void {
@@ -73,8 +80,8 @@ function startClock(): void {
   const status = document.createElement("span");
   status.className = "readout__status";
   const tick = () => {
-    const now = nantesTime(new Date());
-    clock.textContent = `Nantes ${now.time}`;
+    const now = parisTime(new Date());
+    clock.textContent = `Paris ${now.time}`;
     status.textContent = `, ${statusAt(now)}`;
     clock.append(status);
   };
@@ -199,15 +206,11 @@ function trackSheets(): void {
 function drawHeatmap(): void {
   const heat = document.getElementById("heat");
   if (!heat) return;
-  const random = makeRandom(41);
+  // One digit per day from the page (src/lib/activity.ts): 0 to 4, "-" for the days to come.
   const fragment = document.createDocumentFragment();
-  for (let day = 0; day < 52 * 7; day += 1) {
-    const weekday = day % 7;
-    const weekend = weekday >= 5;
-    const busy = random();
-    const level = busy < (weekend ? 0.6 : 0.18) ? 0 : Math.ceil(busy * 4);
+  for (const level of heat.dataset.levels ?? "") {
     const cell = document.createElement("i");
-    cell.style.setProperty("--o", String([0.06, 0.25, 0.45, 0.7, 0.95][level]));
+    cell.style.setProperty("--o", level === "-" ? "0" : String([0.06, 0.25, 0.45, 0.7, 0.95][Number(level)]));
     fragment.append(cell);
   }
   heat.append(fragment);
@@ -300,8 +303,27 @@ function openDetailsForPrint(): void {
   });
 }
 
+// A link from another page to an anchor (/#method) arrives through the cross-page view transition,
+// and the browser can leave the new page at the top. Once the page is in place, land on the anchor,
+// but only on a fresh navigation: a reload or a back keeps the scroll the browser restored.
+function landOnAnchor(): void {
+  let id = location.hash.slice(1);
+  try { id = decodeURIComponent(id); } catch { return; }
+  const target = id ? document.getElementById(id) : null;
+  const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  if (!target || entry?.type !== "navigate") return;
+  const land = () => {
+    if (Math.abs(target.getBoundingClientRect().top - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)) > 2) {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+  };
+  if (document.readyState === "complete") requestAnimationFrame(land);
+  else window.addEventListener("load", () => requestAnimationFrame(land), { once: true });
+}
+
 // ------------------------------------------------------------------ start
 function start(): void {
+  landOnAnchor();
   drawRulerNumbers();
   trackPointer();
   startClock();

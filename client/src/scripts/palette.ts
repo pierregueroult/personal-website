@@ -1,4 +1,6 @@
 // Command palette: ⌘K / Ctrl+K or "/" opens a search over pages, notes and actions.
+import { CURRENT } from "../data/now";
+import { EMAIL } from "../data/site";
 import { openLegend } from "./legend";
 import { toggleMarkup } from "./markup";
 import { toggleMode } from "./reading";
@@ -24,33 +26,18 @@ interface Result extends Score {
 
 (() => {
   const ROOT = new URL("/", location.href);
-  const EMAIL = "hello@noevalmont.dev";
 
   const ENTRIES: Entry[] = [
     { group: "pages", title: "Cover", hint: "sheet 01", href: "", keys: "home start" },
-    { group: "pages", title: "Work, the plan chest", hint: "6 drawers", href: "work", keys: "projects portfolio case studies" },
+    { group: "pages", title: "Work, the plan chest", hint: "register", href: "work", keys: "projects portfolio case studies" },
     { group: "pages", title: "How I work with agents", hint: "sheet 03", href: "#method", keys: "method process ai" },
     { group: "pages", title: "About and résumé", hint: "record", href: "about", keys: "cv resume experience linkedin career" },
     { group: "pages", title: "All notes", hint: "index", href: "notes", keys: "blog articles writing" },
     { group: "pages", title: "Uses, the desk exploded", hint: "assembly", href: "uses", keys: "setup tools hardware keyboard editor stack" },
-    { group: "pages", title: "Now", hint: "rev D", href: "now", keys: "current focus reading learning" },
+    { group: "pages", title: "Now", hint: `rev ${CURRENT.id}`, href: "now", keys: "current focus reading learning" },
     { group: "pages", title: "Off the desk", hint: "field notes", href: "off-the-desk", keys: "sport hobbies stats" },
-    { group: "pages", title: "Strength", hint: "off the desk, chapter 01", href: "off-the-desk/strength", keys: "gym lifting deadlift squat bench" },
-    { group: "pages", title: "Driving", hint: "off the desk, chapter 02", href: "off-the-desk/driving", keys: "car diesel odometer trips fuel" },
-    { group: "pages", title: "Running", hint: "off the desk, chapter 03", href: "off-the-desk/running", keys: "marathon run pace race" },
     { group: "pages", title: "Contact", hint: "form CR-1", href: "contact", keys: "email hire mail freelance talk form" },
     { group: "pages", title: "Colophon", hint: "sheet 00", href: "colophon", keys: "fonts colours colors contrast grid weight how this site is made" },
-    { group: "work", title: "f0rge, build cache for Rust monorepos", hint: "A-01", href: "work/f0rge", keys: "rust ci cache bazel case study" },
-    { group: "work", title: "qu1et, alert deduplication", hint: "A-02", href: "work#qu1et", keys: "go alerts oncall" },
-    { group: "work", title: "tally, double-entry ledger", hint: "A-03", href: "work#tally", keys: "postgres money payments typescript" },
-    { group: "work", title: "relay, webhook delivery", hint: "A-04", href: "work#relay", keys: "rust webhooks retries" },
-    { group: "work", title: "ferry, zero-downtime migrations", hint: "A-05", href: "work#ferry", keys: "go postgres schema retired" },
-    { group: "work", title: "p1ng, uptime checks", hint: "A-06", href: "work#p1ng", keys: "typescript monitoring archived student" },
-    { group: "notes", title: "Idempotency keys are a schema decision", hint: "9 min", href: "notes/idempotency-keys", keys: "postgres apis payments" },
-    { group: "notes", title: "Reviewing 40 agent diffs a day without going numb", hint: "12 min", href: "notes#reviewing-agent-diffs", keys: "agents review" },
-    { group: "notes", title: "Postgres is a fine queue until it isn't", hint: "7 min", href: "notes#postgres-queue", keys: "postgres queue skip locked" },
-    { group: "notes", title: "What 91 % cache hits actually took", hint: "15 min", href: "notes#cache-hits", keys: "rust ci f0rge" },
-    { group: "notes", title: "Write the spec, then let the agent argue with it", hint: "6 min", href: "notes#spec-first", keys: "agents spec" },
     { group: "actions", title: "Copy email address", hint: EMAIL, run: () => navigator.clipboard.writeText(EMAIL), keys: "contact mail" },
     { group: "actions", title: "Print résumé", hint: "A4", href: "about#print", keys: "cv pdf resume" },
     { group: "actions", title: "Read the plain-text version", hint: "llms.txt", href: "llms.txt", keys: "agents text" },

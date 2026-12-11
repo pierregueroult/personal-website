@@ -5,7 +5,7 @@ interface Props {
   rev?: string;
 }
 
-const { rev = "rev 2027" } = Astro.props;
+const { rev = `rev ${new Date().getFullYear()}` } = Astro.props;
 ---
 <footer class="cartouche" aria-label="Page information">
   <div class="cartouche__name">{PERSON}</div>

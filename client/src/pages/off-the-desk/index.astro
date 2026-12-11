@@ -22,19 +22,20 @@ const first = all[0];
 <Sheet
   pageType="CollectionPage"
   schema={schema}
-  title={"Off the desk. Noé Valmont"}
-  description={"What Noé Valmont does away from the keyboard, measured like any other system: strength training, driving and running."}
+  title={"Off the desk. Pierre Guéroult"}
+  description={"What Pierre Guéroult does away from the keyboard, measured like any other system."}
   path={"/off-the-desk"}
   og={{"slug": "off-the-desk", "type": "website"}}
   mainClass={"doc doc--off"}
 >
-    <p class="doc__ref">off the desk / field notes / season 2026</p>
+    <p class="doc__ref">off the desk / field notes</p>
     <h1 class="doc__title">Off the desk</h1>
-    <p class="postit" aria-hidden="true">Mon 6:30<br>squats.<br>do not snooze</p>
     <p class="doc__dek">What I do away from the keyboard. I can't help measuring it, so it gets the same treatment as a production service: telemetry, objectives, and an honest log of <span class="underlined">what broke</span>.</p>
 
     <!-- One page per chapter, each drawn as a detail view. The ids keep the old #strength links on the right drawing. -->
-    <ol class="details" aria-label="Chapters">
+    {all.length === 0 && <p class="doc__dek">The first chapters, strength training and running, are being measured. They land here once the numbers are real.</p>}
+
+    {all.length > 0 && <ol class="details" aria-label="Chapters">
       {all.map((chapter) => {
         const Drawing = drawing(chapter.id);
         return (
@@ -48,7 +49,7 @@ const first = all[0];
           </li>
         );
       })}
-    </ol>
+    </ol>}
 
     {first && (
       <nav class="next" aria-label="Next">

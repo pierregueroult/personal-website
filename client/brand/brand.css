@@ -1,0 +1,49 @@
+/* Shared by the brand pieces: the same mat, rulers and inks as the site (src/styles/global.css). */
+@font-face { font-family: "Geist"; src: url("../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Architects Daughter"; src: url("../node_modules/@fontsource/architects-daughter/files/architects-daughter-latin-400-normal.woff2") format("woff2"); }
+
+:root {
+  --mat: #1e4a39; --mat-deep: #173b2d; --grid: #275845; --major: #346b53;
+  --ruler: #b9d8c4; --ink: #f1f6ef; --soft: #a3c4b0; --line: #d6efdf; --pen: #f6cf57;
+  --sans: "Geist", sans-serif; --mono: "Geist Mono", monospace; --hand: "Architects Daughter", cursive;
+  --r: 28px;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { overflow: hidden; }
+body {
+  position: relative; font-family: var(--sans); color: var(--ink); background-color: var(--mat);
+  background-image: linear-gradient(var(--major) 1px, transparent 1px), linear-gradient(90deg, var(--major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; background-position: var(--r) var(--r);
+}
+/* rulers: ticks every 24 px, a long one every 120 px, numbered */
+.rx, .ry { position: absolute; background-color: var(--mat-deep); background-repeat: no-repeat; }
+.rx { left: var(--r); right: 0; top: 0; height: var(--r); border-bottom: 1px solid var(--ruler);
+  background-image: repeating-linear-gradient(90deg, var(--ruler) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, var(--ruler) 0 1px, transparent 1px 120px);
+  background-size: 100% 7px, 100% 14px; background-position: 0 100%, 0 100%; }
+.ry { top: var(--r); bottom: 0; left: 0; width: var(--r); border-right: 1px solid var(--ruler);
+  background-image: repeating-linear-gradient(var(--ruler) 0 1px, transparent 1px 24px), repeating-linear-gradient(var(--ruler) 0 1px, transparent 1px 120px);
+  background-size: 7px 100%, 14px 100%; background-position: 100% 0, 100% 0; }
+.corner { position: absolute; left: 0; top: 0; width: var(--r); height: var(--r); background: var(--mat-deep); border-right: 1px solid var(--ruler); border-bottom: 1px solid var(--ruler); }
+.num { position: absolute; top: 4px; font: 10px var(--mono); color: var(--ruler); }
+.pen { fill: none; stroke: var(--pen); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the exploded desk, same drawing and styles as /uses */
+.iso-top { fill: var(--mat-deep); stroke: var(--ruler); stroke-width: 1.2; stroke-linejoin: round; }
+.iso-top--montblanc { fill: #cfd6db; }
+.iso-topo { fill: none; stroke: #7d7a9e; stroke-width: .8; stroke-linejoin: round; }
+.iso-tab { stroke: var(--ruler); stroke-width: 2; stroke-linecap: round; }
+.iso-band { stroke: #5d927a; stroke-width: 1; }
+.iso-side { fill: #143427; stroke: var(--ruler); stroke-width: 1.2; stroke-linejoin: round; }
+.iso-side--dark { fill: #0f2a1f; }
+.iso-screen { fill: #102a20; stroke: var(--ruler); stroke-width: 1.2; }
+.iso-detail { fill: none; stroke: #5d927a; stroke-width: .9; }
+.iso-code { stroke: #5d927a; stroke-width: 3; stroke-linecap: round; }
+.iso-code--hot { stroke: var(--pen); }
+.iso-coffee { fill: #3b2a1c; }
+.axis { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 10 3 2 3; }
+.leader { stroke: var(--pen); stroke-width: 1; stroke-dasharray: 3 3; }
+.leader-dot { fill: var(--pen); }
+.balloon__ring { fill: var(--mat); stroke: var(--pen); stroke-width: 1.5; }
+.balloon__num { font: 500 14px var(--mono); fill: var(--pen); text-anchor: middle; }

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Email signature image, 600 x 150, rendered at 2x by `bun run brand` into
+     public/brand/signature.png and served from pierre.engineering. signature.html places it
+     above the links, which stay real text. -->
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="brand.css">
+<style>
+  :root { --r: 18px; }
+  html, body { width: 600px; height: 150px; }
+  body { background-size: 120px 120px, 120px 120px, 12px 12px, 12px 12px; }
+  .rx { background-size: 100% 5px, 100% 10px; }
+  .ry { background-size: 5px 100%, 10px 100%; }
+  .num { top: 2px; font-size: 8px; }
+  .who { position: absolute; left: 44px; top: 38px; display: grid; gap: 6px; }
+  .name { position: relative; font-weight: 500; font-size: 30px; letter-spacing: -0.03em; line-height: 1; }
+  .name svg { position: absolute; left: -4px; bottom: -9px; width: 190px; height: 10px; overflow: visible; }
+  .role { font-size: 14px; color: var(--line); margin-top: 6px; }
+  .cart { position: absolute; right: 18px; bottom: 18px; display: grid; grid-template-columns: auto auto; border: 1.2px solid var(--ruler); background: var(--mat-deep); font: 11px var(--mono); }
+  .cart div { padding: 6px 10px; }
+  .cart div + div { border-left: 1.2px solid var(--ruler); }
+  .cart .wide { grid-column: 1 / -1; border-left: 0; border-top: 1.2px solid var(--ruler); color: var(--soft); }
+</style>
+</head>
+<body>
+  <div class="rx"></div><div class="ry"></div><div class="corner"></div><div id="nums"></div>
+  <div class="who">
+    <p class="name">Pierre Guéroult<svg viewBox="0 0 190 10"><path class="pen" d="M2 6 C 50 2, 120 9, 186 3"/></svg></p>
+    <p class="role">AI and software engineer, Paris</p>
+  </div>
+  <div class="cart"><div>pierre.engineering</div><div>rev 2026</div><div class="wide">apprentice at Altelis and ESIEE Paris</div></div>
+  <script src="rulers.js"></script>
+</body>
+</html>

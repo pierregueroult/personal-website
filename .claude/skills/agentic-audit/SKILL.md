@@ -21,8 +21,6 @@ npx -y is-agentic@1.0.1 <public-host> --json   # raw API response, for comparing
 - An existing report comes back at once. Otherwise the CLI starts a scan and waits for it.
 - Each finding carries `Evidence` and `Fix`. Reproduce the evidence with curl (step 2) before
   changing anything: the scan can be older than the last deployment.
-- The test deployment sends `X-Robots-Tag: noindex, nofollow` on purpose (`INDEXABLE` unset). A
-  finding that only comes from that header is expected there: note it, do not "fix" it.
 
 ## 2. Check by hand
 
@@ -49,5 +47,4 @@ curl -sI $H/ | grep -iE 'x-robots|content-security|link:'
 ## 3. Report
 
 Give the score and the previous one when known, then each failure and partial check with its
-evidence, whether curl confirms it, and the fix. Separate what comes from the test-only noindex
-from real defects.
+evidence, whether curl confirms it, and the fix.

@@ -10,16 +10,16 @@ production image, so the only difference measured is the change.
 
 ## 1. Serve A and B
 
-Build each side with the Dockerfile at the repository root and run it indexable: the test image
-sends `X-Robots-Tag: noindex` by default, which costs SEO points on both sides and hides real
-SEO regressions.
+Build each side with the Dockerfile at the repository root. A base older than the indexing
+change still sends `X-Robots-Tag: noindex` unless it runs with `-e INDEXABLE=true`: keep that
+flag on both sides so the SEO scores compare.
 
 ```bash
 # B: the working tree
-docker build -q -t deskmat:b . && docker run -d --rm --name lh-b -e INDEXABLE=true -p 8202:80 deskmat:b
+docker build -q -t pierre-engineering:b . && docker run -d --rm --name lh-b -e INDEXABLE=true -p 8202:80 pierre-engineering:b
 # A: main, built from a separate worktree so the working tree is untouched
 git worktree add <scratch>/base main
-docker build -q -t deskmat:a <scratch>/base && docker run -d --rm --name lh-a -e INDEXABLE=true -p 8201:80 deskmat:a
+docker build -q -t pierre-engineering:a <scratch>/base && docker run -d --rm --name lh-a -e INDEXABLE=true -p 8201:80 pierre-engineering:a
 ```
 
 Remove the worktree (`git worktree remove <scratch>/base`) and stop the containers when done.

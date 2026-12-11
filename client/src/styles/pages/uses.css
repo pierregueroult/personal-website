@@ -8,18 +8,16 @@
 .has-motion .explode__hint { opacity: 1; }
 .iso-part { transition: opacity .25s; }
 .iso-top { fill: var(--mat-deep); stroke: var(--ruler); stroke-width: 1.2; stroke-linejoin: round; }
-.iso-top--mat { fill: #255a45; }
-.iso-top--paper { fill: #e9efe6; stroke: var(--ruler); }
+.iso-top--montblanc { fill: #cfd6db; }
+.iso-topo { fill: none; stroke: #7d7a9e; stroke-width: .8; stroke-linejoin: round; }
+.iso-tab { stroke: var(--ruler); stroke-width: 2; stroke-linecap: round; }
+.iso-band { stroke: #5d927a; stroke-width: 1; }
 .iso-side { fill: #143427; stroke: var(--ruler); stroke-width: 1.2; stroke-linejoin: round; }
 .iso-side--dark { fill: #0f2a1f; }
 .iso-screen { fill: #102a20; stroke: var(--ruler); stroke-width: 1.2; }
-.iso-grid { stroke: #3f7c61; stroke-width: .8; }
 .iso-detail { fill: none; stroke: #5d927a; stroke-width: .9; }
-.iso-ruled { stroke: #9fb8aa; stroke-width: .8; }
-.iso-pen { stroke: var(--pen); stroke-width: 4; stroke-linecap: round; }
 .iso-code { stroke: #5d927a; stroke-width: 3; stroke-linecap: round; }
 .iso-code--hot { stroke: var(--pen); }
-.iso-ball { fill: #2d6b52; stroke: var(--ruler); stroke-width: 1.2; }
 .iso-coffee { fill: #3b2a1c; }
 .leader { stroke: var(--pen); stroke-width: 1; stroke-dasharray: 3 3; }
 .leader-dot { fill: var(--pen); }

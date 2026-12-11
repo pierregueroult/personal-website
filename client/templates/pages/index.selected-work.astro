@@ -1,0 +1,70 @@
+---
+// The "Selected work" sheet of the cover, as drawn for the demo projects in templates/work.
+// Paste it back into src/pages/index.astro once real projects are filed.
+---
+    <!-- 02 work -->
+    <section class="sheet" id="work" data-sheet="02" data-title="selected work">
+      <header class="sheet__head">
+        <h2>Selected work</h2>
+        <p>Four projects, each with the problem, the decision that mattered, and what changed. <a href="/work">All six drawers</a>.</p>
+      </header>
+      <div class="parts">
+        <article class="part part--wide" data-cursor="open part A-01">
+          <span class="crop" aria-hidden="true"></span>
+          <p class="part__ref">part A-01 / 2026</p>
+          <h3><a href="/work/f0rge">f0rge</a></h3>
+          <p class="part__what">Remote build cache for Rust monorepos.</p>
+          <dl class="part__facts">
+            <div><dt>problem</dt><dd>CI builds took 22 minutes and cache hits were a coin flip.</dd></div>
+            <div><dt>decision</dt><dd>Content-addressed artifacts keyed on the resolved dependency graph, not on lockfiles.</dd></div>
+            <div><dt>result</dt><dd>Median CI time down to 4 min 10 s, hit rate 91 %.</dd></div>
+          </dl>
+          <figure class="dim" aria-label="Median CI time before and after">
+            <div class="dim__row"><span class="dim__label">before</span><div class="dim__bar" style="--v: 1"><span>22:00</span></div></div>
+            <div class="dim__row dim__row--after"><span class="dim__label">after</span><div class="dim__bar" style="--v: .19"><span>04:10</span></div></div>
+            <figcaption>median CI time, min:s</figcaption>
+          </figure>
+          <p class="part__stack">rust / s3 / bazel remote api</p>
+          <p class="part__links"><a href="/work/f0rge">case study</a><a href="#">source</a></p>
+          <div class="note note--part" aria-hidden="true"><span>the one I'm proudest of</span>
+            <svg viewBox="0 0 80 50"><path class="pen" d="M6 6 C 30 10, 60 20, 70 44"/><path class="pen" d="M70 44 l -12 -6 M70 44 l 2 -13"/></svg>
+          </div>
+        </article>
+        <article class="part" data-cursor="open part A-02">
+          <span class="crop" aria-hidden="true"></span>
+          <p class="part__ref">part A-02 / 2025</p>
+          <h3>qu1et</h3>
+          <p class="part__what">Alert deduplication for Kubernetes clusters.</p>
+          <dl class="part__facts">
+            <div><dt>problem</dt><dd>On-call got 340 pages a week, most of them echoes.</dd></div>
+            <div><dt>result</dt><dd>41 pages a week, zero missed incidents over six months.</dd></div>
+          </dl>
+          <p class="part__stack">go / prometheus / k8s</p>
+          <p class="part__links"><a href="#">case study</a><a href="#">source</a></p>
+        </article>
+        <article class="part" data-cursor="open part A-03">
+          <span class="crop" aria-hidden="true"></span>
+          <p class="part__ref">part A-03 / 2025</p>
+          <h3>tally</h3>
+          <p class="part__what">Double-entry ledger service for a payments startup.</p>
+          <dl class="part__facts">
+            <div><dt>problem</dt><dd>Balances drifted by a few cents a day across services.</dd></div>
+            <div><dt>result</dt><dd>Every entry balanced by a database constraint. Drift: zero.</dd></div>
+          </dl>
+          <p class="part__stack">typescript / postgres / property tests</p>
+          <p class="part__links"><a href="#">case study</a></p>
+        </article>
+        <article class="part" data-cursor="open part A-04">
+          <span class="crop" aria-hidden="true"></span>
+          <p class="part__ref">part A-04 / 2024</p>
+          <h3>relay</h3>
+          <p class="part__what">Webhook delivery with retries you can replay.</p>
+          <dl class="part__facts">
+            <div><dt>problem</dt><dd>Lost webhooks, and no way to know which ones.</dd></div>
+            <div><dt>result</dt><dd>2.1 M deliveries a day, every failure replayable from a dashboard.</dd></div>
+          </dl>
+          <p class="part__stack">rust / nats / clickhouse</p>
+          <p class="part__links"><a href="#">case study</a><a href="#">source</a></p>
+        </article>
+      </div>
+    </section>

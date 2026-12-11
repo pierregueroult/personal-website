@@ -1,5 +1,5 @@
 import "./site";
-// Now: how long ago the page was updated, and the local time in Nantes.
+// Now: how long ago the page was updated, and the local time in Paris.
 (() => {
   const since = document.querySelector<HTMLElement>("[data-since]");
   if (since) {

@@ -1,8 +1,7 @@
-// What Noé is probably doing at a given time in Nantes. It follows the crontab printed on
-// /off-the-desk/strength (lifts at 06:30, the long run on Saturday at 07:00) and office hours.
+// What Pierre is probably doing at a given time in Paris, read from his usual week.
 // A guess drawn from a schedule, never a live signal.
 
-/** Weekday (0 is Sunday) and minutes since midnight, read on the Nantes clock. */
+/** Weekday (0 is Sunday) and minutes since midnight, read on the Paris clock. */
 export interface LocalTime {
   day: number;
   minutes: number;
@@ -13,7 +12,7 @@ export interface LocalTime {
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const at = (hours: number, minutes = 0): number => hours * 60 + minutes;
 
-export function nantesTime(date: Date): LocalTime {
+export function parisTime(date: Date): LocalTime {
   const parts = new Intl.DateTimeFormat("en-GB", {
     weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris",
   }).formatToParts(date);
@@ -23,14 +22,37 @@ export function nantesTime(date: Date): LocalTime {
   return { day: DAYS.indexOf(part("weekday")), minutes: at(hours, minutes), time: `${part("hour")}:${part("minute")}` };
 }
 
+/** One stretch of the day: it starts at `from` (minutes) and lasts until the next one. */
+interface Slot {
+  from: number;
+  status: string;
+}
+
+/** Monday to Friday. */
+const WEEKDAY: Slot[] = [
+  { from: at(0), status: "asleep" },
+  { from: at(5, 45), status: "getting ready for the day" },
+  { from: at(6, 15), status: "at the gym" },
+  { from: at(7, 45), status: "commuting" },
+  { from: at(8, 30), status: "getting a coffee before work" },
+  { from: at(9), status: "working at Altelis" },
+  { from: at(12, 30), status: "at lunch" },
+  { from: at(14), status: "working at Altelis" },
+  { from: at(18), status: "commuting" },
+  { from: at(19), status: "off the desk" },
+  { from: at(22), status: "reading or watching videos" },
+  { from: at(22, 30), status: "asleep" },
+];
+
+/** Saturday and Sunday keep the same nights. */
+const WEEKEND: Slot[] = [
+  { from: at(0), status: "asleep" },
+  { from: at(5, 45), status: "off the desk" },
+  { from: at(22), status: "reading or watching videos" },
+  { from: at(22, 30), status: "asleep" },
+];
+
 export function statusAt({ day, minutes }: Pick<LocalTime, "day" | "minutes">): string {
-  const weekday = day >= 1 && day <= 5;
-  if (minutes < at(6, 30) || minutes >= at(23)) return "asleep";
-  if ((day === 1 || day === 4) && minutes < at(7, 45)) return "lifting, lower body";
-  if ((day === 2 || day === 5) && minutes < at(7, 45)) return "lifting, upper body";
-  if (day === 6 && minutes >= at(7) && minutes < at(9, 30)) return "on the long run";
-  if (day === 0 && minutes >= at(20) && minutes < at(20, 30)) return "deciding on a deload";
-  if (weekday && minutes >= at(12, 30) && minutes < at(13, 30)) return "at lunch";
-  if (weekday && minutes >= at(9) && minutes < at(18)) return "at the desk";
-  return "off the desk";
+  const slots = day >= 1 && day <= 5 ? WEEKDAY : WEEKEND;
+  return slots.filter((slot) => slot.from <= minutes).at(-1)?.status ?? "asleep";
 }

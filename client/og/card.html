@@ -46,9 +46,9 @@
     <p class="dek" id="dek"></p>
   </div>
   <p class="note"><svg viewBox="0 0 90 40"><path class="pen" d="M4 30 C 30 36, 60 30, 84 12"/><path class="pen" d="M84 12 l -13 2 M84 12 l -3 12"/></svg><span id="note"></span></p>
-  <div class="cart"><div>noé valmont</div><div id="rev"></div><div class="wide" id="sheet"></div></div>
+  <div class="cart"><div>pierre guéroult</div><div id="rev"></div><div class="wide" id="sheet"></div></div>
   <script>
-    const fallback = { ref: "sheet 01 / cover", title: "Noé Valmont", dek: "Backend engineer in Nantes.", note: "reads the diff", rev: "rev 2027", sheet: "cover" };
+    const fallback = { ref: "sheet 01 / cover", title: "Pierre Guéroult", dek: "AI and software engineer in Paris.", note: "reads the diff", rev: "rev 2026", sheet: "cover" };
     let data = fallback;
     try { data = { ...fallback, ...JSON.parse(new URLSearchParams(location.search).get("d") || "{}") }; } catch { data = fallback; }
     for (const key of ["ref", "title", "dek", "note", "rev", "sheet"]) document.getElementById(key).textContent = data[key];

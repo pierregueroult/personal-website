@@ -1,5 +1,7 @@
 /* Deskmat: a green cutting mat, rulers on the edges, notes in yellow pen. */
 :root {
+  /* both themes are dark: native scrollbars and controls follow */
+  color-scheme: dark;
   --mat: #1e4a39;
   --mat-deep: #173b2d;
   --grid: #275845;
@@ -404,7 +406,7 @@ kbd { padding: 1px 5px; border: 1px solid var(--major); border-bottom-width: 2px
 .palette__prompt { font: 18px var(--mono); color: var(--pen); }
 .palette__input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: 19px var(--sans); outline: none; }
 .palette__input::placeholder { color: var(--soft); opacity: .7; }
-.palette__list { list-style: none; margin: 0; padding: 8px; overflow-y: auto; overscroll-behavior: contain; }
+.palette__list { list-style: none; margin: 0; padding: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--major) transparent; }
 .palette__group { padding: 12px 10px 6px; font: 11px var(--mono); color: var(--soft); text-transform: lowercase; }
 .palette__item {
   position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
@@ -571,7 +573,7 @@ main { view-transition-name: sheet; }
   @page {
     size: A4;
     margin: 22mm 16mm 22mm 16mm;
-    @top-left { content: "noé valmont, noevalmont.dev"; font: 7.5pt var(--mono); color: #555; vertical-align: bottom; padding-bottom: 4mm; }
+    @top-left { content: "pierre guéroult, pierre.engineering"; font: 7.5pt var(--mono); color: #555; vertical-align: bottom; padding-bottom: 4mm; }
     @top-right { content: "A4, scale 1:1"; font: 7.5pt var(--mono); color: #555; vertical-align: bottom; padding-bottom: 4mm; }
     @top-center { content: "0    |    |    |    |    5    |    |    |    |    10"; font: 6.5pt var(--mono); color: #888; white-space: pre; vertical-align: bottom; padding-bottom: 4mm; }
     @bottom-left { content: "printed from the web, the live version may be newer"; font: 7pt var(--mono); color: #777; vertical-align: top; padding-top: 3mm; border-top: .3mm solid #111; }

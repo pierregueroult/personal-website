@@ -2,14 +2,15 @@
 import Sheet from "../layouts/Sheet.astro";
 import { person } from "../lib/schema";
 import Cartouche from "../components/Cartouche.astro";
+import { AVAILABILITY, EMAIL, LINKS, SHIPPED } from "../data/site";
 import "../styles/pages/about.css";
 const schema = Astro.site ? [person(Astro.site)] : [];
 ---
 <Sheet
   pageType="ProfilePage"
   schema={schema}
-  title={"About and résumé. Noé Valmont"}
-  description={"Noé Valmont, backend and platform engineer in Nantes. Experience, skills, education and recommendations, printable as an A4 résumé."}
+  title={"About and résumé. Pierre Guéroult"}
+  description={"Pierre Guéroult, artificial intelligence and software engineer in Paris. Experience, education and skills."}
   path={"/about"}
   og={{"slug": "about", "type": "profile"}}
   bodyClass={"page-about"}
@@ -17,7 +18,7 @@ const schema = Astro.site ? [person(Astro.site)] : [];
   current={"about"}
 >
     <!-- printed résumé header, only on paper -->
-    <p class="print-only print-head">Résumé, Noé Valmont, rev 2027. Live version: noevalmont.dev/about</p>
+    <p class="print-only print-head">Résumé, Pierre Guéroult. Live version: pierre.engineering/about</p>
 
     <!-- profile card -->
     <section class="profile" aria-labelledby="name">
@@ -26,32 +27,32 @@ const schema = Astro.site ? [person(Astro.site)] : [];
           <path class="dg-wire" d="M8 30 H992"/><path class="dg-wire" d="M8 14 V46 M992 14 V46"/>
           <path class="dg-head" d="M8 30 l12 -6 v12z"/><path class="dg-head" d="M992 30 l-12 -6 v12z"/>
         </svg>
-        <span class="profile__dimlabel">1 engineer, 4 years, 9 services in production</span>
+        <span class="profile__dimlabel">1 engineer, 3 years, {SHIPPED.services} services in production</span>
       </div>
       <div class="profile__row">
         <div class="avatar" aria-hidden="true">
-          <span>NV</span>
+          <span>PG</span>
           <svg viewBox="0 0 140 140"><path class="pen" d="M70 8 C 112 6, 134 36, 132 72 C 130 110, 100 134, 66 132 C 30 130, 6 104, 8 68 C 10 34, 34 10, 76 12"/></svg>
           <span class="avatar__note">no photo yet, the work is the face</span>
         </div>
         <div class="profile__id">
-          <p class="hero__status"><span class="dot"></span>Open to backend and platform roles from September 2027</p>
-          <h1 class="profile__name" id="name">Noé Valmont</h1>
-          <p class="profile__headline">Backend and platform engineer. Rust, Postgres, CI. I work with coding agents every day and keep the decisions.</p>
-          <p class="profile__meta"><span>Nantes, France</span><span>French, English</span><span>Apprentice at Hôtel Brumelonde Group</span></p>
+          <p class="hero__status"><span class="dot"></span>{AVAILABILITY}</p>
+          <h1 class="profile__name" id="name">Pierre Guéroult</h1>
+          <p class="profile__headline">Artificial intelligence and software engineer. Designing and building software, from architecture to code.</p>
+          <p class="profile__meta"><span>Paris, France</span><span>French, English</span><span>Apprentice at Altelis</span></p>
           <div class="profile__actions">
             <button class="copy" type="button" data-print>Print résumé</button>
-            <a class="ghost" href="mailto:hello@noevalmont.dev">Email me</a>
-            <a class="ghost" href="#">GitHub</a>
-            <a class="ghost" href="#">LinkedIn</a>
+            <a class="ghost" href={`mailto:${EMAIL}`}>Email me</a>
+            <a class="ghost" href={LINKS.github}>GitHub</a>
+            <a class="ghost" href={LINKS.linkedin}>LinkedIn</a>
           </div>
         </div>
       </div>
       <dl class="profile__stats">
-        <div><dt>years shipping</dt><dd data-count="4">4</dd></div>
-        <div><dt>services in production</dt><dd data-count="9">9</dd></div>
-        <div><dt>upstream PRs merged</dt><dd data-count="37">37</dd></div>
-        <div><dt>CI minutes saved a month</dt><dd data-count="89000" data-format="compact">89k</dd></div>
+        <div><dt>years shipping</dt><dd data-count="3">3</dd></div>
+        <div><dt>services in production</dt><dd data-count={SHIPPED.services}>{SHIPPED.services}</dd></div>
+        <div><dt>open-source tools</dt><dd data-count={SHIPPED.tools}>{SHIPPED.tools}</dd></div>
+        <div><dt>Opquast web quality score</dt><dd data-count="908">908</dd></div>
       </dl>
     </section>
 
@@ -59,8 +60,8 @@ const schema = Astro.site ? [person(Astro.site)] : [];
     <section class="about-block" aria-labelledby="h-about">
       <h2 class="about-block__title" id="h-about"><span>01</span>About</h2>
       <div class="prose">
-        <p>I build the parts of a product that must not fail quietly: queues, ledgers, caches, deploy pipelines. I like problems where the correct answer and the fast answer are different, and the job is to make them the same.</p>
-        <p>Since 2025 I have worked with coding agents every day. They write a lot of my boilerplate and almost none of my decisions. I write specs first, I review every diff, and I keep <span class="underlined">the data model, money and auth</span> for myself.</p>
+        <p>I am an apprentice engineer. I study computer science, design, architecture and development at ESIEE Paris, and I work at Altelis as a web and AI engineer, on Livie, the AI assistant Altelis builds for hotels.</p>
+        <p>Before that: a BUT in multimedia and internet at IUT de Rouen, and a year and a half as an intern, then an apprentice web developer, at Groupe Frame IP.</p>
       </div>
     </section>
 
@@ -68,61 +69,56 @@ const schema = Astro.site ? [person(Astro.site)] : [];
     <section class="about-block" aria-labelledby="h-exp">
       <h2 class="about-block__title" id="h-exp"><span>02</span>Experience</h2>
       <div class="timeline">
-        <div class="timeline__year" aria-hidden="true"><span class="timeline__odometer">2027</span></div>
+        <div class="timeline__year" aria-hidden="true"><span class="timeline__odometer">{new Date().getFullYear()}</span></div>
         <ol class="timeline__list">
           <li class="role" data-year="2025">
             <span class="role__node" aria-hidden="true"></span>
-            <div class="role__logo" aria-hidden="true">HB</div>
+            <div class="role__logo" aria-hidden="true">AL</div>
             <div class="role__body">
-              <h3>Hôtel Brumelonde Group</h3>
-              <p class="role__where">Apprenticeship, Nantes, hybrid. Sep 2025, now, 1 yr 4 mo</p>
-              <ol class="role__steps">
-                <li>
-                  <h4>Backend engineer, apprentice</h4>
-                  <p class="role__period">Mar 2026, now</p>
-                  <ul>
-                    <li>Own payment reconciliation for 14 hotels: <strong>0 unmatched payouts</strong> since June.</li>
-                    <li>Moved the booking engine's job queue from Redis to Postgres, with replay.</li>
-                    <li>On-call one week in five; wrote 6 of the team's 11 runbooks.</li>
-                  </ul>
-                </li>
-                <li>
-                  <h4>Junior developer, apprentice</h4>
-                  <p class="role__period">Sep 2025, Feb 2026</p>
-                  <ul>
-                    <li>Rebuilt the availability API's caching, p95 from 840 ms to 120 ms.</li>
-                  </ul>
-                </li>
-              </ol>
-              <p class="chips"><span>Rust</span><span>TypeScript</span><span>Postgres</span><span>NATS</span><span>Kubernetes</span></p>
+              <h3>Altelis</h3>
+              <p class="role__where">Apprenticeship, Rueil-Malmaison, on site. Sep 2025, now</p>
+              <h4>Web and AI engineer, apprentice</h4>
+              <ul>
+                <li>Altelis is a web and marketing agency for independent hotels: more than 500 hotel websites since 2014.</li>
+                <li>In the team that designs, builds and maintains <a href="https://livie.info/">Livie</a>, its AI chatbot for hotels: it answers guests on the hotel's website and on the phone, in their own language, day and night.</li>
+              </ul>
+              <p class="chips"><span>Python</span><span>React</span></p>
             </div>
           </li>
           <li class="role" data-year="2024">
             <span class="role__node" aria-hidden="true"></span>
-            <div class="role__logo" aria-hidden="true">ML</div>
+            <div class="role__logo" aria-hidden="true">FI</div>
             <div class="role__body">
-              <h3>Marnegrise Labs</h3>
-              <p class="role__where">Internship, Rennes, on site. Apr 2024, Aug 2024, 5 mo</p>
-              <h4>Platform engineering intern</h4>
-              <ul>
-                <li>Built the first version of the CI build cache that became <a href="/work/f0rge">f0rge</a>.</li>
-                <li>Median pipeline from 22 to 4 minutes, 1,500 runner hours saved a month.</li>
-              </ul>
-              <p class="chips"><span>Rust</span><span>Bazel remote API</span><span>S3</span><span>GitHub Actions</span></p>
-            </div>
-          </li>
-          <li class="role" data-year="2022">
-            <span class="role__node" aria-hidden="true"></span>
-            <div class="role__logo" aria-hidden="true">FL</div>
-            <div class="role__body">
-              <h3>Freelance</h3>
-              <p class="role__where">Self-employed, remote. Jun 2022, Mar 2024, 1 yr 10 mo</p>
-              <h4>Web developer</h4>
-              <ul>
-                <li>Twelve sites for small businesses; three still run untouched, two years later.</li>
-                <li>Learned to quote, to say no, and to write a contract.</li>
-              </ul>
-              <p class="chips"><span>TypeScript</span><span>Astro</span><span>Go</span></p>
+              <h3>Groupe Frame IP</h3>
+              <p class="role__where">Eslettes, Normandy, on site. Apr 2024, Aug 2025, 1 yr 5 mo</p>
+              <ol class="role__steps">
+                <li>
+                  <h4>Web developer, apprentice</h4>
+                  <p class="role__period">Aug 2024, Aug 2025</p>
+                  <ul>
+                    <li>Built an internal tool with the Security Operations Center: <strong>6 analysts</strong> handle the incidents of <strong>20 clients</strong> with it.</li>
+                    <li>Designed and built the careers site: custom video player, authentication, content management.</li>
+                    <li>Built an export tool for the sales team.</li>
+                  </ul>
+                </li>
+                <li>
+                  <h4>Junior web developer</h4>
+                  <p class="role__period">Jun 2024, Aug 2024</p>
+                  <ul>
+                    <li>Worked on a CRM in Scrum, with Angular, C# .NET and Entity Framework.</li>
+                    <li>Reviewed merge requests on GitLab, automated CI/CD with Ansible.</li>
+                  </ul>
+                </li>
+                <li>
+                  <h4>Web developer intern</h4>
+                  <p class="role__period">Apr 2024, Jun 2024</p>
+                  <ul>
+                    <li>Designed and built a ticketing system in the intranet, for internal issues.</li>
+                    <li>Added event ticketing to the intranet, to manage the group's partnerships.</li>
+                  </ul>
+                </li>
+              </ol>
+              <p class="chips"><span>Vue.js</span><span>Nuxt</span><span>Prisma</span><span>PHP</span><span>MySQL</span><span>Angular</span><span>C# .NET</span></p>
             </div>
           </li>
         </ol>
@@ -135,12 +131,12 @@ const schema = Astro.site ? [person(Astro.site)] : [];
       <div>
         <p class="about-block__lede">Years of real use, not stars. Yellow means it has run in production under my name.</p>
         <ol class="skills">
-          <li class="skill skill--prod" style="--v: .95"><span class="skill__name">Postgres</span><span class="skill__bar"></span><span class="skill__val">3.8 yr, prod</span></li>
-          <li class="skill skill--prod" style="--v: .8"><span class="skill__name">TypeScript</span><span class="skill__bar"></span><span class="skill__val">3.2 yr, prod</span></li>
-          <li class="skill skill--prod" style="--v: .65"><span class="skill__name">Rust</span><span class="skill__bar"></span><span class="skill__val">2.6 yr, prod</span></li>
-          <li class="skill skill--prod" style="--v: .5"><span class="skill__name">Kubernetes</span><span class="skill__bar"></span><span class="skill__val">2.0 yr, prod</span></li>
-          <li class="skill" style="--v: .45"><span class="skill__name">Go</span><span class="skill__bar"></span><span class="skill__val">1.8 yr, side</span></li>
-          <li class="skill" style="--v: .2"><span class="skill__name">TLA+</span><span class="skill__bar"></span><span class="skill__val">0.8 yr, learning</span></li>
+          <li class="skill skill--prod" style="--v: .68"><span class="skill__name">TypeScript</span><span class="skill__bar"></span><span class="skill__val">2.7 yr, prod</span></li>
+          <li class="skill" style="--v: .38"><span class="skill__name">Java</span><span class="skill__bar"></span><span class="skill__val">1.5 yr, school</span></li>
+          <li class="skill skill--prod" style="--v: .35"><span class="skill__name">PHP</span><span class="skill__bar"></span><span class="skill__val">1.4 yr, prod</span></li>
+          <li class="skill skill--prod" style="--v: .33"><span class="skill__name">Python</span><span class="skill__bar"></span><span class="skill__val">1.3 yr, prod</span></li>
+          <li class="skill" style="--v: .13"><span class="skill__name">Rust</span><span class="skill__bar"></span><span class="skill__val">0.5 yr, side</span></li>
+          <li class="skill skill--prod" style="--v: .06"><span class="skill__name">C#</span><span class="skill__bar"></span><span class="skill__val">0.3 yr, prod</span></li>
         </ol>
         <p class="skills__scale" aria-hidden="true"><span></span><span class="skills__ticks"><span style="left: 0">0</span><span style="left: 25%">1 yr</span><span style="left: 50%">2</span><span style="left: 75%">3</span><span style="left: 100%">4</span></span><span></span></p>
       </div>
@@ -151,12 +147,8 @@ const schema = Astro.site ? [person(Astro.site)] : [];
       <h2 class="about-block__title" id="h-rec"><span>04</span>Recommendations</h2>
       <div class="quotes">
         <figure class="quote" data-tilt>
-          <blockquote>Noé is the apprentice who asked why our payout job was idempotent "by luck". Two weeks later it was idempotent by design, with a test that proved it.</blockquote>
-          <figcaption><strong>Camille Ardenne</strong>Staff engineer, Hôtel Brumelonde Group. Mentor since 2025.</figcaption>
-        </figure>
-        <figure class="quote" data-tilt>
-          <blockquote>He shipped a cache that the whole platform team now depends on, and the audit log he added is why we trust it.</blockquote>
-          <figcaption><strong>Yanis Morvaut</strong>Platform lead, Marnegrise Labs. Managed Noé in 2024.</figcaption>
+          <blockquote>This frame is empty for now. Worked with me? <a href="/contact">Tell me how it went</a>, and your words go here.</blockquote>
+          <figcaption><strong>Your name</strong>Your role, and when we worked together.</figcaption>
         </figure>
       </div>
     </section>
@@ -165,16 +157,17 @@ const schema = Astro.site ? [person(Astro.site)] : [];
     <section class="about-block" aria-labelledby="h-edu">
       <h2 class="about-block__title" id="h-edu"><span>05</span>Education and more</h2>
       <dl class="facts">
-        <div><dt>education</dt><dd><strong>École Vaulnaire</strong>, BSc then MSc computer science, distributed systems track. 2022, 2027. Thesis: replayable job queues on Postgres.</dd></div>
-        <div><dt>languages</dt><dd>French, native. English, professional (C1).</dd></div>
-        <div><dt>licenses</dt><dd>Certified Kubernetes Administrator, 2026.</dd></div>
-        <div><dt>outside work</dt><dd>Climbing, film photography, and fixing old mechanical keyboards.</dd></div>
+        <div><dt>education</dt><dd><strong>ESIEE Paris</strong>, Université Gustave Eiffel. Engineering degree as an apprentice, computer science, design, architecture and development. 2025, now.</dd></div>
+        <div><dt>before</dt><dd><strong>IUT de Rouen</strong>, BUT in multimedia and internet, web development and interactive media. 2022, 2025. Final-year project, Selenite: Lost Contact, ranked first in the class.</dd></div>
+        <div><dt>languages</dt><dd>French, native. English, TOEIC 960 out of 990 and Cambridge B2. Arabic, Duolingo score 20. Esperanto, learning it, Duolingo score 10.</dd></div>
+        <div><dt>certification</dt><dd>Opquast, web quality, expert level: 908 out of 1000. March 2025.</dd></div>
+        <div><dt>outside work</dt><dd>Strength training, video editing. Former treasurer of a student association.</dd></div>
       </dl>
     </section>
 
     <nav class="next" aria-label="Next">
-      <span>see it in practice</span>
-      <a href="/work/f0rge">f0rge, the case study</a>
+      <span>worked together, or want to?</span>
+      <a href="/contact">Write to me</a>
     </nav>
   
 

@@ -1,13 +1,23 @@
-# Noé Valmont, persona site
+# pierre.engineering
 
-The portfolio of an invented backend engineer, drawn as sheets on a green cutting mat: rulers on
-the edges, a cartouche in the corner, notes in yellow pen. Every person, company, figure and
-customer on it is invented (Hôtel Brumelonde Group, Auberge de Marnegrise, Hôtel Vaulnaire).
-Keep it that way: no real personal data in pages, tests or fixtures.
+The personal site of Pierre Guéroult, drawn as sheets on a green cutting mat: rulers on the
+edges, a cartouche in the corner, notes in yellow pen. The identity, contact links, availability
+and "shipped" figures live in `client/src/data/site.ts`, the Now revisions in
+`client/src/data/now.ts`. The activity grid reads `client/src/data/activity.json`, a snapshot of
+daily totals taken with `bun run activity` (needs `gh` and `glab` logged in, and the work GitLab
+host as `GITLAB_HOST` in the ignored `client/.env`). The "probably
+doing" line in the top bar follows the week written in `client/src/lib/status.ts`.
+No third party's personal data in pages, tests or fixtures: test data stays invented (Hôtel
+Brumelonde Group, Auberge de Marnegrise, Hôtel Vaulnaire).
 
 ## Layout
 
 - `client/`: the site, Astro 7, built static (`client/dist`), bun for packages and tests.
+  - `brand/`: the LinkedIn banner and the email signature, drawn in HTML with the site's mat
+    and rendered by `bun run brand` (headless Chrome). The banner PNG stays here; the signature
+    image goes to `public/brand/signature.png`, served by the site for `brand/signature.html`.
+  - `templates/`: the demo projects, note, off-the-desk chapters and their components, kept as
+    models. It mirrors `src/`: move a file back to the same path to use it. Not built nor checked.
   - `src/pages/`: one file per page; `*.ts` endpoints build `llms.txt`, `index.md`, `robots.txt`, `rss.xml`.
   - `src/layouts/Sheet.astro`: the frame every page uses (rulers, topbar, cartouche, scripts).
   - `src/components/SiteHead.astro`: meta, fonts, JSON-LD and the inline script that applies
@@ -32,7 +42,7 @@ Keep it that way: no real personal data in pages, tests or fixtures.
   - `src/lib/html-to-markdown.ts`: turns a built page's `<main>` into its Markdown twin.
 - `server/`: `sheet-server`, a Rust file server with the standard library only. It serves the
   `.md` twin when a request accepts `text/markdown`, sends precompressed files, real 404s and
-  the security headers. Env: `PORT`, `ROOT`, `INDEXABLE`, `WORKERS`.
+  the security headers. Env: `PORT`, `ROOT`, `WORKERS`.
 - `Dockerfile`: builds both, then ships the binary and `dist` in a `scratch` image.
 
 ## Commands
@@ -44,9 +54,9 @@ bun run build               # astro check, then the build (Markdown twins includ
 bun test                    # unit tests (Markdown twins, dates, status, notes, work, chapters)
 
 cd server && cargo test --release --locked && cargo build --release --locked
-PORT=4321 ROOT=client/dist INDEXABLE=true server/target/release/sheet-server   # from the repo root: the built site as production serves it
+PORT=4321 ROOT=client/dist server/target/release/sheet-server   # from the repo root: the built site as production serves it
 
-docker build -t deskmat . && docker run --rm -e INDEXABLE=true -p 8080:80 deskmat
+docker build -t pierre-engineering . && docker run --rm -p 8080:80 pierre-engineering
 ```
 
 ## Rules the site depends on
@@ -115,10 +125,9 @@ capability: polish is `fix`, `refactor` or `style`. Pin every dependency to an e
 
 ## Deployment
 
-`vercel deploy --prod --yes` from the repository root builds the container on Vercel. That
-deployment is a test one: no `INDEXABLE`, so every response carries
-`X-Robots-Tag: noindex, nofollow`. Share only its public alias, never a deployment URL that
-names the hosting account.
+`vercel deploy --prod --yes` from the repository root builds the container on Vercel. The site is
+indexed and followed: no response carries a robots header. Share only its public alias, never a
+deployment URL that names the hosting account.
 
 ## Writing
 

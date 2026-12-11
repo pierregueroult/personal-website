@@ -99,7 +99,7 @@ function pageWeight() {
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
-  site: "https://noevalmont.dev",
+  site: "https://pierre.engineering",
   // about.astro -> about.html, work/index.astro -> work.html, served as /about and /work by server/
   // CSS inlined in each page: no render-blocking request before the first paint.
   build: { format: "file", inlineStylesheets: "always" },

@@ -15,8 +15,8 @@ const schema = Astro.site ? [itemList(Astro.site, "/work#projects", drawers.map(
 <Sheet
   pageType="CollectionPage"
   schema={schema}
-  title={"Work. Noé Valmont"}
-  description={"Every project Noé Valmont has shipped, filed like drawings in a plan chest: the problem, the decision that mattered, and what changed."}
+  title={"Work. Pierre Guéroult"}
+  description={"The projects Pierre Guéroult has shipped, filed like drawings in a plan chest: the problem, the decision that mattered, and what changed."}
   path={"/work"}
   og={{"slug": "work", "type": "website"}}
   mainClass={"doc doc--work"}
@@ -24,6 +24,9 @@ const schema = Astro.site ? [itemList(Astro.site, "/work#projects", drawers.map(
 >
     <p class="doc__ref">drawings register / plan chest / {drawers.length} drawers</p>
     <h1 class="doc__title">Work</h1>
+    {drawers.length === 0 ? (
+    <p class="doc__dek">The chest is empty for now: the first case studies are being written. Until then, <a href="/about">the record</a> says where I have worked and on what.</p>
+    ) : (<>
     <p class="doc__dek">Every project I've shipped, filed like a drawing: one drawer per part, newest on top. Pull one out to read the problem, the decision that mattered, and what changed.</p>
 
     <section class="chest-wrap" aria-labelledby="h-chest">
@@ -78,6 +81,7 @@ const schema = Astro.site ? [itemList(Astro.site, "/work#projects", drawers.map(
         <div><dt><span class="status status--archived"><span class="status__icon" aria-hidden="true"></span>archived</span></dt><dd>Handed over or finished. The code is kept, the pager isn't.</dd></div>
       </dl>
     </section>
+    </>)}
 
     <nav class="next" aria-label="Next">
       <span>how these got built</span>

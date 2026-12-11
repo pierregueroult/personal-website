@@ -201,6 +201,8 @@ export function startMotion(): void {
     gsap.fromTo(rail, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: list, start: "top 60%", end: "bottom 60%", scrub: 0.4 } });
 
     const odometer = document.querySelector(".timeline__odometer");
+    // The year the page opens on, before any role is reached: the year it was built.
+    const latest = odometer?.textContent ?? undefined;
     const showYear = (year: string | undefined): void => {
       if (!odometer || odometer.textContent === year) return;
       gsap.timeline()
@@ -217,7 +219,7 @@ export function startMotion(): void {
       ScrollTrigger.create({
         trigger: role, start: "top 60%",
         onEnter: () => { role.classList.add("is-reached"); showYear(role.dataset.year); },
-        onLeaveBack: () => { role.classList.remove("is-reached"); showYear(i ? roles[i - 1].dataset.year : "2027"); },
+        onLeaveBack: () => { role.classList.remove("is-reached"); showYear(i ? roles[i - 1].dataset.year : latest); },
       });
     });
   }

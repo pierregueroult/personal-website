@@ -6,3 +6,6 @@ dist/
 .env.*
 !.env.example
 .vercel
+
+# brand renders, written and removed by tools/brand.ts
+client/brand/.render-*

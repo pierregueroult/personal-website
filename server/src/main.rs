@@ -1,7 +1,6 @@
 //! sheet-server: serves the built site from a folder, standard library only.
 //!
-//! Environment: PORT (default 80), ROOT (default /public), INDEXABLE ("true" drops the
-//! noindex header the test deployments carry), WORKERS (default 64).
+//! Environment: PORT (default 80), ROOT (default /public), WORKERS (default 64).
 
 mod files;
 mod http;
@@ -42,7 +41,7 @@ fn main() {
         Ok(path) => path,
         Err(err) => fail(&format!("root {root}: {err}")),
     };
-    let site = Arc::new(Site { root, indexable: env::var("INDEXABLE").is_ok_and(|v| v == "true") });
+    let site = Arc::new(Site { root });
 
     let listener = TcpListener::bind(("::", port))
         .or_else(|_| TcpListener::bind(("0.0.0.0", port)))

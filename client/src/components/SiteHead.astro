@@ -27,8 +27,8 @@ const { title, description, path, og, noindex = false, pageType = "WebPage", sch
 const markdownHref = markdown ?? (path ? (path === "/" ? "/index.md" : `${path}.md`) : undefined);
 const url = path && Astro.site ? new URL(path, Astro.site).href : undefined;
 const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href : undefined;
-// The page's own name: the title without the site name, "Running, off the desk. Noé Valmont" -> "Running".
-const name = title.replace(/\. Noé Valmont$/, "").replace(/, off the desk$/, "");
+// The page's own name: the title without the site name, "Running, off the desk. Pierre Guéroult" -> "Running".
+const name = title.replace(/\. Pierre Guéroult$/, "").replace(/, off the desk$/, "");
 const graph = path && Astro.site
   ? [
       page({ site: Astro.site, path, name, description, type: pageType, image }),

@@ -54,9 +54,6 @@
 .contact-slo div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--major); }
 .contact-slo dt { font: 12px var(--mono); color: var(--soft); }
 .contact-slo dd { margin: 0; font: 14px var(--mono); text-align: right; }
-.note--slo { position: relative; }
-.note--slo svg { width: 70px; height: 32px; }
-.note--slo span { white-space: normal; }
 .contact-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .contact-links li { display: grid; gap: 2px; }
 .contact-links a { font-size: 19px; }

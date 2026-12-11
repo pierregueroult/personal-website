@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { htmlToMarkdown } from "../src/lib/html-to-markdown";
 
-const site = new URL("https://noevalmont.dev");
-const page = (main: string, head = '<link rel="canonical" href="https://noevalmont.dev/about">'): string =>
+const site = new URL("https://pierre.engineering");
+const page = (main: string, head = '<link rel="canonical" href="https://pierre.engineering/about">'): string =>
   `<!DOCTYPE html><html><head><title>About. Noé</title>${head}</head><body><nav>menu</nav><main id="main">${main}</main></body></html>`;
 const body = (html: string): string => htmlToMarkdown(html, site)?.markdown.split("\n\n---\n\n")[0] ?? "";
 
@@ -20,7 +20,7 @@ describe("htmlToMarkdown", () => {
 
   test("makes links absolute and drops placeholder ones", () => {
     expect(body(page('<h1>A</h1><p><a href="/work/f0rge">f0rge</a>, <a href="#">GitHub</a>, <a href="mailto:a@b.c">mail</a>.</p>'))).toBe(
-      "# A\n\n[f0rge](https://noevalmont.dev/work/f0rge), GitHub, [mail](mailto:a@b.c).",
+      "# A\n\n[f0rge](https://pierre.engineering/work/f0rge), GitHub, [mail](mailto:a@b.c).",
     );
   });
 
@@ -43,10 +43,10 @@ describe("htmlToMarkdown", () => {
 
   test("points to the whole site, and to the HTML page when it has one", () => {
     const withCanonical = htmlToMarkdown(page("<h1>A</h1>"), site)?.markdown ?? "";
-    expect(withCanonical).toContain("This page in HTML: https://noevalmont.dev/about");
+    expect(withCanonical).toContain("This page in HTML: https://pierre.engineering/about");
     const lost = htmlToMarkdown(page("<h1>Not found</h1>", ""), site)?.markdown ?? "";
     expect(lost).not.toContain("This page in HTML");
-    expect(lost).toContain("https://noevalmont.dev/sitemap-index.xml");
+    expect(lost).toContain("https://pierre.engineering/sitemap-index.xml");
   });
 
   test("skips a document without <main>", () => {

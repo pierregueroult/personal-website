@@ -10,7 +10,6 @@ use crate::http::{Body, Response, http_date};
 pub struct Site {
     /// Canonical web root: every served path must stay under it.
     pub root: PathBuf,
-    pub indexable: bool,
 }
 
 /// What the client said it can take.
@@ -101,16 +100,12 @@ impl Site {
 
     /// Headers every answer carries.
     pub fn common_headers(&self) -> Vec<(&'static str, String)> {
-        let mut headers = vec![
+        vec![
             ("X-Content-Type-Options", "nosniff".to_string()),
             ("X-Frame-Options", "DENY".to_string()),
             ("Content-Security-Policy", "frame-ancestors 'self'".to_string()),
             ("Referrer-Policy", "strict-origin-when-cross-origin".to_string()),
-        ];
-        if !self.indexable {
-            headers.push(("X-Robots-Tag", "noindex, nofollow".to_string()));
-        }
-        headers
+        ]
     }
 }
 
@@ -268,7 +263,7 @@ mod tests {
         for (name, body) in [("about.html", "<p>a</p>"), ("about.md", "# a"), ("404.html", "<p>gone</p>"), ("404.md", "# gone")] {
             fs::write(root.join(name), body).unwrap();
         }
-        let site = Site { root: fs::canonicalize(&root).unwrap(), indexable: false };
+        let site = Site { root: fs::canonicalize(&root).unwrap() };
         let markdown = Wants { accept: "text/markdown", accept_encoding: "", if_none_match: None };
         let browser = Wants { accept: "text/html,*/*;q=0.8", accept_encoding: "", if_none_match: None };
         let about = site.resolve(&["about".to_string()]).unwrap();
