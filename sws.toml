@@ -1,0 +1,50 @@
+# static-web-server 2.44 configuration. Keys: https://static-web-server.net/configuration/config-file/
+
+[general]
+host = "::"
+port = 80
+root = "/public"
+log-level = "warn"
+
+# /about serves about.html. With the redirect off, /work serves work.html even though a work/ folder exists.
+redirect-trailing-slash = false
+page404 = "/public/404.html"
+
+# Serve the .br and .gz copies made at build time, compress anything else on the fly.
+compression-static = true
+compression = true
+
+# Accept: text/markdown on "/" serves index.html.md.
+accept-markdown = true
+
+security-headers = true
+ignore-hidden-files = true
+disable-symlinks = true
+health = true
+
+# Caching is set below, per path, instead of by file type: only /_astro holds hashed file names.
+cache-control-headers = false
+
+[advanced]
+
+# Later entries replace the headers of earlier ones.
+[[advanced.headers]]
+source = "/**"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=0, must-revalidate"
+Vary = "Accept, Accept-Encoding"
+Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[advanced.headers]]
+source = "/_astro/**"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=31536000, immutable"
+
+# No generic "/{**}.html" or "/{**}/" redirect: the capture can start with a slash, so
+# "//evil.com/" would answer "Location: //evil.com", an open redirect. /about.html and /work/
+# serve the page, whose canonical link names the clean address.
+[[advanced.redirects]]
+source = "/index.html"
+destination = "/"
+kind = 301
+

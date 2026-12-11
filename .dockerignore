@@ -1,0 +1,7 @@
+.git
+.astro
+.vercel
+.env*
+.DS_Store
+dist
+node_modules
