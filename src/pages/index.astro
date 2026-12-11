@@ -2,6 +2,19 @@
 import Sheet from "../layouts/Sheet.astro";
 import Cartouche from "../components/Cartouche.astro";
 import "../styles/pages/index.css";
+
+// Who the site is about, for crawlers and agents. Same facts as the spec block below.
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Noé Valmont",
+  url: "https://noevalmont.dev/",
+  jobTitle: "Software engineer, backend and tooling",
+  description: "Designs and builds backend systems and developer tools, with agents in the loop and a human signing off.",
+  email: "mailto:hello@noevalmont.dev",
+  address: { "@type": "PostalAddress", addressLocality: "Nantes", addressCountry: "FR" },
+  knowsAbout: ["Distributed systems", "Postgres", "Developer tools"],
+};
 ---
 <Sheet
   title={"Noé Valmont, software engineer"}
@@ -9,6 +22,8 @@ import "../styles/pages/index.css";
   path={"/"}
   og={{"slug": "home", "type": "website"}}
   nav={"cover"}
+  jsonLd={person}
+  markdown={"/index.md"}
 >
     <!-- 01 hero -->
     <section class="sheet hero" id="top" data-sheet="01" data-title="cover">

@@ -73,7 +73,7 @@ interface WeightRow {
 
   // ------------------------------------------------------------------ weight
   const KINDS: Kind[] = [
-    { key: "html", label: "HTML", test: (e) => e.initiatorType === "navigation" },
+    { key: "html", label: "HTML and its inline CSS", test: (e) => e.initiatorType === "navigation" },
     { key: "css", label: "CSS", test: (e) => /\.css(\?|$)/.test(e.name) },
     { key: "fonts", label: "fonts", test: (e) => /\.woff2?(\?|$)/.test(e.name) },
     { key: "gsap", label: "GSAP", test: (e) => /\/gsap\.[\w-]+\.js(\?|$)/.test(e.name) },

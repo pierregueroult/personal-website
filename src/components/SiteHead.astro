@@ -1,5 +1,9 @@
 ---
 import { SITE_NAME } from "../data/site";
+// The three faces every sheet draws above the fold. Preloaded so they do not wait for the stylesheet.
+import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import geistMonoUrl from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import handUrl from "@fontsource/architects-daughter/files/architects-daughter-latin-400-normal.woff2?url";
 
 export interface Og {
   slug: string;
@@ -13,15 +17,24 @@ interface Props {
   path?: string;
   og?: Og;
   noindex?: boolean;
+  /** Structured data for the page, written as JSON-LD. */
+  jsonLd?: Record<string, unknown>;
+  /** Path of a Markdown version of the page, advertised to agents. */
+  markdown?: string;
 }
 
-const { title, description, path, og, noindex = false } = Astro.props;
+const { title, description, path, og, noindex = false, jsonLd, markdown } = Astro.props;
+// "<" escaped so no string in the data can close the script element.
+const jsonLdText = jsonLd && JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 const url = path && Astro.site ? new URL(path, Astro.site).href : undefined;
 const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href : undefined;
 ---
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+{[geistUrl, geistMonoUrl, handUrl].map((href) => (
+  <link rel="preload" href={href} as="font" type="font/woff2" crossorigin>
+))}
 {description && <meta name="description" content={description}>}
 {noindex && <meta name="robots" content="noindex">}
 {url && <link rel="canonical" href={url}>}
@@ -39,6 +52,8 @@ const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href 
     <meta name="twitter:card" content="summary_large_image">
   </>
 )}
+{markdown && <link rel="alternate" type="text/markdown" href={markdown}>}
+{jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script is:inline>
   // Runs in <head>, before the first render. When the page arrives through a view transition,

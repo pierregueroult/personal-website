@@ -5,7 +5,8 @@ export default defineConfig({
   site: "https://noevalmont.dev",
   // keep the hand-written URLs: about.astro -> /about.html, work/index.astro -> /work/index.html
   // about.html, work.html... served as /about, /work by the host (cleanUrls in vercel.json)
-  build: { format: "file" },
+  // CSS inlined in each page: no render-blocking request before the first paint.
+  build: { format: "file", inlineStylesheets: "always" },
   trailingSlash: "never",
   // keep whitespace between inline elements exactly as written
   vite: {

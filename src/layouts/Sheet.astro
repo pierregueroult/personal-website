@@ -14,6 +14,8 @@ interface Props {
   path?: string;
   og?: Og;
   noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+  markdown?: string;
   bodyClass?: string;
   mainClass?: string;
   current?: Section;
@@ -25,14 +27,14 @@ interface Props {
 }
 
 const {
-  title, description, path, og, noindex, bodyClass, mainClass, current,
+  title, description, path, og, noindex, jsonLd, markdown, bodyClass, mainClass, current,
   nav = "sheet", cursorTag = true, progress = false,
 } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <SiteHead title={title} description={description} path={path} og={og} noindex={noindex} />
+  <SiteHead title={title} description={description} path={path} og={og} noindex={noindex} jsonLd={jsonLd} markdown={markdown} />
 </head>
 <body class={bodyClass}>
   <a class="skip" href="#main">Skip to content</a>
