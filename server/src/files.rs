@@ -49,8 +49,10 @@ impl Site {
         let mut content_type = content_type(file);
         let mut variant = "";
 
-        if is_html && status == 200 && accepts(wants.accept, "text/markdown") {
-            let twin = with_suffix(file, ".md");
+        // The Markdown twin sits next to the page: about.html and about.md. The 404 has one too,
+        // so an agent that asked for Markdown reads why the page is missing.
+        if is_html && accepts(wants.accept, "text/markdown") {
+            let twin = file.with_extension("md");
             if self.is_servable(&twin) {
                 chosen = twin;
                 content_type = "text/markdown; charset=utf-8";
@@ -253,6 +255,33 @@ mod tests {
         assert!(etag_matches("\"x\", W/\"a-1\"", "\"a-1\""));
         assert!(etag_matches("*", "\"a-1\""));
         assert!(!etag_matches("\"a-2\"", "\"a-1\""));
+    }
+
+    fn header<'a>(response: &'a Response, name: &str) -> Option<&'a str> {
+        response.headers.iter().find(|(key, _)| *key == name).map(|(_, value)| value.as_str())
+    }
+
+    #[test]
+    fn sends_the_markdown_twin_when_asked_even_for_the_404() {
+        let root = std::env::temp_dir().join(format!("sheet-server-twins-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        for (name, body) in [("about.html", "<p>a</p>"), ("about.md", "# a"), ("404.html", "<p>gone</p>"), ("404.md", "# gone")] {
+            fs::write(root.join(name), body).unwrap();
+        }
+        let site = Site { root: fs::canonicalize(&root).unwrap(), indexable: false };
+        let markdown = Wants { accept: "text/markdown", accept_encoding: "", if_none_match: None };
+        let browser = Wants { accept: "text/html,*/*;q=0.8", accept_encoding: "", if_none_match: None };
+        let about = site.resolve(&["about".to_string()]).unwrap();
+        let missing = site.resolve(&["404".to_string()]).unwrap();
+
+        let page = site.respond(&about, 200, "/about", &markdown);
+        assert_eq!((page.status, header(&page, "Content-Type")), (200, Some("text/markdown; charset=utf-8")));
+        let page = site.respond(&about, 200, "/about", &browser);
+        assert_eq!(header(&page, "Content-Type"), Some("text/html; charset=utf-8"));
+        let gone = site.respond(&missing, 404, "/404", &markdown);
+        assert_eq!((gone.status, header(&gone, "Content-Type")), (404, Some("text/markdown; charset=utf-8")));
+        assert_eq!(gone.content_length, 6);
+        fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

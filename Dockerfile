@@ -6,7 +6,7 @@ WORKDIR /app
 COPY client/package.json client/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY client/ ./
-RUN bun run build
+RUN bun test && bun run build
 # Brotli and gzip copies next to every text file, compressed once here instead of on each request
 RUN apk add --no-cache brotli \
  && find dist -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.svg' -o -name '*.xml' -o -name '*.txt' -o -name '*.md' \) \

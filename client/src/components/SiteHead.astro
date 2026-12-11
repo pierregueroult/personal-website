@@ -19,13 +19,14 @@ interface Props {
   noindex?: boolean;
   /** Structured data for the page, written as JSON-LD. */
   jsonLd?: Record<string, unknown>;
-  /** Path of a Markdown version of the page, advertised to agents. */
+  /** Path of the page's Markdown version; by default the twin the build writes, /about.md for /about. */
   markdown?: string;
 }
 
 const { title, description, path, og, noindex = false, jsonLd, markdown } = Astro.props;
 // "<" escaped so no string in the data can close the script element.
 const jsonLdText = jsonLd && JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+const markdownHref = markdown ?? (path ? (path === "/" ? "/index.md" : `${path}.md`) : undefined);
 const url = path && Astro.site ? new URL(path, Astro.site).href : undefined;
 const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href : undefined;
 ---
@@ -52,7 +53,7 @@ const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href 
     <meta name="twitter:card" content="summary_large_image">
   </>
 )}
-{markdown && <link rel="alternate" type="text/markdown" href={markdown}>}
+{markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref}>}
 {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script is:inline>

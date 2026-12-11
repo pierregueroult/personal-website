@@ -1,0 +1,56 @@
+---
+import Sheet from "../layouts/Sheet.astro";
+import Cartouche from "../components/Cartouche.astro";
+---
+<Sheet
+  title={"Privacy. Noé Valmont"}
+  description={"What this site collects about you: no cookies, no analytics, no third-party requests. What happens to an email you send, and how to have it deleted."}
+  path={"/privacy"}
+  mainClass={"doc doc--privacy"}
+>
+    <p class="doc__ref">privacy / general notes / sheet 00b</p>
+    <h1 class="doc__title">Privacy</h1>
+    <p class="doc__dek">Short, because there is little to say: this site does not watch you. Here is exactly what it does and does not do, and what happens when you write to me.</p>
+
+    <dl class="doc__meta">
+      <div><dt>cookies</dt><dd>None</dd></div>
+      <div><dt>analytics</dt><dd>None</dd></div>
+      <div><dt>third parties</dt><dd>None. Fonts and scripts are served from this site</dd></div>
+      <div><dt>updated</dt><dd>2026-12-11</dd></div>
+    </dl>
+
+    <section class="about-block" aria-labelledby="h-visit">
+      <h2 class="about-block__title" id="h-visit"><span>01</span>When you visit</h2>
+      <div class="prose">
+        <p>The pages set no cookie and keep nothing in your browser's storage. There is no analytics script, no tracking pixel, no embedded video or social widget. The typefaces, the scripts and the images all come from this site, so your browser talks to no one else while you read. Links to other sites are only followed when you click them.</p>
+        <p>The server that sends the pages writes no access log. The hosting provider in front of it may keep standard technical records of requests, such as the address and time of a request, for a short time and only to keep the service secure and running. I do not use them to follow visitors.</p>
+        <p>A few things happen only on your own device and only when you ask: the copy buttons write to your clipboard, and the colophon measures the weight of the page in your browser. Nothing of this is sent anywhere.</p>
+      </div>
+    </section>
+
+    <section class="about-block" aria-labelledby="h-mail">
+      <h2 class="about-block__title" id="h-mail"><span>02</span>When you write to me</h2>
+      <div class="prose">
+        <p>The <a href="/contact">contact form</a> sends nothing by itself: it prepares a message and opens it in your own mail app, where you decide whether to send it. What I receive is the email you send to hello@noevalmont.dev, with your address and what you wrote.</p>
+        <p>I use it for one thing, answering you. I do not add you to a mailing list, share your message or sell anything about you. I keep the conversation as long as it is useful, and I delete it when you ask.</p>
+      </div>
+    </section>
+
+    <section class="about-block" aria-labelledby="h-rights">
+      <h2 class="about-block__title" id="h-rights"><span>03</span>Your rights</h2>
+      <div class="prose">
+        <p>Under the GDPR you can ask what I hold about you, have it corrected, or have it deleted. Write to hello@noevalmont.dev and I will answer within a month, usually within two working days. If you think I have not done right by your data, you can complain to the CNIL, the French data protection authority.</p>
+        <p>The person responsible for this site and its data is Noé Valmont, Nantes, France.</p>
+      </div>
+    </section>
+
+    <nav class="next" aria-label="Next">
+      <span>how the site is made</span>
+      <a href="/colophon">the colophon</a>
+    </nav>
+
+  <Fragment slot="after">
+  <Cartouche>notes, <span id="sheet-t">privacy</span></Cartouche>
+  </Fragment>
+
+</Sheet>
