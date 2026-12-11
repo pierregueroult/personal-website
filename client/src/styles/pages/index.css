@@ -9,7 +9,7 @@
   position: absolute; top: 24px; left: var(--gutter);
   font: 12px var(--mono); color: var(--soft); white-space: pre;
 }
-.sheet__head { display: grid; gap: 8px; max-width: var(--measure); margin-bottom: 48px; }
+.sheet__head { display: grid; gap: 8px; max-width: 68ch; margin-bottom: 48px; }
 .sheet__head h2, .contact__title {
   margin: 0;
   font-weight: 500; font-size: clamp(32px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -0.03em;

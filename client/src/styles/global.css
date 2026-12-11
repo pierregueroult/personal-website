@@ -17,9 +17,7 @@
   --hand: var(--font-hand);
 
   --ruler-size: 28px;
-  --unit: 12px; /* one mat division */
   --gutter: clamp(20px, 5vw, 72px);
-  --measure: 68ch;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
