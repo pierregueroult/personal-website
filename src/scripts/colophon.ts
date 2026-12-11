@@ -1,32 +1,50 @@
+import "./site";
+import { gsap } from "./gsap";
+
+type Grade = [level: string, label: string];
+
+interface Kind {
+  key: string;
+  label: string;
+  test: (entry: PerformanceResourceTiming) => boolean;
+}
+
+interface WeightRow {
+  label: string;
+  bytes: number;
+  files: number;
+  hidden: number;
+}
+
 // Colophon: contrast ratios read from the live stylesheet, and the weight of this page from Resource Timing.
 (() => {
   const root = getComputedStyle(document.documentElement);
-  const token = (name) => root.getPropertyValue(name).trim();
+  const token = (name: string): string => root.getPropertyValue(name).trim();
 
   // ------------------------------------------------------------------ contrast (WCAG 2.2)
-  const channel = (value) => {
+  const channel = (value: number): number => {
     const c = value / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   };
-  const luminance = (hex) => {
+  const luminance = (hex: string): number => {
     const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
     return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
   };
-  const contrast = (a, b) => {
+  const contrast = (a: string, b: string): number => {
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
   };
-  const grade = (ratio) => {
+  const grade = (ratio: number): Grade => {
     if (ratio >= 7) return ["aaa", "AAA, any text"];
     if (ratio >= 4.5) return ["aa", "AA, any text"];
     if (ratio >= 3) return ["large", "AA large text and graphics"];
     return ["deco", "decoration only"];
   };
 
-  function buildSwatches() {
+  function buildSwatches(): void {
     const mat = token("--mat");
-    document.querySelectorAll(".swatches [data-token]").forEach((item) => {
-      const name = item.dataset.token;
+    document.querySelectorAll<HTMLElement>(".swatches [data-token]").forEach((item) => {
+      const name = item.dataset.token ?? "";
       const hex = token(name);
       if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
       const ratio = contrast(hex, mat);
@@ -41,7 +59,7 @@
       title.textContent = `${name}  ${hex}`;
       const role = document.createElement("span");
       role.className = "swatch__role";
-      role.textContent = item.dataset.role;
+      role.textContent = item.dataset.role ?? "";
       body.append(title, role);
       const score = document.createElement("span");
       score.className = `swatch__score status status--${level}`;
@@ -54,25 +72,33 @@
   }
 
   // ------------------------------------------------------------------ weight
-  const KINDS = [
+  const KINDS: Kind[] = [
     { key: "html", label: "HTML", test: (e) => e.initiatorType === "navigation" },
-    { key: "css", label: "CSS", test: (e) => /\.css(\?|$)|fonts\.googleapis/.test(e.name) },
-    { key: "fonts", label: "fonts", test: (e) => /\.woff2?(\?|$)|fonts\.gstatic/.test(e.name) },
-    { key: "gsap", label: "GSAP", test: (e) => /cdn\.jsdelivr\.net\/npm\/gsap/.test(e.name) },
+    { key: "css", label: "CSS", test: (e) => /\.css(\?|$)/.test(e.name) },
+    { key: "fonts", label: "fonts", test: (e) => /\.woff2?(\?|$)/.test(e.name) },
+    { key: "gsap", label: "GSAP", test: (e) => /\/gsap\.[\w-]+\.js(\?|$)/.test(e.name) },
     { key: "js", label: "own scripts", test: (e) => /\.js(\?|$)/.test(e.name) },
     { key: "img", label: "images", test: (e) => /\.(svg|png|jpe?g|webp|avif)(\?|$)/.test(e.name) },
   ];
-  const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+  const kb = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`;
 
-  function measureWeight() {
-    const box = document.querySelector(".weight");
+  function measureWeight(): void {
+    const box = document.querySelector<HTMLElement>(".weight");
     if (!box || !window.performance?.getEntriesByType) return;
-    const entries = [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")];
-    const totals = new Map(KINDS.map((kind) => [kind.key, { label: kind.label, bytes: 0, files: 0, hidden: 0 }]));
+    const body = box.querySelector("[data-weight-rows]");
+    const totalOut = box.querySelector("[data-weight-total]");
+    const note = box.querySelector("[data-weight-note]");
+    const fill = box.querySelector<HTMLElement>("[data-weight-fill]");
+    if (!body || !totalOut || !note || !fill) return;
+    // "navigation" entries are PerformanceNavigationTiming, a subtype of PerformanceResourceTiming,
+    // and "resource" entries are PerformanceResourceTiming: the lib types both lists as PerformanceEntry
+    const entries = [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")] as PerformanceResourceTiming[];
+    const totals = new Map<string, WeightRow>(KINDS.map((kind) => [kind.key, { label: kind.label, bytes: 0, files: 0, hidden: 0 }]));
     entries.forEach((entry) => {
       const kind = KINDS.find((k) => k.test(entry));
       if (!kind) return;
       const row = totals.get(kind.key);
+      if (!row) return;
       // transferSize is 0 from the cache; encodedBodySize still tells the compressed size
       const bytes = entry.transferSize || entry.encodedBodySize || 0;
       row.files += 1;
@@ -83,7 +109,6 @@
     const total = rows.reduce((sum, row) => sum + row.bytes, 0);
     const budget = Number(box.dataset.budget) * 1024;
 
-    const body = box.querySelector("[data-weight-rows]");
     body.replaceChildren(...rows.sort((a, b) => b.bytes - a.bytes).map((row) => {
       const tr = document.createElement("tr");
       const share = total ? Math.round((row.bytes / total) * 100) : 0;
@@ -94,16 +119,15 @@
       });
       return tr;
     }));
-    box.querySelector("[data-weight-total]").textContent = kb(total);
+    totalOut.textContent = kb(total);
     const under = total <= budget;
-    box.querySelector("[data-weight-note]").textContent = under
+    note.textContent = under
       ? `${Math.round((total / budget) * 100)} % of the ${box.dataset.budget} KB budget`
       : `over the ${box.dataset.budget} KB budget`;
     box.classList.toggle("is-over", !under);
-    const fill = box.querySelector("[data-weight-fill]");
     const width = Math.min(total / budget, 1.2) / 1.2;
-    if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      window.gsap.fromTo(fill, { scaleX: 0 }, { scaleX: width, duration: 1.2, ease: "power3.inOut", transformOrigin: "0 50%" });
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.fromTo(fill, { scaleX: 0 }, { scaleX: width, duration: 1.2, ease: "power3.inOut", transformOrigin: "0 50%" });
     } else {
       fill.style.transform = `scaleX(${width})`;
     }

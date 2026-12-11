@@ -1,0 +1,59 @@
+/* Rules only the now page uses, split out of global.css. */
+.now-head { display: grid; gap: 32px; grid-template-columns: 1fr; align-items: end; max-width: 1100px; }
+@media (min-width: 900px) { .now-head { grid-template-columns: minmax(0, 1fr) auto; } }
+.doc--now .doc__title { font-size: clamp(72px, 13vw, 200px); }
+.stamp {
+  justify-self: start; display: grid; gap: 2px; padding: 14px 20px; border: 2.5px solid var(--warn); color: var(--warn);
+  font: 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; transform: rotate(-6deg);
+  box-shadow: inset 0 0 0 3px var(--mat), inset 0 0 0 4.5px var(--warn);
+}
+.stamp__rev { font: 600 34px/1 var(--mono); letter-spacing: 0; }
+@media (min-width: 900px) { .stamp { justify-self: end; margin-bottom: 24px; } }
+.rev-now { margin-top: 72px; max-width: 1100px; }
+.now-list { margin: 0; display: grid; gap: 0; border-top: 1.5px solid var(--ruler); }
+.now-list > div { display: grid; grid-template-columns: 1fr; gap: 4px 48px; padding: 24px 0; border-bottom: 1px solid var(--major); }
+@media (min-width: 900px) { .now-list > div { grid-template-columns: 240px minmax(0, 1fr); } }
+.now-list dt { font: 13px var(--mono); color: var(--soft); padding-top: 6px; }
+.now-list dd { margin: 0; position: relative; display: grid; gap: 14px; justify-items: start; }
+.now-list dd p { margin: 0; max-width: 60ch; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.45; letter-spacing: -0.01em; }
+.now-list__no dd p { color: var(--soft); }
+.note--now { position: relative; }
+.note--now svg { width: 90px; height: 40px; }
+.gauge { position: relative; width: min(520px, 100%); display: grid; gap: 6px; }
+.gauge__bar { position: relative; height: 12px; border-left: 1.5px solid var(--ruler); border-right: 1.5px solid var(--ruler); }
+.gauge__bar::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 1.5px; background: var(--major); }
+.gauge__bar::after {
+  content: ""; position: absolute; left: 0; top: 4px; height: 4px; width: calc(var(--v) * 100%);
+  background: var(--pen); transform-origin: 0 50%; transform: scaleX(var(--grow, 1));
+}
+.gauge__label { font: 12px var(--mono); color: var(--pen); }
+.diff { border: 1px solid var(--major); background: var(--mat-deep); font: 14px/1.9 var(--mono); }
+.diff__head { margin: 0; padding: 8px 14px; border-bottom: 1px solid var(--major); font-size: 12px; color: var(--soft); }
+.diff ol { list-style: none; margin: 0; padding: 10px 0; }
+.diff li { display: flex; gap: 14px; padding: 0 14px; }
+.diff li span { width: 1ch; flex: none; }
+.diff__add { color: var(--ink); background: #f6cf5714; }
+.diff__add span { color: var(--pen); }
+.diff__del { color: var(--warn); background: #ffab7a0f; text-decoration: line-through; text-decoration-color: #ffab7a88; }
+.diff__ctx { color: var(--soft); }
+.revs { display: grid; gap: 0; border-top: 1.5px solid var(--ruler); }
+.rev { border-bottom: 1px solid var(--major); }
+.rev summary {
+  display: grid; grid-template-columns: 7ch 11ch minmax(0, 1fr) auto; gap: 16px; align-items: baseline;
+  padding: 16px 0; cursor: pointer; list-style: none;
+}
+.rev summary::-webkit-details-marker { display: none; }
+.rev summary::after { content: "+"; font: 18px var(--mono); color: var(--soft); transition: transform .3s; }
+.rev[open] summary::after { transform: rotate(45deg); color: var(--pen); }
+.rev__id { font: 500 14px var(--mono); color: var(--ink); }
+.rev time { font: 13px var(--mono); color: var(--soft); }
+.rev__sum { color: var(--line); }
+@media (max-width: 640px) { .rev summary { grid-template-columns: 6ch minmax(0, 1fr) auto; } }
+@media (max-width: 640px) { .rev time { display: none; } }
+.rev ul { list-style: none; margin: 0; padding: 0 0 20px calc(7ch + 16px); display: grid; gap: 10px; }
+@media (max-width: 640px) { .rev ul { padding-left: 0; } }
+.rev li { font-size: 17px; }
+.struck { color: var(--soft); background: linear-gradient(var(--pen), var(--pen)) 0 58% / 100% 1.5px no-repeat; }
+.has-motion .struck { background-size: 0 1.5px; transition: background-size .7s cubic-bezier(.6, 0, .3, 1) .25s; }
+.rev__done, .rev__open { margin-left: 8px; font: 17px var(--hand); font-style: normal; color: var(--pen); }
+.rev__open { color: var(--soft); }

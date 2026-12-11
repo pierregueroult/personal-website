@@ -1,14 +1,14 @@
 ---
 import Sheet from "../layouts/Sheet.astro";
 import Cartouche from "../components/Cartouche.astro";
+import "../styles/pages/colophon.css";
 ---
 <Sheet
   title={"Colophon. Noé Valmont"}
   description={"How this site is made: the typefaces, the colours and their contrast, the cutting-mat grid, and the weight of the page, measured in your browser."}
-  path={"/colophon.html"}
+  path={"/colophon"}
   og={{"slug": "colophon", "type": "website"}}
   mainClass={"doc doc--colophon"}
-  scripts={["/colophon.js"]}
 >
     <p class="doc__ref">colophon / general notes / sheet 00</p>
     <h1 class="doc__title">Colophon</h1>
@@ -16,8 +16,8 @@ import Cartouche from "../components/Cartouche.astro";
 
     <dl class="doc__meta">
       <div><dt>written in</dt><dd>HTML, CSS and JavaScript, by hand</dd></div>
-      <div><dt>build step</dt><dd>None. What you load is what I wrote</dd></div>
-      <div><dt>motion</dt><dd>GSAP 3.15, pinned with integrity hashes</dd></div>
+      <div><dt>build step</dt><dd>Astro, static output. Every page ships as plain HTML</dd></div>
+      <div><dt>motion</dt><dd>GSAP 3.15, bundled from the lockfile</dd></div>
       <div><dt>tracking</dt><dd>None. No cookies, no analytics</dd></div>
     </dl>
 
@@ -127,18 +127,20 @@ import Cartouche from "../components/Cartouche.astro";
         <li><b>Motion is optional.</b> With reduced motion on, every animation is replaced by its end state. Nothing hides behind a scroll.</li>
         <li><b>Charts come with their numbers.</b> A readout, a tooltip or a table on every one. A picture of numbers is not the numbers.</li>
         <li><b>Colour never works alone.</b> A status always has an icon and a word next to it.</li>
-        <li><b>Third-party code is pinned.</b> One library, one CDN, an exact version and an integrity hash on every script tag.</li>
+        <li><b>Everything is served from here.</b> One animation library and three typefaces, exact versions in the lockfile, bundled with the site. No request goes to anyone else.</li>
         <li><b>Nothing about you leaves this page.</b> The contact form hands its text to your own mail app.</li>
       </ol>
     </section>
 
     <nav class="next" aria-label="Next">
       <span>the tools that made it</span>
-      <a href="/uses.html">Uses, the desk exploded</a>
+      <a href="/uses">Uses, the desk exploded</a>
     </nav>
   
 
   <Fragment slot="after">
   <Cartouche>general notes, <span id="sheet-t">colophon</span></Cartouche>
   </Fragment>
+
+  <script src="../scripts/colophon.ts"></script>
 </Sheet>

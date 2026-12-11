@@ -1,19 +1,19 @@
+import { gsap, ScrollTrigger, SplitText } from "./gsap";
+import { drawMark } from "./app";
+
 // Motion layer, on top of app.js. Runs only when GSAP loaded and the visitor accepts motion;
 // without it every element is already in its final state.
 (() => {
-  const { gsap, ScrollTrigger, SplitText } = window;
-  if (!gsap || !ScrollTrigger || !SplitText) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const root = document.documentElement;
   root.classList.add("has-motion");
   // if anything below fails, never leave the hero hidden
   const failsafe = setTimeout(() => root.classList.remove("has-motion"), 4000);
-  gsap.registerPlugin(ScrollTrigger, SplitText);
 
   const drawHeroMarks = () => {
     document.querySelectorAll(".hero .draw").forEach((mark, i) => {
-      setTimeout(() => window.deskmat?.drawMark(mark), i * 260);
+      setTimeout(() => drawMark(mark), i * 260);
     });
   };
 
@@ -47,7 +47,7 @@
         }),
       });
     });
-    gsap.utils.toArray(".sheet__head p, .doc__dek, .doc__meta > div").forEach((el, i) => {
+    gsap.utils.toArray<HTMLElement>(".sheet__head p, .doc__dek, .doc__meta > div").forEach((el, i) => {
       gsap.from(el, { y: 14, autoAlpha: 0, duration: 0.6, delay: (i % 5) * 0.05, scrollTrigger: { trigger: el, start: "top 90%", once: true } });
     });
   }
@@ -80,7 +80,7 @@
   }
 
   function countUp() {
-    const format = (value, el) => {
+    const format = (value: number, el: HTMLElement): string => {
       if (el.dataset.format === "time") {
         const minutes = Math.floor(value);
         const seconds = Math.round((value - minutes) * 60);
@@ -89,12 +89,12 @@
       if (el.dataset.format === "compact") return `${Math.round(value / 1000)}k`;
       return Math.round(value).toLocaleString("en-US") + (el.dataset.suffix || "");
     };
-    document.querySelectorAll("[data-count]").forEach((el) => {
+    document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
       const finalText = el.textContent;
       const counter = { value: el.dataset.format === "time" ? 22 : 0 };
       el.textContent = format(counter.value, el);
       gsap.to(counter, {
-        value: parseFloat(el.dataset.count),
+        value: parseFloat(el.dataset.count ?? ""),
         duration: 1.6,
         ease: "power2.out",
         scrollTrigger: { trigger: el, start: "top 88%", once: true },
@@ -115,8 +115,8 @@
   }
 
   function drawDiagrams() {
-    document.querySelectorAll(".diagram svg").forEach((svg) => {
-      const strokes = svg.querySelectorAll(".dg-wire:not(.dg-wire--bad), .pen");
+    document.querySelectorAll<SVGSVGElement>(".diagram svg").forEach((svg) => {
+      const strokes = svg.querySelectorAll<SVGGeometryElement>(".dg-wire:not(.dg-wire--bad), .pen");
       strokes.forEach((path) => {
         const length = Math.ceil(path.getTotalLength()) + 2;
         gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
@@ -124,7 +124,7 @@
       const tl = gsap.timeline({
         scrollTrigger: { trigger: svg, start: "top 78%", end: "center 42%", scrub: 0.5 },
       });
-      const step = (method, selector, vars, position) => {
+      const step = (method: "from" | "to", selector: string, vars: gsap.TweenVars, position?: gsap.Position): void => {
         const targets = svg.querySelectorAll(selector);
         if (targets.length) tl[method](targets, vars, position);
       };
@@ -139,7 +139,7 @@
   }
 
   function penSidenotes() {
-    gsap.utils.toArray(".sidenote span").forEach((note) => {
+    gsap.utils.toArray<HTMLElement>(".sidenote span").forEach((note) => {
       gsap.from(note, { autoAlpha: 0, x: 14, rotation: -6, duration: 0.7, ease: "back.out(1.6)",
         scrollTrigger: { trigger: note, start: "top 80%", once: true } });
     });
@@ -160,9 +160,9 @@
     const xTo = gsap.quickTo(tag, "x", { duration: 0.35, ease: "power3" });
     const yTo = gsap.quickTo(tag, "y", { duration: 0.35, ease: "power3" });
     window.addEventListener("pointermove", (event) => { xTo(event.clientX + 16); yTo(event.clientY + 18); }, { passive: true });
-    document.querySelectorAll("[data-cursor]").forEach((el) => {
+    document.querySelectorAll<HTMLElement>("[data-cursor]").forEach((el) => {
       el.addEventListener("pointerenter", () => {
-        tag.textContent = el.dataset.cursor;
+        tag.textContent = el.dataset.cursor ?? "";
         gsap.to(tag, { autoAlpha: 1, scale: 1, duration: 0.25, ease: "power2.out", overwrite: "auto" });
       });
       el.addEventListener("pointerleave", () => {
@@ -172,7 +172,7 @@
   }
 
   // ---------------------------------------------------------------- about
-  function drawStroke(path, vars = {}) {
+  function drawStroke(path: SVGGeometryElement, vars: gsap.TweenVars = {}): gsap.core.Tween {
     const length = Math.ceil(path.getTotalLength()) + 2;
     return gsap.fromTo(path, { strokeDasharray: length, strokeDashoffset: length }, { strokeDashoffset: 0, ease: "power2.inOut", ...vars });
   }
@@ -183,9 +183,10 @@
     tl.from(".profile__banner", { clipPath: "inset(0 100% 0 0)", duration: 1, ease: "power3.inOut" })
       .from(".profile__dim", { scaleX: 0, transformOrigin: "50% 50%", duration: 0.8 }, "-=0.4")
       .from(".profile__dimlabel", { autoAlpha: 0, y: 6, duration: 0.4 }, "-=0.3")
-      .from(".avatar", { scale: 0.6, autoAlpha: 0, duration: 0.7, ease: "back.out(1.7)" }, 0.5)
-      .add(drawStroke(document.querySelector(".avatar .pen"), { duration: 1 }), 0.9)
-      .from(".avatar__note", { autoAlpha: 0, x: -10, duration: 0.5 }, 1.6)
+      .from(".avatar", { scale: 0.6, autoAlpha: 0, duration: 0.7, ease: "back.out(1.7)" }, 0.5);
+    const pen = document.querySelector<SVGGeometryElement>(".avatar .pen");
+    if (pen) tl.add(drawStroke(pen, { duration: 1 }), 0.9);
+    tl.from(".avatar__note", { autoAlpha: 0, x: -10, duration: 0.5 }, 1.6)
       .from(".profile__id > :not(.profile__name)", { autoAlpha: 0, y: 14, duration: 0.6, stagger: 0.07 }, 0.7)
       .from(".profile__stats > div", { autoAlpha: 0, y: 14, duration: 0.5, stagger: 0.06 }, 1);
   }
@@ -200,14 +201,14 @@
     gsap.fromTo(rail, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: list, start: "top 60%", end: "bottom 60%", scrub: 0.4 } });
 
     const odometer = document.querySelector(".timeline__odometer");
-    const showYear = (year) => {
+    const showYear = (year: string | undefined): void => {
       if (!odometer || odometer.textContent === year) return;
       gsap.timeline()
         .to(odometer, { yPercent: -40, autoAlpha: 0, duration: 0.18, ease: "power2.in" })
-        .add(() => { odometer.textContent = year; })
+        .add(() => { odometer.textContent = year ?? ""; })
         .fromTo(odometer, { yPercent: 40 }, { yPercent: 0, autoAlpha: 1, duration: 0.3, ease: "power3.out" });
     };
-    const roles = [...list.querySelectorAll(".role")];
+    const roles = [...list.querySelectorAll<HTMLElement>(".role")];
     roles.forEach((role, i) => {
       gsap.from(role.querySelectorAll(".role__logo, .role__body > *"), {
         autoAlpha: 0, x: 20, duration: 0.6, stagger: 0.05, ease: "power3.out",
@@ -231,7 +232,7 @@
   }
 
   function tiltQuotes() {
-    const cards = document.querySelectorAll("[data-tilt]");
+    const cards = document.querySelectorAll<HTMLElement>("[data-tilt]");
     if (!cards.length) return;
     gsap.from(cards, { autoAlpha: 0, y: 30, rotation: (i) => (i ? 2 : -2), duration: 0.8, stagger: 0.12, ease: "power3.out",
       scrollTrigger: { trigger: cards[0].parentElement, start: "top 80%", once: true } });
@@ -251,7 +252,7 @@
   // ---------------------------------------------------------------- notes index
   function notesIndex() {
     if (!document.querySelector(".years")) return;
-    const brace = document.querySelector(".series__brace .pen");
+    const brace = document.querySelector<SVGGeometryElement>(".series__brace .pen");
     if (brace) drawStroke(brace, { duration: 1.1, delay: 0.4 });
     gsap.from(".series__label, .series__list li, .series__note", { autoAlpha: 0, x: -12, duration: 0.5, stagger: 0.08, delay: 0.6 });
     gsap.set(".entry", { autoAlpha: 0, y: 18 });
@@ -260,7 +261,7 @@
       once: true,
       onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.05, ease: "power3.out" }),
     });
-    gsap.utils.toArray(".year__num").forEach((num) => {
+    gsap.utils.toArray<HTMLElement>(".year__num").forEach((num) => {
       gsap.from(num, { autoAlpha: 0, x: -24, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: num, start: "top 90%", once: true } });
     });
   }
@@ -288,11 +289,11 @@
   function explodeDesk() {
     const figure = document.querySelector("[data-explode]");
     if (!figure) return;
-    const parts = [...figure.querySelectorAll(".iso-part")];
+    const parts = [...figure.querySelectorAll<SVGElement>(".iso-part")];
     const balloons = figure.querySelectorAll(".balloon");
     const axes = figure.querySelectorAll(".axis");
     const rows = document.querySelectorAll(".bom-list li");
-    const build = (scrollTrigger) => gsap.timeline({ scrollTrigger })
+    const build = (scrollTrigger: ScrollTrigger.Vars) => gsap.timeline({ scrollTrigger })
       .fromTo(parts, { y: 0 }, { y: (i) => Number(parts[i].dataset.lift), duration: 1, ease: "power2.inOut", stagger: 0.04 })
       .fromTo(balloons, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.05 }, 0.6)
       .fromTo(axes, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.5)
@@ -315,7 +316,7 @@
       onComplete: () => gsap.fromTo(stamp, { x: -3 }, { x: 0, duration: 0.25, ease: "elastic.out(1.4, 0.3)" }) });
     gsap.from(".now-list > div", { autoAlpha: 0, y: 18, duration: 0.6, stagger: 0.08, ease: "power3.out",
       scrollTrigger: { trigger: ".now-list", start: "top 85%", once: true } });
-    gsap.utils.toArray(".gauge").forEach((gauge) => {
+    gsap.utils.toArray<HTMLElement>(".gauge").forEach((gauge) => {
       gsap.fromTo(gauge, { "--grow": 0 }, { "--grow": 1, duration: 1.4, ease: "power3.inOut", delay: 0.3,
         scrollTrigger: { trigger: gauge, start: "top 90%", once: true } });
     });
@@ -323,7 +324,7 @@
       scrollTrigger: { trigger: ".note--now", start: "top 90%", once: true } });
     gsap.from(".diff li", { autoAlpha: 0, x: -14, duration: 0.35, stagger: 0.09, ease: "power2.out",
       scrollTrigger: { trigger: ".diff", start: "top 80%", once: true } });
-    gsap.utils.toArray(".rev").forEach((rev) => {
+    gsap.utils.toArray<HTMLElement>(".rev").forEach((rev) => {
       ScrollTrigger.create({ trigger: rev, start: "top 85%", once: true, onEnter: () => rev.classList.add("is-seen") });
     });
   }

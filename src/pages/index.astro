@@ -1,6 +1,7 @@
 ---
 import Sheet from "../layouts/Sheet.astro";
 import Cartouche from "../components/Cartouche.astro";
+import "../styles/pages/index.css";
 ---
 <Sheet
   title={"Noé Valmont, software engineer"}
@@ -27,7 +28,7 @@ import Cartouche from "../components/Cartouche.astro";
         </dl>
         <p class="hero__lede">
           Four years building the boring, critical parts: queues, ledgers, deploy pipelines.
-          I work with coding agents every day, and I treat their output the way I treat a junior's pull request:
+          I work with coding agents every day, and I treat their output the way I treat a junior's pull request:{" "}
           <span class="underlined">read, tested, then merged</span>.
         </p>
       </div>
@@ -38,13 +39,13 @@ import Cartouche from "../components/Cartouche.astro";
     <section class="sheet" id="work" data-sheet="02" data-title="selected work">
       <header class="sheet__head">
         <h2>Selected work</h2>
-        <p>Four projects, each with the problem, the decision that mattered, and what changed. <a href="/work/index.html">All six drawers</a>.</p>
+        <p>Four projects, each with the problem, the decision that mattered, and what changed. <a href="/work">All six drawers</a>.</p>
       </header>
       <div class="parts">
         <article class="part part--wide" data-cursor="open part A-01">
           <span class="crop" aria-hidden="true"></span>
           <p class="part__ref">part A-01 / 2026</p>
-          <h3><a href="/work/f0rge.html">f0rge</a></h3>
+          <h3><a href="/work/f0rge">f0rge</a></h3>
           <p class="part__what">Remote build cache for Rust monorepos.</p>
           <dl class="part__facts">
             <div><dt>problem</dt><dd>CI builds took 22 minutes and cache hits were a coin flip.</dd></div>
@@ -57,7 +58,7 @@ import Cartouche from "../components/Cartouche.astro";
             <figcaption>median CI time, min:s</figcaption>
           </figure>
           <p class="part__stack">rust / s3 / bazel remote api</p>
-          <p class="part__links"><a href="/work/f0rge.html">case study</a><a href="#">source</a></p>
+          <p class="part__links"><a href="/work/f0rge">case study</a><a href="#">source</a></p>
           <div class="note note--part" aria-hidden="true"><span>the one I'm proudest of</span>
             <svg viewBox="0 0 80 50"><path class="pen" d="M6 6 C 30 10, 60 20, 70 44"/><path class="pen" d="M70 44 l -12 -6 M70 44 l 2 -13"/></svg>
           </div>
@@ -158,7 +159,7 @@ import Cartouche from "../components/Cartouche.astro";
           </tbody>
         </table>
       </div>
-      <a class="more" href="/about.html">Full record, skills and recommendations</a>
+      <a class="more" href="/about">Full record, skills and recommendations</a>
     </section>
 
     <!-- 05 open source -->
@@ -183,13 +184,13 @@ import Cartouche from "../components/Cartouche.astro";
         <p>Written when I learn something the hard way.</p>
       </header>
       <ul class="notes">
-        <li><a data-cursor="read, 9 min" href="/notes/idempotency-keys.html"><time datetime="2026-11-18">2026-11-18</time><span class="notes__title">Idempotency keys are a schema decision</span><span class="notes__len">9 min</span></a></li>
+        <li><a data-cursor="read, 9 min" href="/notes/idempotency-keys"><time datetime="2026-11-18">2026-11-18</time><span class="notes__title">Idempotency keys are a schema decision</span><span class="notes__len">9 min</span></a></li>
         <li><a data-cursor="read, 12 min" href="#"><time datetime="2026-10-02">2026-10-02</time><span class="notes__title">Reviewing 40 agent diffs a day without going numb</span><span class="notes__len">12 min</span></a></li>
         <li><a data-cursor="read, 7 min" href="#"><time datetime="2026-08-21">2026-08-21</time><span class="notes__title">Postgres is a fine queue until it isn't</span><span class="notes__len">7 min</span></a></li>
         <li><a data-cursor="read, 15 min" href="#"><time datetime="2026-06-11">2026-06-11</time><span class="notes__title">What 91 % cache hits actually took</span><span class="notes__len">15 min</span></a></li>
         <li><a data-cursor="read, 6 min" href="#"><time datetime="2026-03-30">2026-03-30</time><span class="notes__title">Write the spec, then let the agent argue with it</span><span class="notes__len">6 min</span></a></li>
       </ul>
-      <a class="more" href="/notes/index.html">All 13 notes</a>
+      <a class="more" href="/notes">All 13 notes</a>
     </section>
 
     <!-- 07 stack and now -->
@@ -204,7 +205,7 @@ import Cartouche from "../components/Cartouche.astro";
             <div><dt>editor</dt><dd>Neovim, a terminal multiplexer, one agent per pane</dd></div>
             <div><dt>hardware</dt><dd>A laptop, a split keyboard, a green cutting mat</dd></div>
           </dl>
-          <a class="more" href="/uses.html">The whole desk, exploded</a>
+          <a class="more" href="/uses">The whole desk, exploded</a>
         </div>
         <div>
           <header class="sheet__head"><h2>Now</h2><p class="now-date">Updated 2026-12-01</p></header>
@@ -214,7 +215,7 @@ import Cartouche from "../components/Cartouche.astro";
             <div><dt>learning</dt><dd>Formal specs with TLA+, slowly</dd></div>
             <div><dt>looking for</dt><dd>A backend or platform team, from September 2027</dd></div>
           </dl>
-          <a class="more" href="/now.html">Now, with every past revision</a>
+          <a class="more" href="/now">Now, with every past revision</a>
         </div>
       </div>
     </section>
@@ -233,9 +234,9 @@ import Cartouche from "../components/Cartouche.astro";
       <ul class="links">
         <li><a href="#">GitHub</a></li>
         <li><a href="#">LinkedIn</a></li>
-        <li><a href="/about.html">Résumé</a></li>
-        <li><a href="/contact.html">Change request form</a></li>
-        <li><a href="/colophon.html">Colophon</a></li>
+        <li><a href="/about">Résumé</a></li>
+        <li><a href="/contact">Change request form</a></li>
+        <li><a href="/colophon">Colophon</a></li>
         <li><a href="#">RSS</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
       </ul>
@@ -245,4 +246,5 @@ import Cartouche from "../components/Cartouche.astro";
   <Fragment slot="after">
   <Cartouche>sheet <span id="sheet-n">01</span>/08, <span id="sheet-t">cover</span></Cartouche>
   </Fragment>
+
 </Sheet>

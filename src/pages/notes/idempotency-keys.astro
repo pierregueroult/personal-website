@@ -1,17 +1,18 @@
 ---
 import Sheet from "../../layouts/Sheet.astro";
 import Cartouche from "../../components/Cartouche.astro";
+import "../../styles/pages/notes-idempotency-keys.css";
 ---
 <Sheet
   title={"Idempotency keys are a schema decision. Noé Valmont"}
   description={"Why an idempotency key belongs in your database schema, with a state machine, the SQL and the failure cases."}
-  path={"/notes/idempotency-keys.html"}
+  path={"/notes/idempotency-keys"}
   og={{"slug": "idempotency-keys", "type": "article"}}
   mainClass={"doc"}
   current={"notes"}
   progress
 >
-    <a class="doc__back" href="/notes/index.html">back to notes</a>
+    <a class="doc__back" href="/notes">back to notes</a>
     <p class="doc__ref">note 23 / <time datetime="2026-11-18">2026-11-18</time> / 9 min</p>
     <h1 class="doc__title">Idempotency keys are a schema decision</h1>
     <p class="doc__dek">A client retries a payment. Your API charges twice. The fix everyone reaches for is a cache. The fix that holds is a table, a unique constraint and three states.</p>
@@ -129,7 +130,7 @@ import Cartouche from "../../components/Cartouche.astro";
 
       <nav class="next wide" aria-label="Next note">
         <span>next note</span>
-        <a href="/notes/index.html#reviewing-agent-diffs">Reviewing 40 agent diffs a day without going numb</a>
+        <a href="/notes#reviewing-agent-diffs">Reviewing 40 agent diffs a day without going numb</a>
       </nav>
     </div>
   
@@ -137,4 +138,5 @@ import Cartouche from "../../components/Cartouche.astro";
   <Fragment slot="after">
   <Cartouche>note 23, <span id="sheet-t">idempotency</span></Cartouche>
   </Fragment>
+
 </Sheet>

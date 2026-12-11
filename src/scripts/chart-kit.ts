@@ -1,23 +1,25 @@
 // Small helpers shared by the off-the-desk charts. Data only ever reaches the DOM through
 // setAttribute and textContent.
-(() => {
+type SvgAttrs = Record<string, string | number>;
+
+export const chartKit = (() => {
   const SVG = "http://www.w3.org/2000/svg";
 
-  function el(tag, attrs, parent) {
+  function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: SvgAttrs, parent?: Element): SVGElementTagNameMap[K] {
     const node = document.createElementNS(SVG, tag);
-    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
     parent?.appendChild(node);
     return node;
   }
 
-  function text(parent, x, y, value, cls) {
+  function text(parent: Element, x: number, y: number, value: string, cls: string): SVGTextElement {
     const node = el("text", { x, y, class: cls }, parent);
     node.textContent = value;
     return node;
   }
 
   // a tooltip inside a .chart-scroll wrapper, placed in viewBox units of the given svg
-  function showTip(tip, svg, lines, vx, vy) {
+  function showTip(tip: HTMLElement, svg: SVGSVGElement, lines: string[], vx: number, vy: number): void {
     tip.replaceChildren();
     lines.forEach((line, i) => {
       const node = document.createElement(i ? "span" : "strong");
@@ -31,13 +33,12 @@
     tip.style.top = `${vy * scale - 12}px`;
   }
 
-  const motionOk = () => {
-    const ok = Boolean(window.gsap && window.ScrollTrigger) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (ok) window.gsap.registerPlugin(window.ScrollTrigger);
+  const motionOk = (): boolean => {
+    const ok = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     return ok;
   };
 
-  const thousands = (n) => n.toLocaleString("en-US");
+  const thousands = (n: number): string => n.toLocaleString("en-US");
 
-  window.chartKit = { el, text, showTip, motionOk, thousands };
+  return { el, text, showTip, motionOk, thousands };
 })();

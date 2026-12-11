@@ -1,6 +1,7 @@
 ---
 import Sheet from "../layouts/Sheet.astro";
 import Cartouche from "../components/Cartouche.astro";
+import "../styles/pages/404.css";
 ---
 <Sheet
   title={"Sheet not found. Noé Valmont"}
@@ -8,7 +9,6 @@ import Cartouche from "../components/Cartouche.astro";
   bodyClass={"page-404"}
   mainClass={"lost"}
   nav={"lost"}
-  scripts={["/measure.js"]}
   cursorTag={false}
 >
     <div class="lost__sheet">
@@ -20,7 +20,7 @@ import Cartouche from "../components/Cartouche.astro";
       <h1 class="lost__title"><span class="lost__code" aria-hidden="true">404</span><span class="lost__line">This sheet was never drawn.</span></h1>
       <p class="lost__text">The link may be old, or I renamed the page. Everything that does exist is one keystroke away.</p>
       <div class="lost__actions">
-        <a class="copy" href="/index.html" id="home-link">Back to the cover</a>
+        <a class="copy" href="/" id="home-link">Back to the cover</a>
         <button class="ghost" type="button" data-palette>Search the site <kbd>⌘K</kbd></button>
         <span class="note note--lost" aria-hidden="true">
           <svg viewBox="0 0 90 40"><path class="pen" d="M86 30 C 60 36, 30 30, 6 12"/><path class="pen" d="M6 12 l 13 2 M6 12 l 3 12"/></svg>
@@ -40,4 +40,6 @@ import Cartouche from "../components/Cartouche.astro";
   </svg>
   <Cartouche>sheet <span id="sheet-t">404, missing</span></Cartouche>
   </Fragment>
+
+  <script src="../scripts/measure.ts"></script>
 </Sheet>

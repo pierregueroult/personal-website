@@ -4,7 +4,16 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: "https://noevalmont.dev",
   // keep the hand-written URLs: about.astro -> /about.html, work/index.astro -> /work/index.html
-  build: { format: "preserve" },
+  // about.html, work.html... served as /about, /work by the host (cleanUrls in vercel.json)
+  build: { format: "file" },
+  trailingSlash: "never",
   // keep whitespace between inline elements exactly as written
-  compressHTML: false,
+  vite: {
+    build: {
+      rolldownOptions: {
+        // one named chunk for GSAP, shared by every sheet and measured on the colophon
+        output: { codeSplitting: { groups: [{ name: "gsap", test: /node_modules[\\/]gsap[\\/](?!Flip)/ }] } },
+      },
+    },
+  },
 });

@@ -1,5 +1,5 @@
 ---
-import { FONTS_URL, SITE_NAME } from "../data/site";
+import { SITE_NAME } from "../data/site";
 
 export interface Og {
   slug: string;
@@ -9,7 +9,7 @@ export interface Og {
 interface Props {
   title: string;
   description?: string;
-  /** Path of the page on the site, e.g. "/now.html", "/" for the cover. */
+  /** Path of the page on the site, e.g. "/now", "/" for the cover. */
   path?: string;
   og?: Og;
   noindex?: boolean;
@@ -40,7 +40,10 @@ const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href 
   </>
 )}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href={FONTS_URL} rel="stylesheet">
-<script is:inline src="/vt.js"></script>
+<script is:inline>
+  // Runs in <head>, before the first render. When the page arrives through a view transition,
+  // mark it so motion.ts does not hide and reveal the title a second time while it morphs.
+  addEventListener("pagereveal", (event) => {
+    if (event.viewTransition) document.documentElement.classList.add("vt-arrived");
+  });
+</script>

@@ -1,0 +1,47 @@
+/* Rules only the colophon page uses, split out of global.css. */
+.status--aa .status__icon { background: var(--pen); }
+.doc--colophon .doc__title { font-size: clamp(64px, 11vw, 168px); }
+@media (min-width: 900px) { .doc--colophon .doc__meta { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.specimens { display: grid; gap: 0; border-top: 1.5px solid var(--ruler); }
+.specimen { margin: 0; display: grid; gap: 8px 40px; padding: 24px 0; border-bottom: 1px solid var(--major); grid-template-columns: minmax(0, 1fr); align-items: center; }
+@media (min-width: 800px) { .specimen { grid-template-columns: 260px minmax(0, 1fr); } }
+.specimen__glyph { margin: 0; font-size: clamp(72px, 9vw, 120px); line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
+.specimen__glyph--sans { font-family: var(--sans); font-weight: 500; }
+.specimen__glyph--mono { font: 500 clamp(52px, 6vw, 80px)/1 var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.specimen__glyph--hand { font-family: var(--hand); color: var(--pen); letter-spacing: 0; }
+.specimen figcaption { display: grid; gap: 6px; }
+.specimen figcaption p { margin: 0; }
+.specimen__name { font: 500 22px var(--sans); letter-spacing: -0.02em; }
+.specimen__role { color: var(--soft); }
+.specimen__sample--sans { font-size: 20px; }
+.specimen__sample--mono { font: 15px var(--mono); }
+.specimen__sample--hand { font: 22px var(--hand); color: var(--pen); }
+.swatches { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1.5px solid var(--ruler); }
+.swatches li { display: grid; gap: 8px 20px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--major); grid-template-columns: 56px minmax(0, 1fr); min-height: 40px; font: 13px var(--mono); color: var(--soft); }
+.swatches .swatch__score { grid-column: 2; }
+@media (min-width: 800px) { .swatches li { grid-template-columns: 56px minmax(0, 1fr) 30ch; } }
+@media (min-width: 800px) { .swatches .swatch__score { grid-column: auto; } }
+.swatch__chip { width: 56px; height: 40px; border: 1px solid var(--ruler); }
+.swatch__body { display: grid; gap: 2px; }
+.swatch__name { font: 500 14px var(--mono); color: var(--ink); white-space: pre; }
+.swatch__role { font: 14px var(--sans); color: var(--soft); }
+.swatch-legend { margin: 16px 0 0; font: 13px var(--mono); color: var(--soft); max-width: 70ch; }
+.mat-figure { margin: 0; }
+.mat-figure svg { max-width: 720px; }
+.mat-figure__minor path { stroke: #3a7a5e; stroke-width: 1; fill: none; }
+.mat-figure__major path { stroke: var(--ruler); stroke-width: 1.2; fill: none; }
+.weight { display: grid; gap: 16px; }
+.weight__total { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; font: 500 clamp(48px, 6vw, 80px)/1 var(--sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.weight__total small { font: 14px var(--mono); letter-spacing: 0; color: var(--soft); }
+.weight__track { position: relative; height: 14px; border: 1px solid var(--major); background: var(--mat-deep); }
+.weight__fill { position: absolute; inset: 0; background: var(--pen); transform: scaleX(0); transform-origin: 0 50%; }
+.weight__budget { position: absolute; top: -6px; bottom: -6px; left: calc(100% / 1.2); padding: 30px 0 0 6px; border-left: 2px dashed var(--ink); font: 11px var(--mono); color: var(--ink); white-space: nowrap; }
+.weight__track { margin-bottom: 18px; }
+.weight__table { width: 100%; border-collapse: collapse; font: 14px var(--mono); font-variant-numeric: tabular-nums; }
+.weight__table th { text-align: left; font-weight: 400; font-size: 12px; color: var(--soft); padding: 18px 16px 8px 0; border-bottom: 1.5px solid var(--ruler); }
+.weight__table td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--major); }
+.weight__table td:nth-child(n+2), .weight__table th:nth-child(n+2) { text-align: right; }
+.rules { margin: 0; padding: 0 0 0 1.5em; display: grid; gap: 14px; max-width: 72ch; }
+.rules li::marker { font: 13px var(--mono); color: var(--pen); }
+.rules li { color: var(--line); }
+.rules b { font-weight: 500; color: var(--ink); }

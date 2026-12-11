@@ -1,0 +1,66 @@
+/* Rules only the notes/index page uses, split out of global.css. */
+.doc--index .doc__title { font-size: clamp(64px, 12vw, 180px); }
+.series {
+  position: relative; margin: 64px 0 0; padding: 4px 0 4px 40px; width: fit-content; max-width: 100%;
+  display: grid; gap: 12px;
+}
+.series__brace { position: absolute; left: 0; top: 0; width: 24px; height: 100%; overflow: visible; }
+.series__label { margin: 0; font: 12px var(--mono); color: var(--soft); }
+.series__label em { font: 20px var(--hand); color: var(--pen); font-style: normal; }
+.series__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.series__list a { display: flex; gap: 14px; align-items: baseline; text-decoration: none; font-size: 17px; }
+.series__list a:hover { color: var(--pen); }
+.series__list span { font: 12px var(--mono); color: var(--soft); }
+.series__note { position: absolute; left: calc(100% + 20px); top: 40px; margin: 0; font: 19px var(--hand); color: var(--pen); white-space: nowrap; transform: rotate(-4deg); }
+@media (max-width: 899px) { .series__note { display: none; } }
+.filters {
+  position: sticky; top: calc(var(--ruler-size) + 49px); z-index: 5;
+  margin: 72px 0 0; padding: 14px 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+  background: var(--mat); border-bottom: 1.5px solid var(--ruler);
+}
+.filters__tags { position: relative; display: flex; flex-wrap: wrap; gap: 4px; }
+.filters__tags button {
+  padding: 6px 10px; border: 0; background: none; color: var(--soft); font: 13px var(--mono); cursor: pointer; transition: color .2s;
+}
+.filters__tags button:hover, .filters__tags button[aria-pressed="true"] { color: var(--ink); }
+.filters__tags sup { font-size: 10px; color: var(--soft); }
+.filters__pen { position: absolute; left: 0; bottom: -2px; height: 2px; width: 0; background: var(--pen); pointer-events: none; }
+.filters__search input {
+  width: min(260px, 100%); padding: 7px 10px; border: 1px solid var(--major); background: var(--mat-deep);
+  color: var(--ink); font: 13px var(--mono);
+}
+.filters__search input:focus { outline: none; border-color: var(--pen); }
+.filters__status { margin: 12px 0 0; min-height: 1.4em; font: 12px var(--mono); color: var(--soft); }
+.years { display: grid; gap: 0; margin-top: 16px; }
+.year { display: grid; grid-template-columns: 1fr; gap: 8px 48px; padding: 32px 0; border-bottom: 1px dashed var(--major); }
+@media (min-width: 900px) { .year { grid-template-columns: 240px minmax(0, 1fr); } }
+.year__num {
+  margin: 0; align-self: start;
+  font: 500 clamp(56px, 7vw, 104px)/0.9 var(--sans); letter-spacing: -0.05em;
+  color: transparent; -webkit-text-stroke: 1.2px var(--ruler);
+}
+@media (min-width: 900px) { .year__num { position: sticky; top: 200px; } }
+.entries { list-style: none; margin: 0; padding: 0; }
+.entry a {
+  position: relative; display: grid; grid-template-columns: 6ch minmax(0, 1fr) auto auto; gap: 24px; align-items: baseline;
+  padding: 18px 0; border-bottom: 1px solid var(--major); text-decoration: none;
+}
+.entry:last-child a { border-bottom: 0; }
+.entry time, .entry__len, .entry__tags { font: 13px var(--mono); color: var(--soft); }
+.entry__title { font-size: 20px; letter-spacing: -0.01em; transition: transform .3s cubic-bezier(.3, .7, .2, 1); }
+.entry a:hover .entry__title { transform: translateX(8px); }
+.entry__series { display: inline-block; margin-left: 10px; font: 17px var(--hand); font-style: normal; color: var(--pen); }
+@media (max-width: 700px) { .entry a { grid-template-columns: 1fr auto; gap: 4px 16px; } }
+@media (max-width: 700px) { .entry__title { grid-column: 1 / -1; grid-row: 1; } }
+@media (max-width: 700px) { .entry__tags { display: none; } }
+.none { margin: 48px 0; display: grid; justify-items: start; gap: 16px; color: var(--soft); }
+.none svg { width: 160px; overflow: visible; }
+.none .pen { stroke-dasharray: 260; animation: scribble 1.2s cubic-bezier(.6, 0, .3, 1) both; }
+.preview {
+  position: fixed; z-index: 35; top: 0; left: 0; width: 240px; pointer-events: none;
+  padding: 10px 12px 12px; background: var(--mat-deep); border: 1.5px solid var(--ruler);
+  opacity: 0; transform: translate(var(--x, -400px), var(--y, -400px)) scale(.92);
+  transition: opacity .2s;
+}
+.preview__ref { display: block; margin-bottom: 8px; font: 11px var(--mono); color: var(--soft); }
+@media (hover: none) { .preview { display: none; } }

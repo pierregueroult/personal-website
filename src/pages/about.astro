@@ -1,11 +1,12 @@
 ---
 import Sheet from "../layouts/Sheet.astro";
 import Cartouche from "../components/Cartouche.astro";
+import "../styles/pages/about.css";
 ---
 <Sheet
   title={"About and résumé. Noé Valmont"}
   description={"Noé Valmont, backend and platform engineer in Nantes. Experience, skills, education and recommendations, printable as an A4 résumé."}
-  path={"/about.html"}
+  path={"/about"}
   og={{"slug": "about", "type": "profile"}}
   bodyClass={"page-about"}
   mainClass={"doc doc--about"}
@@ -100,7 +101,7 @@ import Cartouche from "../components/Cartouche.astro";
               <p class="role__where">Internship, Rennes, on site. Apr 2024, Aug 2024, 5 mo</p>
               <h4>Platform engineering intern</h4>
               <ul>
-                <li>Built the first version of the CI build cache that became <a href="/work/f0rge.html">f0rge</a>.</li>
+                <li>Built the first version of the CI build cache that became <a href="/work/f0rge">f0rge</a>.</li>
                 <li>Median pipeline from 22 to 4 minutes, 1,500 runner hours saved a month.</li>
               </ul>
               <p class="chips"><span>Rust</span><span>Bazel remote API</span><span>S3</span><span>GitHub Actions</span></p>
@@ -169,11 +170,12 @@ import Cartouche from "../components/Cartouche.astro";
 
     <nav class="next" aria-label="Next">
       <span>see it in practice</span>
-      <a href="/work/f0rge.html">f0rge, the case study</a>
+      <a href="/work/f0rge">f0rge, the case study</a>
     </nav>
   
 
   <Fragment slot="after">
   <Cartouche>record, <span id="sheet-t">about and résumé</span></Cartouche>
   </Fragment>
+
 </Sheet>

@@ -1,14 +1,14 @@
 ---
 import Sheet from "../layouts/Sheet.astro";
 import Cartouche from "../components/Cartouche.astro";
+import "../styles/pages/uses.css";
 ---
 <Sheet
   title={"Uses. Noé Valmont"}
   description={"The desk, the tools and the agent setup Noé Valmont works with, as an exploded view and a bill of materials."}
-  path={"/uses.html"}
+  path={"/uses"}
   og={{"slug": "uses", "type": "website"}}
   mainClass={"doc doc--uses"}
-  scripts={["/uses.js"]}
 >
     <p class="doc__ref">assembly drawing / uses / updated 2026-12-01</p>
     <h1 class="doc__title">What's on the mat</h1>
@@ -123,11 +123,13 @@ import Cartouche from "../components/Cartouche.astro";
 
     <nav class="next" aria-label="Next">
       <span>what all of this is pointed at, this month</span>
-      <a href="/now.html">Now, rev D</a>
+      <a href="/now">Now, rev D</a>
     </nav>
   
 
   <Fragment slot="after">
   <Cartouche>assembly, <span id="sheet-t">uses</span></Cartouche>
   </Fragment>
+
+  <script src="../scripts/uses.ts"></script>
 </Sheet>

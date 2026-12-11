@@ -1,38 +1,53 @@
+import "./site";
+import { gsap, ScrollTrigger } from "./gsap";
+import { chartKit } from "./chart-kit";
+import OFF_DESK from "../data/off-the-desk.json";
+import type { RunningData } from "../data/off-the-desk";
+
+/** What the scroll-driven race animation needs from the marathon chart. */
+interface RaceControl {
+  setIndex: (index: number) => void;
+  last: number;
+}
+
 // Off the desk, chapter 03: the marathon pace trace with live telemetry, and the season chart.
 (() => {
-  const data = window.OFF_DESK?.running;
-  const kit = window.chartKit;
+  const data: RunningData = OFF_DESK.running;
+  const kit = chartKit;
   if (!data || !kit) return;
   const { el, text } = kit;
   const canHover = window.matchMedia("(hover: hover)").matches;
   const SUB3 = 180 / 42.195; // min per km
 
-  const clockTime = (minutes) => {
+  const clockTime = (minutes: number): string => {
     const total = Math.round(minutes * 60);
     const h = Math.floor(total / 3600);
     const m = Math.floor((total % 3600) / 60);
     const s = total % 60;
     return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   };
-  const mmss = (minutes) => {
+  const mmss = (minutes: number): string => {
     const total = Math.round(Math.abs(minutes) * 60);
     return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
   };
 
   // ------------------------------------------------------------------ marathon
-  function buildRace() {
+  function buildRace(): RaceControl | null {
     const svg = document.getElementById("race-chart");
-    if (!svg) return null;
+    if (!(svg instanceof SVGSVGElement)) return null;
     const { points, water } = data.race;
     const X0 = 60, X1 = 960, BASE = 320, TOP = 50, FAST = 3.8, SLOW = 5.0;
     const KM = points[points.length - 1][0];
-    const x = (km) => X0 + (km / KM) * (X1 - X0);
-    const y = (pace) => TOP + ((pace - FAST) / (SLOW - FAST)) * (BASE - TOP);
+    const x = (km: number) => X0 + (km / KM) * (X1 - X0);
+    const y = (pace: number) => TOP + ((pace - FAST) / (SLOW - FAST)) * (BASE - TOP);
     const line = points.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[3]).toFixed(1)}`).join(" ");
     const area = `${line} L${X1} ${BASE} L${X0} ${BASE} Z`;
 
-    document.querySelector(".race__name").textContent = data.race.name;
-    document.querySelector(".race__date").textContent = `${data.race.date}, 42.195 km, road`;
+    const raceName = document.querySelector(".race__name");
+    const raceDate = document.querySelector(".race__date");
+    if (!raceName || !raceDate) return null;
+    raceName.textContent = data.race.name;
+    raceDate.textContent = `${data.race.date}, 42.195 km, road`;
 
     const grid = el("g", { class: "rc-grid" }, svg);
     [4.0, 4.5, 5.0].forEach((pace) => {
@@ -59,7 +74,7 @@
     el("line", { class: "rc-base", x1: X0, x2: X1, y1: BASE, y2: BASE }, svg);
 
     // pen notes, placed from the data
-    const at = (km) => points[Math.round(km / 0.2)];
+    const at = (km: number) => points[Math.round(km / 0.2)];
     const notes = el("g", { class: "rc-notes" }, svg);
     const fast = at(2.4);
     el("path", { class: "pen", d: `M${x(2.4) + 70} ${y(fast[3]) - 34} C ${x(2.4) + 40} ${y(fast[3]) - 36}, ${x(2.4) + 12} ${y(fast[3]) - 26}, ${x(2.4) + 2} ${y(fast[3]) - 8}` }, notes);
@@ -76,11 +91,12 @@
     const stem = el("line", { class: "rc-runner__stem", x1: 0, x2: 0, y1: 0, y2: BASE }, runner);
     const dot = el("circle", { class: "rc-runner__dot", r: 7, cx: 0, cy: 0 }, runner);
 
-    const readout = Object.fromEntries([...document.querySelectorAll("[data-t]")].map((node) => [node.dataset.t, node]));
+    const readout: Record<string, HTMLElement> = Object.fromEntries([...document.querySelectorAll<HTMLElement>("[data-t]")].map((node) => [String(node.dataset.t), node]));
     const scrub = document.getElementById("race-scrub");
-    const lerp = (a, b, t) => a + (b - a) * t;
+    if (!(scrub instanceof HTMLInputElement)) return null;
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-    function setIndex(index) {
+    const setIndex = (index: number): void => {
       const clamped = Math.max(0, Math.min(points.length - 1, index));
       const i = Math.floor(clamped);
       const t = clamped - i;
@@ -105,13 +121,15 @@
       readout.hr.textContent = `${a[4]} bpm`;
       scrub.value = String(Math.round(clamped));
       scrub.setAttribute("aria-valuetext", `km ${km.toFixed(1)}, ${clockTime(elapsed)} elapsed, ${mmss(a[3])} per km`);
-    }
+    };
 
     let scrollIndex = points.length - 1;
     scrub.addEventListener("input", () => { scrollIndex = Number(scrub.value); setIndex(scrollIndex); });
     if (canHover) {
       svg.addEventListener("pointermove", (event) => {
-        const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return;
+        const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse());
         setIndex(((point.x - X0) / (X1 - X0)) * KM / 0.2);
       });
       svg.addEventListener("pointerleave", () => setIndex(scrollIndex));
@@ -121,15 +139,15 @@
   }
 
   // ------------------------------------------------------------------ season
-  function buildSeason() {
+  function buildSeason(): void {
     const svg = document.getElementById("season-chart");
-    if (!svg) return;
+    const tip = document.getElementById("season-tip");
+    if (!(svg instanceof SVGSVGElement) || !tip) return;
     const weeks = data.weeks;
     const X0 = 50, X1 = 970, BASE = 230, TOP = 30, MAX = 100, SLOTS = 52;
     const slot = (X1 - X0) / SLOTS;
     const width = slot - 4;
-    const y = (km) => BASE - (km / MAX) * (BASE - TOP);
-    const tip = document.getElementById("season-tip");
+    const y = (km: number) => BASE - (km / MAX) * (BASE - TOP);
     const figure = svg.closest("figure");
 
     const grid = el("g", { class: "rc-grid" }, svg);
@@ -151,7 +169,7 @@
       }, bars);
       const hit = el("rect", { class: "sc-hit", x: left - 2, y: TOP, width: slot, height: BASE - TOP }, svg);
       const show = () => {
-        figure.classList.add("has-hot");
+        figure?.classList.add("has-hot");
         bars.querySelectorAll(".is-hot").forEach((node) => node.classList.remove("is-hot"));
         bar.classList.add("is-hot");
         kit.showTip(tip, svg, [`week ${week}${week === 41 ? ", race week" : ""}`, `${km} km`, `${runs} runs`], left + width / 2, top);
@@ -160,7 +178,7 @@
       hit.addEventListener("pointerdown", show);
     });
     svg.addEventListener("pointerleave", () => {
-      figure.classList.remove("has-hot");
+      figure?.classList.remove("has-hot");
       bars.querySelectorAll(".is-hot").forEach((node) => node.classList.remove("is-hot"));
       tip.hidden = true;
     });
@@ -171,8 +189,10 @@
     const race = weeks.find(([week]) => week === 41);
     const rx = X0 + 40 * slot + 2 + width / 2;
     const notes = el("g", { class: "rc-notes" }, svg);
-    el("path", { class: "pen", d: `M${rx + 60} ${y(race[1]) - 40} C ${rx + 36} ${y(race[1]) - 42}, ${rx + 10} ${y(race[1]) - 32}, ${rx + 2} ${y(race[1]) - 8}` }, notes);
-    text(notes, rx + 66, y(race[1]) - 36, "race week", "dg-note");
+    if (race) {
+      el("path", { class: "pen", d: `M${rx + 60} ${y(race[1]) - 40} C ${rx + 36} ${y(race[1]) - 42}, ${rx + 10} ${y(race[1]) - 32}, ${rx + 2} ${y(race[1]) - 8}` }, notes);
+      text(notes, rx + 66, y(race[1]) - 36, "race week", "dg-note");
+    }
     const peak = weeks.reduce((best, week) => (week[1] > best[1] ? week : best));
     text(notes, X0 + (peak[0] - 1) * slot - 4, y(peak[1]) - 14, `peak, ${peak[1]} km`, "dg-note rc-note-end");
 
@@ -184,14 +204,13 @@
         cell.textContent = value;
         row.append(cell);
       });
-      body.append(row);
+      body?.append(row);
     });
   }
 
   // ------------------------------------------------------------------ motion
-  function animate(race) {
+  function animate(race: RaceControl | null): void {
     if (!kit.motionOk()) return;
-    const { gsap } = window;
     const mm = gsap.matchMedia();
     if (race) {
       mm.add("(min-width: 1000px) and (min-height: 700px)", () => {
@@ -207,7 +226,7 @@
     }
     gsap.from(".sc-bar", { scaleY: 0, transformOrigin: "50% 100%", duration: 0.7, ease: "power3.out", stagger: 0.015,
       scrollTrigger: { trigger: "#season-chart", start: "top 80%", once: true } });
-    gsap.utils.toArray(".tiles").forEach((tiles) => {
+    gsap.utils.toArray<HTMLElement>(".tiles").forEach((tiles) => {
       gsap.from(tiles.children, { autoAlpha: 0, y: 16, duration: 0.6, stagger: 0.07, ease: "power3.out",
         scrollTrigger: { trigger: tiles, start: "top 88%", once: true } });
     });
@@ -218,7 +237,7 @@
       scrollTrigger: { trigger: ".zones", start: "top 85%", once: true } });
     gsap.from(".records__table tbody tr", { autoAlpha: 0, x: -12, duration: 0.45, stagger: 0.06, ease: "power2.out",
       scrollTrigger: { trigger: ".records__table", start: "top 85%", once: true } });
-    window.ScrollTrigger.refresh();
+    ScrollTrigger.refresh();
   }
 
   buildSeason();

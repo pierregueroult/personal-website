@@ -1,17 +1,18 @@
 ---
 import Sheet from "../../layouts/Sheet.astro";
 import Cartouche from "../../components/Cartouche.astro";
+import "../../styles/pages/work-f0rge.css";
 ---
 <Sheet
   title={"f0rge, a remote build cache for Rust monorepos. Noé Valmont"}
   description={"How f0rge took median CI time from 22 minutes to 4 minutes 10 by keying the cache on the resolved dependency graph."}
-  path={"/work/f0rge.html"}
+  path={"/work/f0rge"}
   og={{"slug": "f0rge", "type": "article"}}
   mainClass={"doc"}
   current={"work"}
   progress
 >
-    <a class="doc__back" href="/work/index.html">back to all work</a>
+    <a class="doc__back" href="/work">back to all work</a>
     <p class="doc__ref">part A-01 / case study / 2026</p>
     <h1 class="doc__title">f0rge: a build cache that trusts the graph, not the lockfile</h1>
     <p class="doc__dek">Our Rust monorepo spent more time compiling in CI than engineers spent reviewing. f0rge made builds fast by changing one thing: what a cache key means.</p>
@@ -134,7 +135,7 @@ import Cartouche from "../../components/Cartouche.astro";
 
       <nav class="next wide" aria-label="Next project">
         <span>next part, A-02</span>
-        <a href="/work/index.html#qu1et">qu1et, alert deduplication</a>
+        <a href="/work#qu1et">qu1et, alert deduplication</a>
       </nav>
     </div>
   
@@ -142,4 +143,5 @@ import Cartouche from "../../components/Cartouche.astro";
   <Fragment slot="after">
   <Cartouche>part A-01, <span id="sheet-t">f0rge</span></Cartouche>
   </Fragment>
+
 </Sheet>

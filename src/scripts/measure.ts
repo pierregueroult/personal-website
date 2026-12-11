@@ -1,3 +1,4 @@
+import "./site";
 // 404: a live dimension line from the pointer to the way home, labelled in millimetres.
 (() => {
   const svg = document.getElementById("measure");
@@ -10,11 +11,13 @@
   const tickA = document.getElementById("measure-a");
   const tickB = document.getElementById("measure-b");
   const label = document.getElementById("measure-label");
-  const set = (el, attrs) => Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v.toFixed ? v.toFixed(1) : v));
-  let pointer = null;
+  if (!line || !tickA || !tickB || !label) return;
+  const set = (el: Element, attrs: Record<string, number | string>) =>
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, typeof v === "number" ? v.toFixed(1) : v));
+  let pointer: { x: number; y: number } | null = null;
   let frame = 0;
 
-  function render() {
+  const render = (): void => {
     frame = 0;
     if (!pointer) return;
     const box = home.getBoundingClientRect();
@@ -45,7 +48,7 @@
     const my = (pointer.y + by) / 2 + ny * 14;
     set(label, { x: mx, y: my });
     label.setAttribute("transform", `rotate(${upright.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)})`);
-  }
+  };
 
   window.addEventListener("pointermove", (event) => {
     pointer = { x: event.clientX, y: event.clientY };

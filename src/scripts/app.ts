@@ -1,11 +1,14 @@
 // Deskmat sketch: rulers, pen marks, sheet tracking. No dependencies.
+type Point = [x: number, y: number];
+type Random = () => number;
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 const RULER = 28;
 const PX_PER_MM = 12;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Deterministic randomness so the pen marks look the same on every visit.
-function makeRandom(seed) {
+function makeRandom(seed: number): Random {
   let state = seed >>> 0;
   return () => {
     state = (state * 1664525 + 1013904223) >>> 0;
@@ -14,9 +17,10 @@ function makeRandom(seed) {
 }
 
 // ------------------------------------------------------------------ rulers
-function drawRulerNumbers() {
+function drawRulerNumbers(): void {
   const rulerX = document.querySelector(".ruler--x");
   const rulerY = document.querySelector(".ruler--y");
+  if (!rulerX || !rulerY) return;
   rulerX.querySelectorAll(".ruler__num").forEach((n) => n.remove());
   rulerY.querySelectorAll(".ruler__num").forEach((n) => n.remove());
   for (let x = 120, cm = 1; x < window.innerWidth; x += 120, cm += 1) {
@@ -27,7 +31,7 @@ function drawRulerNumbers() {
   }
 }
 
-function rulerNumber(value, position) {
+function rulerNumber(value: number, position: Partial<Pick<CSSStyleDeclaration, "left" | "top">>): HTMLSpanElement {
   const span = document.createElement("span");
   span.className = "ruler__num";
   span.textContent = String(value);
@@ -35,10 +39,11 @@ function rulerNumber(value, position) {
   return span;
 }
 
-function trackPointer() {
+function trackPointer(): void {
   const markerX = document.getElementById("marker-x");
   const markerY = document.getElementById("marker-y");
   const coords = document.getElementById("coords");
+  if (!markerX || !markerY || !coords) return;
   let frame = 0;
   let last = { x: 0, y: 0 };
 
@@ -59,7 +64,7 @@ function trackPointer() {
   document.addEventListener("pointerleave", () => document.body.classList.remove("pointer-in"));
 }
 
-function startClock() {
+function startClock(): void {
   const clock = document.getElementById("clock");
   if (!clock) return;
   const format = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
@@ -69,9 +74,9 @@ function startClock() {
 }
 
 // ------------------------------------------------------------------ pen marks
-function smoothPath(points, closed = false) {
+function smoothPath(points: Point[], closed = false): string {
   // Catmull-Rom through the points, written as cubic Béziers.
-  const pts = closed ? [points.at(-1), ...points, points[0], points[1]] : [points[0], ...points, points.at(-1)];
+  const pts = closed ? [points[points.length - 1], ...points, points[0], points[1]] : [points[0], ...points, points[points.length - 1]];
   let d = `M${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
   for (let i = 1; i < pts.length - 2; i += 1) {
     const [p0, p1, p2, p3] = [pts[i - 1], pts[i], pts[i + 1], pts[i + 2]];
@@ -82,7 +87,7 @@ function smoothPath(points, closed = false) {
   return d;
 }
 
-function roughEllipse(width, height, random) {
+function roughEllipse(width: number, height: number, random: Random): string {
   // A pen circling a word: a bit more than one turn, never quite closing on itself.
   const cx = width / 2;
   const cy = height / 2;
@@ -91,7 +96,7 @@ function roughEllipse(width, height, random) {
   const start = -Math.PI * 0.9 + random() * 0.3;
   const turns = 1.12;
   const steps = 14;
-  const points = [];
+  const points: Point[] = [];
   for (let i = 0; i <= steps; i += 1) {
     const a = start + (i / steps) * Math.PI * 2 * turns;
     const wobble = 1 + (random() - 0.5) * 0.08 + (i / steps) * 0.06;
@@ -100,9 +105,9 @@ function roughEllipse(width, height, random) {
   return smoothPath(points);
 }
 
-function roughUnderline(width, height, random) {
+function roughUnderline(width: number, height: number, random: Random): string {
   const y = height + 4;
-  const points = [];
+  const points: Point[] = [];
   const steps = 6;
   for (let i = 0; i <= steps; i += 1) {
     points.push([-4 + (i / steps) * (width + 10), y + (random() - 0.5) * 3 + (i / steps) * 2]);
@@ -110,13 +115,13 @@ function roughUnderline(width, height, random) {
   return smoothPath(points);
 }
 
-function addMark(element, kind, random) {
+function addMark(element: Element, kind: "circle" | "underline", random: Random): void {
   const { width, height } = element.getBoundingClientRect();
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.classList.add("mark-svg");
   svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("width", width);
-  svg.setAttribute("height", height);
+  svg.setAttribute("width", String(width));
+  svg.setAttribute("height", String(height));
   svg.style.left = "0";
   svg.style.top = "0";
   const path = document.createElementNS(SVG_NS, "path");
@@ -128,23 +133,23 @@ function addMark(element, kind, random) {
   element.classList.add("draw");
 }
 
-function placeMarks() {
+function placeMarks(): void {
   const random = makeRandom(2027);
   document.querySelectorAll(".circled").forEach((el) => addMark(el, "circle", random));
   document.querySelectorAll(".underlined").forEach((el) => addMark(el, "underline", random));
   document.querySelectorAll(".note").forEach((el) => el.classList.add("draw"));
-  document.querySelectorAll(".draw .pen").forEach((path) => {
-    path.style.setProperty("--len", Math.ceil(path.getTotalLength() + 2));
+  document.querySelectorAll<SVGGeometryElement>(".draw .pen").forEach((path) => {
+    path.style.setProperty("--len", String(Math.ceil(path.getTotalLength() + 2)));
   });
 }
 
-function drawMark(target) {
+function drawMark(target: Element): void {
   target.classList.add("is-drawn");
 }
 
-function revealMarks() {
+function revealMarks(): void {
   const heroWaits = document.documentElement.classList.contains("has-motion");
-  const targets = [...document.querySelectorAll(".draw")].filter((t) => !(heroWaits && t.closest(".hero")));
+  const targets = [...document.querySelectorAll<HTMLElement>(".draw")].filter((t) => !(heroWaits && t.closest(".hero")));
   if (reducedMotion || !("IntersectionObserver" in window)) {
     targets.forEach((t) => t.classList.add("is-drawn"));
     return;
@@ -153,7 +158,7 @@ function revealMarks() {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       // a small delay per mark, so the pen seems to move from one to the next
-      const delay = Number(entry.target.dataset.delay || 0);
+      const delay = Number(entry.target.getAttribute("data-delay") || 0);
       setTimeout(() => entry.target.classList.add("is-drawn"), delay);
       observer.unobserve(entry.target);
     });
@@ -162,17 +167,17 @@ function revealMarks() {
 }
 
 // ------------------------------------------------------------------ sheets
-function trackSheets() {
+function trackSheets(): void {
   const sheets = [...document.querySelectorAll(".sheet")];
   const number = document.getElementById("sheet-n");
   const title = document.getElementById("sheet-t");
-  if (!number || !sheets.length) return;
-  const navLinks = [...document.querySelectorAll(".topbar nav a")];
+  if (!number || !title || !sheets.length) return;
+  const navLinks = [...document.querySelectorAll<HTMLAnchorElement>(".topbar nav a")];
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
-      number.textContent = entry.target.dataset.sheet;
-      title.textContent = entry.target.dataset.title;
+      number.textContent = entry.target.getAttribute("data-sheet");
+      title.textContent = entry.target.getAttribute("data-title");
       navLinks.forEach((a) => a.toggleAttribute("aria-current", a.hash === `#${entry.target.id}`));
       navLinks.forEach((a) => { if (a.hasAttribute("aria-current")) a.setAttribute("aria-current", "true"); });
     });
@@ -181,7 +186,7 @@ function trackSheets() {
 }
 
 // ------------------------------------------------------------------ activity
-function drawHeatmap() {
+function drawHeatmap(): void {
   const heat = document.getElementById("heat");
   if (!heat) return;
   const random = makeRandom(41);
@@ -192,18 +197,18 @@ function drawHeatmap() {
     const busy = random();
     const level = busy < (weekend ? 0.6 : 0.18) ? 0 : Math.ceil(busy * 4);
     const cell = document.createElement("i");
-    cell.style.setProperty("--o", [0.06, 0.25, 0.45, 0.7, 0.95][level]);
+    cell.style.setProperty("--o", String([0.06, 0.25, 0.45, 0.7, 0.95][level]));
     fragment.append(cell);
   }
   heat.append(fragment);
 }
 
 // ------------------------------------------------------------------ contact
-function enableCopy() {
-  document.querySelectorAll("[data-copy]").forEach((button) => {
+function enableCopy(): void {
+  document.querySelectorAll<HTMLElement>("[data-copy]").forEach((button) => {
     button.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(button.dataset.copy);
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
         button.textContent = "Copied";
         showTick(button);
       } catch {
@@ -214,24 +219,29 @@ function enableCopy() {
   });
 }
 
-function showTick(button) {
-  let tick = button.nextElementSibling;
-  if (!tick || !tick.classList.contains("copy-tick")) {
-    tick = document.createElementNS(SVG_NS, "svg");
-    tick.setAttribute("class", "copy-tick");
-    tick.setAttribute("viewBox", "0 0 22 22");
-    tick.setAttribute("aria-hidden", "true");
-    tick.innerHTML = '<path class="pen" d="M3 12 C 6 14, 8 17, 9 19 C 12 12, 15 7, 20 3"/>';
-    button.after(tick);
-  }
+function createTick(button: Element): SVGSVGElement {
+  const tick = document.createElementNS(SVG_NS, "svg");
+  tick.setAttribute("class", "copy-tick");
+  tick.setAttribute("viewBox", "0 0 22 22");
+  tick.setAttribute("aria-hidden", "true");
+  tick.innerHTML = '<path class="pen" d="M3 12 C 6 14, 8 17, 9 19 C 12 12, 15 7, 20 3"/>';
+  button.after(tick);
+  return tick;
+}
+
+function showTick(button: Element): void {
+  const next = button.nextElementSibling;
+  const tick = next && next.classList.contains("copy-tick") ? next : createTick(button);
   tick.classList.remove("is-on");
   requestAnimationFrame(() => requestAnimationFrame(() => tick.classList.add("is-on")));
 }
 
-function enableCodeCopy() {
-  document.querySelectorAll("[data-copy-code]").forEach((button) => {
+function enableCodeCopy(): void {
+  document.querySelectorAll<HTMLElement>("[data-copy-code]").forEach((button) => {
     button.addEventListener("click", async () => {
-      const code = button.closest(".code").querySelector("pre").innerText;
+      const pre = button.closest(".code")?.querySelector("pre");
+      if (!pre) return;
+      const code = pre.innerText;
       try {
         await navigator.clipboard.writeText(code);
         button.textContent = "copied";
@@ -243,10 +253,10 @@ function enableCodeCopy() {
   });
 }
 
-function trackToc() {
-  const links = [...document.querySelectorAll(".toc a")];
+function trackToc(): void {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
   if (!links.length) return;
-  const headings = links.map((a) => document.querySelector(a.hash)).filter(Boolean);
+  const headings = links.map((a) => document.querySelector(a.hash)).filter((h) => h !== null);
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -257,7 +267,7 @@ function trackToc() {
   headings.forEach((h) => observer.observe(h));
 }
 
-function enablePrint() {
+function enablePrint(): void {
   const buttons = document.querySelectorAll("[data-print]");
   buttons.forEach((button) => button.addEventListener("click", () => window.print()));
   // the palette's "Print résumé" lands here with #print
@@ -268,10 +278,10 @@ function enablePrint() {
 }
 
 // Paper can't be clicked: open every closed <details> for printing, then put them back.
-function openDetailsForPrint() {
-  let opened = [];
+function openDetailsForPrint(): void {
+  let opened: HTMLDetailsElement[] = [];
   window.addEventListener("beforeprint", () => {
-    opened = [...document.querySelectorAll("details:not([open])")];
+    opened = [...document.querySelectorAll<HTMLDetailsElement>("details:not([open])")];
     opened.forEach((details) => { details.open = true; });
   });
   window.addEventListener("afterprint", () => {
@@ -281,7 +291,7 @@ function openDetailsForPrint() {
 }
 
 // ------------------------------------------------------------------ start
-function start() {
+function start(): void {
   drawRulerNumbers();
   trackPointer();
   startClock();
@@ -300,5 +310,6 @@ function start() {
   });
 }
 
-window.deskmat = { drawMark, reducedMotion };
 start();
+
+export { drawMark, reducedMotion };

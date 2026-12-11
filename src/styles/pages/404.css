@@ -1,0 +1,25 @@
+/* Rules only the 404 page uses, split out of global.css. */
+.page-404 { overflow: hidden; }
+.lost { min-height: 100svh; display: grid; place-items: center; padding: 120px var(--gutter) 80px calc(var(--ruler-size) + var(--gutter)); }
+.lost__sheet { position: relative; width: min(900px, 100%); padding: clamp(32px, 6vw, 72px); display: grid; gap: 20px; justify-items: start; }
+.lost__frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lost__outline { fill: none; stroke: var(--ruler); stroke-width: 1.5; stroke-dasharray: 10 8; vector-effect: non-scaling-stroke; }
+.lost__crop { fill: none; stroke: var(--pen); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lost__ref { position: relative; margin: 0; font: 13px var(--mono); color: var(--soft); }
+.lost__title { position: relative; margin: 0; display: grid; gap: 8px; font-weight: 500; }
+.lost__code {
+  font: 500 clamp(120px, 22vw, 300px)/0.82 var(--sans); letter-spacing: -0.06em;
+  color: transparent; -webkit-text-stroke: 1.5px var(--ruler);
+}
+.lost__line { font-size: clamp(28px, 4vw, 52px); line-height: 1.05; letter-spacing: -0.035em; }
+.lost__text { position: relative; margin: 0; max-width: 46ch; color: var(--line); font-size: 18px; }
+.lost__actions { position: relative; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.lost__actions .copy { text-decoration: none; }
+.note--lost { position: relative; align-self: center; }
+.note--lost svg { width: 90px; height: 40px; }
+@media (max-width: 899px) { .note--lost { display: none; } }
+.measure { position: fixed; inset: 0; z-index: 25; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.measure__line, .measure__tick { stroke: var(--pen); stroke-width: 1.2; }
+.measure__line { stroke-dasharray: 6 5; }
+.measure__label { font: 12px var(--mono); fill: var(--pen); text-anchor: middle; }
+@media (hover: none) { .measure { display: none; } }

@@ -1,16 +1,15 @@
 ---
 import Sheet from "../../layouts/Sheet.astro";
 import Cartouche from "../../components/Cartouche.astro";
+import "../../styles/pages/notes-index.css";
 ---
 <Sheet
   title={"Notes. Noé Valmont"}
   description={"Technical notes on Postgres, Rust, CI and working with coding agents, written when something was learned the hard way."}
-  path={"/notes/index.html"}
+  path={"/notes"}
   og={{"slug": "notes", "type": "website"}}
   mainClass={"doc doc--index"}
   current={"notes"}
-  plugins={["Flip"]}
-  scripts={["/notes-index.js"]}
 >
     <p class="doc__ref">index / <span data-total>13</span> notes / since 2024</p>
     <h1 class="doc__title">Notes</h1>
@@ -50,7 +49,7 @@ import Cartouche from "../../components/Cartouche.astro";
         <h2 class="year__num" id="y2026">2026</h2>
         <ol class="entries">
           <li class="entry" id="idempotency-keys" data-tags="postgres apis" data-preview="state" data-flip-id="idempotency-keys">
-            <a href="/notes/idempotency-keys.html"><time datetime="2026-11-18">11.18</time><span class="entry__title">Idempotency keys are a schema decision</span><span class="entry__tags">postgres, apis</span><span class="entry__len">9 min</span></a>
+            <a href="/notes/idempotency-keys"><time datetime="2026-11-18">11.18</time><span class="entry__title">Idempotency keys are a schema decision</span><span class="entry__tags">postgres, apis</span><span class="entry__len">9 min</span></a>
           </li>
           <li class="entry" id="reviewing-agent-diffs" data-tags="agents" data-preview="bars" data-flip-id="reviewing-agent-diffs">
             <a href="#reviewing-agent-diffs"><time datetime="2026-10-02">10.02</time><span class="entry__title">Reviewing 40 agent diffs a day without going numb <em class="entry__series">part 3 of 3</em></span><span class="entry__tags">agents</span><span class="entry__len">12 min</span></a>
@@ -117,4 +116,6 @@ import Cartouche from "../../components/Cartouche.astro";
   <Cartouche>index, <span id="sheet-t">notes</span></Cartouche>
   <div class="preview" id="preview" aria-hidden="true"><span class="preview__ref"></span><div class="preview__fig"></div></div>
   </Fragment>
+
+  <script src="../../scripts/notes-index.ts"></script>
 </Sheet>

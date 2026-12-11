@@ -1,41 +1,61 @@
 // Command palette: ⌘K / Ctrl+K or "/" opens a search over pages, notes and actions.
+
+interface EntryBase {
+  group: string;
+  title: string;
+  hint: string;
+  keys: string;
+}
+
+/** An entry either links somewhere or runs an action in place. */
+type Entry = EntryBase & ({ href: string } | { run: () => unknown });
+
+interface Score {
+  total: number;
+  hits: number[];
+}
+
+interface Result extends Score {
+  entry: Entry;
+}
+
 (() => {
-  const ROOT = new URL(".", document.currentScript.src);
+  const ROOT = new URL("/", location.href);
   const EMAIL = "hello@noevalmont.dev";
 
-  const ENTRIES = [
-    { group: "pages", title: "Cover", hint: "sheet 01", href: "index.html", keys: "home start" },
-    { group: "pages", title: "Work, the plan chest", hint: "6 drawers", href: "work/index.html", keys: "projects portfolio case studies" },
-    { group: "pages", title: "How I work with agents", hint: "sheet 03", href: "index.html#method", keys: "method process ai" },
-    { group: "pages", title: "About and résumé", hint: "record", href: "about.html", keys: "cv resume experience linkedin career" },
-    { group: "pages", title: "All notes", hint: "index", href: "notes/index.html", keys: "blog articles writing" },
-    { group: "pages", title: "Uses, the desk exploded", hint: "assembly", href: "uses.html", keys: "setup tools hardware keyboard editor stack" },
-    { group: "pages", title: "Now", hint: "rev D", href: "now.html", keys: "current focus reading learning" },
-    { group: "pages", title: "Off the desk", hint: "field notes", href: "off-the-desk.html", keys: "sport running marathon gym strength lifting driving car stats hobbies" },
-    { group: "pages", title: "Contact", hint: "form CR-1", href: "contact.html", keys: "email hire mail freelance talk form" },
-    { group: "pages", title: "Colophon", hint: "sheet 00", href: "colophon.html", keys: "fonts colours colors contrast grid weight how this site is made" },
-    { group: "work", title: "f0rge, build cache for Rust monorepos", hint: "A-01", href: "work/f0rge.html", keys: "rust ci cache bazel case study" },
-    { group: "work", title: "qu1et, alert deduplication", hint: "A-02", href: "work/index.html#qu1et", keys: "go alerts oncall" },
-    { group: "work", title: "tally, double-entry ledger", hint: "A-03", href: "work/index.html#tally", keys: "postgres money payments typescript" },
-    { group: "work", title: "relay, webhook delivery", hint: "A-04", href: "work/index.html#relay", keys: "rust webhooks retries" },
-    { group: "work", title: "ferry, zero-downtime migrations", hint: "A-05", href: "work/index.html#ferry", keys: "go postgres schema retired" },
-    { group: "work", title: "p1ng, uptime checks", hint: "A-06", href: "work/index.html#p1ng", keys: "typescript monitoring archived student" },
-    { group: "notes", title: "Idempotency keys are a schema decision", hint: "9 min", href: "notes/idempotency-keys.html", keys: "postgres apis payments" },
-    { group: "notes", title: "Reviewing 40 agent diffs a day without going numb", hint: "12 min", href: "notes/index.html#reviewing-agent-diffs", keys: "agents review" },
-    { group: "notes", title: "Postgres is a fine queue until it isn't", hint: "7 min", href: "notes/index.html#postgres-queue", keys: "postgres queue skip locked" },
-    { group: "notes", title: "What 91 % cache hits actually took", hint: "15 min", href: "notes/index.html#cache-hits", keys: "rust ci f0rge" },
-    { group: "notes", title: "Write the spec, then let the agent argue with it", hint: "6 min", href: "notes/index.html#spec-first", keys: "agents spec" },
+  const ENTRIES: Entry[] = [
+    { group: "pages", title: "Cover", hint: "sheet 01", href: "", keys: "home start" },
+    { group: "pages", title: "Work, the plan chest", hint: "6 drawers", href: "work", keys: "projects portfolio case studies" },
+    { group: "pages", title: "How I work with agents", hint: "sheet 03", href: "#method", keys: "method process ai" },
+    { group: "pages", title: "About and résumé", hint: "record", href: "about", keys: "cv resume experience linkedin career" },
+    { group: "pages", title: "All notes", hint: "index", href: "notes", keys: "blog articles writing" },
+    { group: "pages", title: "Uses, the desk exploded", hint: "assembly", href: "uses", keys: "setup tools hardware keyboard editor stack" },
+    { group: "pages", title: "Now", hint: "rev D", href: "now", keys: "current focus reading learning" },
+    { group: "pages", title: "Off the desk", hint: "field notes", href: "off-the-desk", keys: "sport running marathon gym strength lifting driving car stats hobbies" },
+    { group: "pages", title: "Contact", hint: "form CR-1", href: "contact", keys: "email hire mail freelance talk form" },
+    { group: "pages", title: "Colophon", hint: "sheet 00", href: "colophon", keys: "fonts colours colors contrast grid weight how this site is made" },
+    { group: "work", title: "f0rge, build cache for Rust monorepos", hint: "A-01", href: "work/f0rge", keys: "rust ci cache bazel case study" },
+    { group: "work", title: "qu1et, alert deduplication", hint: "A-02", href: "work#qu1et", keys: "go alerts oncall" },
+    { group: "work", title: "tally, double-entry ledger", hint: "A-03", href: "work#tally", keys: "postgres money payments typescript" },
+    { group: "work", title: "relay, webhook delivery", hint: "A-04", href: "work#relay", keys: "rust webhooks retries" },
+    { group: "work", title: "ferry, zero-downtime migrations", hint: "A-05", href: "work#ferry", keys: "go postgres schema retired" },
+    { group: "work", title: "p1ng, uptime checks", hint: "A-06", href: "work#p1ng", keys: "typescript monitoring archived student" },
+    { group: "notes", title: "Idempotency keys are a schema decision", hint: "9 min", href: "notes/idempotency-keys", keys: "postgres apis payments" },
+    { group: "notes", title: "Reviewing 40 agent diffs a day without going numb", hint: "12 min", href: "notes#reviewing-agent-diffs", keys: "agents review" },
+    { group: "notes", title: "Postgres is a fine queue until it isn't", hint: "7 min", href: "notes#postgres-queue", keys: "postgres queue skip locked" },
+    { group: "notes", title: "What 91 % cache hits actually took", hint: "15 min", href: "notes#cache-hits", keys: "rust ci f0rge" },
+    { group: "notes", title: "Write the spec, then let the agent argue with it", hint: "6 min", href: "notes#spec-first", keys: "agents spec" },
     { group: "actions", title: "Copy email address", hint: EMAIL, run: () => navigator.clipboard.writeText(EMAIL), keys: "contact mail" },
-    { group: "actions", title: "Print résumé", hint: "A4", href: "about.html#print", keys: "cv pdf resume" },
+    { group: "actions", title: "Print résumé", hint: "A4", href: "about#print", keys: "cv pdf resume" },
     { group: "actions", title: "Read the plain-text version", hint: "llms.txt", href: "llms.txt", keys: "agents text" },
     { group: "actions", title: "Back to top", hint: "home key", run: () => window.scrollTo({ top: 0 }), keys: "scroll up" },
   ];
 
   // Subsequence match with bonuses for word starts and runs. Returns null when it does not match.
-  function score(query, text) {
+  function score(query: string, text: string): Score | null {
     const q = query.toLowerCase();
     const t = text.toLowerCase();
-    const hits = [];
+    const hits: number[] = [];
     let total = 0;
     let from = 0;
     for (const char of q) {
@@ -51,7 +71,7 @@
     return { total, hits };
   }
 
-  function highlight(text, hits) {
+  function highlight(text: string, hits: number[]): DocumentFragment {
     const fragment = document.createDocumentFragment();
     const set = new Set(hits);
     let buffer = "";
@@ -70,7 +90,7 @@
     return fragment;
   }
 
-  function build() {
+  function build(): HTMLDialogElement {
     const dialog = document.createElement("dialog");
     dialog.className = "palette";
     dialog.setAttribute("aria-label", "Search the site");
@@ -91,17 +111,18 @@
   }
 
   const dialog = build();
-  const input = dialog.querySelector(".palette__input");
+  const input = dialog.querySelector<HTMLInputElement>(".palette__input");
   const list = dialog.querySelector(".palette__list");
-  const empty = dialog.querySelector(".palette__empty");
+  const empty = dialog.querySelector<HTMLElement>(".palette__empty");
   const count = dialog.querySelector(".palette__count");
-  let results = [];
+  if (!input || !list || !empty || !count) return;
+  let results: Result[] = [];
   let active = 0;
 
-  function render() {
+  const render = (): void => {
     const query = input.value.trim();
     results = ENTRIES
-      .map((entry) => {
+      .map((entry): Result | null => {
         if (!query) return { entry, total: 0, hits: [] };
         // a title match must land on word starts or runs, not on scattered letters
         const scored = score(query, entry.title);
@@ -113,7 +134,7 @@
         if (!onTitle && !onKeys) return null;
         return onTitle ? { entry, total: onTitle.total + 2, hits: onTitle.hits } : { entry, total: words.join("").length, hits: [] };
       })
-      .filter(Boolean);
+      .filter((result) => result !== null);
     if (query) results.sort((a, b) => b.total - a.total);
 
     list.replaceChildren();
@@ -144,22 +165,22 @@
     empty.hidden = results.length > 0;
     count.textContent = `${results.length} of ${ENTRIES.length}`;
     select(0, false);
-  }
+  };
 
-  function select(index, scroll = true) {
+  const select = (index: number, scroll = true): void => {
     const items = list.querySelectorAll(".palette__item");
     if (!items.length) { input.removeAttribute("aria-activedescendant"); return; }
     active = (index + items.length) % items.length;
     items.forEach((item, i) => item.setAttribute("aria-selected", String(i === active)));
     input.setAttribute("aria-activedescendant", items[active].id);
     if (scroll) items[active].scrollIntoView({ block: "nearest" });
-  }
+  };
 
-  async function run(index) {
+  const run = async (index: number): Promise<void> => {
     const result = results[index];
     if (!result) return;
     const { entry } = result;
-    if (entry.run) {
+    if ("run" in entry) {
       try { await entry.run(); } catch { /* clipboard refused: nothing to undo */ }
       close();
       return;
@@ -173,23 +194,23 @@
     } else {
       location.href = target.href;
     }
-  }
+  };
 
-  function open() {
+  const open = (): void => {
     if (dialog.open) return;
     input.value = "";
     render();
     dialog.showModal();
     input.focus();
-  }
+  };
 
-  function close() {
+  const close = (): void => {
     if (!dialog.open) return;
     dialog.classList.add("is-closing");
     const done = () => { dialog.classList.remove("is-closing"); dialog.close(); };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) done();
     else setTimeout(done, 160);
-  }
+  };
 
   input.addEventListener("input", render);
   input.addEventListener("keydown", (event) => {
@@ -197,18 +218,20 @@
     if (event.key === "ArrowUp") { event.preventDefault(); select(active - 1); }
     if (event.key === "Enter") { event.preventDefault(); run(active); }
   });
+  const closestTo = (target: EventTarget | null, selector: string) =>
+    target instanceof Element ? target.closest<HTMLElement>(selector) : null;
   list.addEventListener("pointermove", (event) => {
-    const item = event.target.closest(".palette__item");
+    const item = closestTo(event.target, ".palette__item");
     if (item && Number(item.dataset.index) !== active) select(Number(item.dataset.index), false);
   });
   list.addEventListener("click", (event) => {
-    const item = event.target.closest(".palette__item");
+    const item = closestTo(event.target, ".palette__item");
     if (item) run(Number(item.dataset.index));
   });
   empty.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-try]");
+    const button = closestTo(event.target, "[data-try]");
     if (!button) return;
-    input.value = button.dataset.try;
+    input.value = button.dataset.try ?? "";
     render();
     input.focus();
   });
@@ -216,7 +239,8 @@
   dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
 
   document.addEventListener("keydown", (event) => {
-    const typing = /^(input|textarea|select)$/i.test(event.target.tagName) || event.target.isContentEditable;
+    const target = event.target;
+    const typing = target instanceof HTMLElement && (/^(input|textarea|select)$/i.test(target.tagName) || target.isContentEditable);
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       if (dialog.open) close(); else open();
@@ -231,5 +255,6 @@
   const mac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform);
   document.querySelectorAll("[data-palette] kbd").forEach((kbd) => { kbd.textContent = mac ? "⌘K" : "Ctrl K"; });
 
-  window.deskmatPalette = { open };
 })();
+
+export {};

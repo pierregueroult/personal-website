@@ -1,17 +1,39 @@
+import "./site";
+import { gsap } from "./gsap";
+import { chartKit } from "./chart-kit";
+import OFF_DESK from "../data/off-the-desk.json";
+import type { DrivingData } from "../data/off-the-desk";
+
+type Point = [x: number, y: number];
+type LabelSide = "above" | "below" | "left" | "right";
+type Station = [name: string, x: number, y: number, where: LabelSide];
+
+interface Route {
+  line: string;
+  title: string;
+  trips: number;
+  km: number;
+  l100: number;
+  note: string;
+  path: Point[];
+  stations: Station[];
+}
+
 // Off the desk, chapter 02: the rolling odometer, the trips as a metro map, consumption per tank.
 (() => {
-  const data = window.OFF_DESK?.driving;
-  const kit = window.chartKit;
+  const data: DrivingData = OFF_DESK.driving;
+  const kit = chartKit;
   if (!data || !kit) return;
   const { el, text, thousands } = kit;
 
   // ------------------------------------------------------------------ odometer
-  function buildOdometer() {
-    const odo = document.querySelector(".odo");
+  function buildOdometer(): void {
+    const odo = document.querySelector<HTMLElement>(".odo");
     if (!odo) return;
     const from = Number(odo.dataset.odoFrom);
     const to = Number(odo.dataset.odoTo);
     const digits = odo.querySelector(".odo__digits");
+    if (!digits) return;
     const columns = Array.from({ length: 6 }, (_, i) => {
       const wheel = document.createElement("span");
       wheel.className = "odo__wheel";
@@ -34,7 +56,7 @@
     });
 
     // like a real odometer: a wheel only turns while every wheel to its right goes 9 to 0
-    function show(value) {
+    function show(value: number): void {
       columns.forEach((strip, i) => {
         const place = 10 ** (5 - i);
         const digit = Math.floor(value / place) % 10;
@@ -47,15 +69,15 @@
     if (!kit.motionOk()) { show(to); return; }
     const counter = { v: from };
     show(from);
-    window.gsap.to(counter, {
+    gsap.to(counter, {
       v: to, duration: 3.2, ease: "power2.inOut", onUpdate: () => show(counter.v),
       scrollTrigger: { trigger: odo, start: "top 80%", once: true },
     });
   }
 
   // ------------------------------------------------------------------ metro map
-  const HOME = [420, 300];
-  const ROUTES = [
+  const HOME: Point = [420, 300];
+  const ROUTES: Route[] = [
     { line: "L1", title: "Nantes to Brest", trips: 4, km: 2400, l100: 5.1, note: "Christmas and Easter with family, twice each. The N165 has no surprises left.",
       path: [HOME, [200, 300], [120, 220], [60, 220]], stations: [["Vannes", 300, 300, "below"], ["Lorient", 200, 300, "below"], ["Brest", 60, 220, "above"]] },
     { line: "L2", title: "Nantes to Saint-Malo", trips: 3, km: 1140, l100: 5.2, note: "Weekends by the sea. The ramparts make a good tempo run.",
@@ -69,14 +91,14 @@
     { line: "L6", title: "Nantes to Pornic", trips: 15, km: 1500, l100: 4.9, note: "Sunday long runs on the coast path. Best consumption of the year: flat road, 70 km/h.",
       path: [HOME, [340, 380], [290, 380]], stations: [["Pornic", 290, 380, "below"]] },
   ];
-  const LABEL = { above: [0, -16, "middle"], below: [0, 26, "middle"], left: [-14, 5, "end"], right: [14, 5, "start"] };
+  const LABEL: Record<LabelSide, [dx: number, dy: number, anchor: string]> = { above: [0, -16, "middle"], below: [0, 26, "middle"], left: [-14, 5, "end"], right: [14, 5, "start"] };
 
-  function buildMap() {
+  function buildMap(): void {
     const svg = document.getElementById("route-map");
-    if (!svg) return;
-    const card = Object.fromEntries([...document.querySelectorAll("[data-route]")].map((node) => [node.dataset.route, node]));
+    if (!(svg instanceof SVGSVGElement)) return;
+    const card: Record<string, HTMLElement> = Object.fromEntries([...document.querySelectorAll<HTMLElement>("[data-route]")].map((node) => [String(node.dataset.route), node]));
     const totals = ROUTES.reduce((sum, route) => ({ trips: sum.trips + route.trips, km: sum.km + route.km }), { trips: 0, km: 0 });
-    const fill = (route) => {
+    const fill = (route: Route | null): void => {
       card.line.textContent = route ? route.line : "all lines";
       card.title.textContent = route ? route.title : "Six lines, all from Nantes";
       card.trips.textContent = String(route ? route.trips : totals.trips);
@@ -86,7 +108,7 @@
     };
     fill(null);
 
-    const groups = ROUTES.map((route) => {
+    const groups: SVGGElement[] = ROUTES.map((route) => {
       const g = el("g", { class: "rm-line", tabindex: 0, role: "button", "aria-label": `${route.line}, ${route.title}, ${route.trips} trips` }, svg);
       const d = route.path.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
       el("path", { class: "rm-track", d }, g);
@@ -120,19 +142,19 @@
     text(hub, HOME[0] + 24, HOME[1] - 20, "Nantes, home", "rm-name rm-name--hub");
     // on a narrow screen the map scrolls sideways: open it on home, not on Brest
     const scroller = svg.parentElement;
-    if (scroller.scrollWidth > scroller.clientWidth) {
+    if (scroller && scroller.scrollWidth > scroller.clientWidth) {
       scroller.scrollLeft = (HOME[0] / 1000) * scroller.scrollWidth - scroller.clientWidth / 2;
     }
   }
 
   // ------------------------------------------------------------------ fill-ups
-  function buildFills() {
+  function buildFills(): void {
     const svg = document.getElementById("fill-chart");
-    if (!svg) return;
     const tip = document.getElementById("fill-tip");
+    if (!(svg instanceof SVGSVGElement) || !tip) return;
     const X0 = 50, X1 = 970, Y0 = 210, Y1 = 24, L0 = 4.6, L1 = 6.2, TARGET = 5.5;
-    const x = (day) => X0 + ((day - 1) / 364) * (X1 - X0);
-    const y = (l) => Y0 - ((l - L0) / (L1 - L0)) * (Y0 - Y1);
+    const x = (day: number) => X0 + ((day - 1) / 364) * (X1 - X0);
+    const y = (l: number) => Y0 - ((l - L0) / (L1 - L0)) * (Y0 - Y1);
     const g = el("g", { class: "rc-grid" }, svg);
     [4.8, 5.2, 5.6, 6.0].forEach((l) => {
       el("line", { x1: X0, x2: X1, y1: y(l), y2: y(l) }, g);
@@ -161,10 +183,9 @@
     svg.addEventListener("pointerleave", () => { tip.hidden = true; dots.querySelectorAll(".is-hot").forEach((n) => n.classList.remove("is-hot")); });
   }
 
-  function animate() {
+  function animate(): void {
     if (!kit.motionOk()) return;
-    const { gsap } = window;
-    document.querySelectorAll(".rm-track").forEach((path) => {
+    document.querySelectorAll<SVGPathElement>(".rm-track").forEach((path) => {
       const length = Math.ceil(path.getTotalLength()) + 2;
       gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
     });
@@ -172,7 +193,7 @@
       .from(".rm-hub", { scale: 0, transformOrigin: "50% 50%", duration: 0.5, ease: "back.out(2)" })
       .to(".rm-track", { strokeDashoffset: 0, duration: 1.1, stagger: 0.12, ease: "power2.inOut" }, "-=0.2")
       .from(".rm-stop, .rm-name, .rm-badge", { autoAlpha: 0, duration: 0.4, stagger: 0.015 }, "-=0.6")
-      .add(() => document.querySelectorAll(".rm-track").forEach((path) => { path.style.strokeDasharray = ""; path.style.strokeDashoffset = ""; }));
+      .add(() => document.querySelectorAll<SVGPathElement>(".rm-track").forEach((path) => { path.style.strokeDasharray = ""; path.style.strokeDashoffset = ""; }));
     gsap.from(".fc-dot", { autoAlpha: 0, scale: 0, transformOrigin: "50% 50%", duration: 0.35, stagger: 0.04, ease: "back.out(2)",
       scrollTrigger: { trigger: "#fill-chart", start: "top 80%", once: true } });
     gsap.from(".incident-list li", { autoAlpha: 0, y: 16, duration: 0.5, stagger: 0.08, ease: "power3.out",

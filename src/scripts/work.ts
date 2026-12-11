@@ -1,13 +1,17 @@
+import "./site";
+import { gsap } from "./gsap";
+import { Flip } from "gsap/Flip";
+
 // Work index: drawers that slide out of the plan chest, and a technology filter.
 (() => {
-  const drawers = [...document.querySelectorAll(".flat")];
+  const drawers = [...document.querySelectorAll<HTMLDetailsElement>(".flat")];
   if (!drawers.length) return;
-  const motionOk = () => Boolean(window.gsap) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionOk = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ------------------------------------------------------------------ drawers
-  function slide(drawer, open) {
-    const sheet = drawer.querySelector(".flat__sheet");
-    const { gsap } = window;
+  function slide(drawer: HTMLDetailsElement, open: boolean): void {
+    const sheet = drawer.querySelector<HTMLElement>(".flat__sheet");
+    if (!sheet) return;
     const inner = sheet.querySelectorAll(".flat__inner > *");
     gsap.killTweensOf([sheet, ...inner]);
     if (open) {
@@ -25,7 +29,7 @@
   }
 
   drawers.forEach((drawer) => {
-    drawer.querySelector("summary").addEventListener("click", (event) => {
+    drawer.querySelector("summary")?.addEventListener("click", (event) => {
       if (!motionOk()) return; // native details: instant and fully accessible
       event.preventDefault();
       slide(drawer, !drawer.classList.contains("is-out"));
@@ -34,10 +38,10 @@
     drawer.addEventListener("toggle", () => { if (drawer.open) drawer.classList.add("is-out"); else if (!motionOk()) drawer.classList.remove("is-out"); });
   });
 
-  // a link like work/index.html#qu1et opens that drawer
-  function openFromHash() {
+  // a link like work#qu1et opens that drawer
+  function openFromHash(): void {
     const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
-    if (!target || !target.classList.contains("flat")) return;
+    if (!(target instanceof HTMLDetailsElement) || !target.classList.contains("flat")) return;
     target.open = true;
     target.classList.add("is-out");
   }
@@ -45,24 +49,24 @@
   window.addEventListener("hashchange", openFromHash);
 
   // ------------------------------------------------------------------ filter
-  const buttons = [...document.querySelectorAll("[data-filter]")];
+  const buttons = [...document.querySelectorAll<HTMLElement>("[data-filter]")];
   const shown = document.querySelector("[data-shown]");
-  function applyFilter(tag) {
+  function applyFilter(tag: string | undefined): void {
     buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.filter === tag)));
-    const animate = motionOk() && window.Flip;
-    const state = animate ? window.Flip.getState(drawers) : null;
+    const animate = motionOk();
+    const state = animate ? Flip.getState(drawers) : null;
     let count = 0;
     drawers.forEach((drawer) => {
-      const match = tag === "all" || drawer.dataset.tags.split(" ").includes(tag);
+      const match = tag === "all" || (tag !== undefined && (drawer.dataset.tags ?? "").split(" ").includes(tag));
       drawer.hidden = !match;
       if (match) count += 1;
     });
-    shown.textContent = String(count);
-    if (!animate) return;
-    window.Flip.from(state, {
+    if (shown) shown.textContent = String(count);
+    if (!state) return;
+    Flip.from(state, {
       duration: 0.5, ease: "power2.inOut", absolute: true, clearProps: "transform",
-      onEnter: (els) => window.gsap.fromTo(els, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.4, clearProps: "transform,opacity,visibility" }),
-      onLeave: (els) => window.gsap.to(els, { autoAlpha: 0, x: 24, duration: 0.3 }),
+      onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.4, clearProps: "transform,opacity,visibility" }),
+      onLeave: (els) => gsap.to(els, { autoAlpha: 0, x: 24, duration: 0.3 }),
     });
   }
   buttons.forEach((button) => button.addEventListener("click", () => applyFilter(button.dataset.filter)));
@@ -70,11 +74,11 @@
   // ------------------------------------------------------------------ entrance
   document.fonts.ready.then(() => {
     if (!motionOk()) return;
-    if (window.Flip) window.gsap.registerPlugin(window.Flip);
+    gsap.registerPlugin(Flip);
     // the CSS transition on transform would drag behind the tween, and the inline transform would
     // override the "pulled out" class afterwards: switch it off, then clear everything GSAP set
     drawers.forEach((drawer) => { drawer.style.transition = "none"; });
-    window.gsap.from(drawers, {
+    gsap.from(drawers, {
       autoAlpha: 0, x: -40, duration: 0.6, stagger: 0.07, ease: "power3.out", delay: 0.3,
       clearProps: "transform,opacity,visibility",
       onComplete: () => drawers.forEach((drawer) => { drawer.style.transition = ""; }),

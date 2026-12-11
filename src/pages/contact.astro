@@ -1,15 +1,15 @@
 ---
 import Sheet from "../layouts/Sheet.astro";
 import Cartouche from "../components/Cartouche.astro";
+import "../styles/pages/contact.css";
 ---
 <Sheet
   title={"Contact. Noé Valmont"}
   description={"Write to Noé Valmont, backend engineer in Nantes: a job, a freelance build, a talk, or just hello."}
-  path={"/contact.html"}
+  path={"/contact"}
   og={{"slug": "contact", "type": "website"}}
   mainClass={"doc doc--contact"}
   current={"contact"}
-  scripts={["/now.js", "/contact.js"]}
 >
     <p class="doc__ref">form CR-1 / change request / open</p>
     <h1 class="doc__title">Contact</h1>
@@ -98,7 +98,7 @@ import Cartouche from "../components/Cartouche.astro";
           <ul class="contact-links">
             <li><a href="#">GitHub</a><span>code, mostly Rust and Go</span></li>
             <li><a href="#">LinkedIn</a><span>the formal version</span></li>
-            <li><a href="/notes/index.html">Notes</a><span>long-form, about once a month</span></li>
+            <li><a href="/notes">Notes</a><span>long-form, about once a month</span></li>
           </ul>
         </section>
       </aside>
@@ -117,4 +117,7 @@ import Cartouche from "../components/Cartouche.astro";
   <Fragment slot="after">
   <Cartouche rev="form CR-1">change request, <span id="sheet-t">contact</span></Cartouche>
   </Fragment>
+
+  <script src="../scripts/now.ts"></script>
+  <script src="../scripts/contact.ts"></script>
 </Sheet>

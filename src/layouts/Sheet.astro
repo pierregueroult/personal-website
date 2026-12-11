@@ -1,9 +1,12 @@
 ---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "@fontsource/architects-daughter";
 import "../styles/global.css";
 import SiteHead, { type Og } from "../components/SiteHead.astro";
 import Rulers from "../components/Rulers.astro";
 import Topbar from "../components/Topbar.astro";
-import { GSAP_CORE, GSAP_PLUGINS, SHARED_SCRIPTS, type GsapPlugin, type Section } from "../data/site";
+import type { Section } from "../data/site";
 
 interface Props {
   title: string;
@@ -15,9 +18,6 @@ interface Props {
   mainClass?: string;
   current?: Section;
   nav?: "sheet" | "cover" | "lost";
-  plugins?: GsapPlugin[];
-  /** Page scripts from public/, run after the shared ones. */
-  scripts?: string[];
   /** The label that follows the pointer; the 404 draws a dimension line instead. */
   cursorTag?: boolean;
   /** Reading progress on the top ruler, for long reads. */
@@ -26,9 +26,8 @@ interface Props {
 
 const {
   title, description, path, og, noindex, bodyClass, mainClass, current,
-  nav = "sheet", plugins = [], scripts = [], cursorTag = true, progress = false,
+  nav = "sheet", cursorTag = true, progress = false,
 } = Astro.props;
-const gsap = [...GSAP_CORE, ...plugins.map((name) => GSAP_PLUGINS[name])];
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -47,7 +46,6 @@ const gsap = [...GSAP_CORE, ...plugins.map((name) => GSAP_PLUGINS[name])];
   <slot name="after" />
   {cursorTag && <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>}
 
-  {gsap.map((lib) => <script is:inline src={lib.src} integrity={lib.integrity} crossorigin="anonymous" defer></script>)}
-  {[...SHARED_SCRIPTS, ...scripts].map((src) => <script is:inline src={src} defer></script>)}
+  <script src="../scripts/site.ts"></script>
 </body>
 </html>

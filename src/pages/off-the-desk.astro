@@ -1,14 +1,14 @@
 ---
 import Sheet from "../layouts/Sheet.astro";
 import Cartouche from "../components/Cartouche.astro";
+import "../styles/pages/off-the-desk.css";
 ---
 <Sheet
   title={"Off the desk. Noé Valmont"}
   description={"What Noé Valmont does away from the keyboard, measured like any other system: strength training, driving and running."}
-  path={"/off-the-desk.html"}
+  path={"/off-the-desk"}
   og={{"slug": "off-the-desk", "type": "website"}}
   mainClass={"doc doc--off"}
-  scripts={["/off-the-desk-data.js", "/chart-kit.js", "/strength.js", "/driving.js", "/running.js"]}
 >
     <p class="doc__ref">off the desk / field notes / season 2026</p>
     <h1 class="doc__title">Off the desk</h1>
@@ -239,11 +239,15 @@ import Cartouche from "../components/Cartouche.astro";
 
     <nav class="next" aria-label="Next">
       <span>back to the work</span>
-      <a href="/now.html">Now, rev D</a>
+      <a href="/now">Now, rev D</a>
     </nav>
   
 
   <Fragment slot="after">
   <Cartouche rev="season 2026">field notes, <span id="sheet-t">off the desk</span></Cartouche>
   </Fragment>
+
+  <script src="../scripts/strength.ts"></script>
+  <script src="../scripts/driving.ts"></script>
+  <script src="../scripts/running.ts"></script>
 </Sheet>

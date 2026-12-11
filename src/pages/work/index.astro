@@ -1,16 +1,15 @@
 ---
 import Sheet from "../../layouts/Sheet.astro";
 import Cartouche from "../../components/Cartouche.astro";
+import "../../styles/pages/work-index.css";
 ---
 <Sheet
   title={"Work. Noé Valmont"}
   description={"Every project Noé Valmont has shipped, filed like drawings in a plan chest: the problem, the decision that mattered, and what changed."}
-  path={"/work/index.html"}
+  path={"/work"}
   og={{"slug": "work", "type": "website"}}
   mainClass={"doc doc--work"}
   current={"work"}
-  plugins={["Flip"]}
-  scripts={["/work.js"]}
 >
     <p class="doc__ref">drawings register / plan chest / 6 drawers</p>
     <h1 class="doc__title">Work</h1>
@@ -52,7 +51,7 @@ import Cartouche from "../../components/Cartouche.astro";
                 <figcaption>median CI time, min:s</figcaption>
               </figure>
               <p class="part__stack">rust / s3 / bazel remote api</p>
-              <p class="part__links"><a href="/work/f0rge.html">read the case study</a></p>
+              <p class="part__links"><a href="/work/f0rge">read the case study</a></p>
             </div>
           </div>
         </details>
@@ -106,7 +105,7 @@ import Cartouche from "../../components/Cartouche.astro";
                 <figcaption>month-end close</figcaption>
               </figure>
               <p class="part__stack">typescript / postgres / property tests</p>
-              <p class="part__links"><a href="/notes/idempotency-keys.html">the note it led to</a></p>
+              <p class="part__links"><a href="/notes/idempotency-keys">the note it led to</a></p>
             </div>
           </div>
         </details>
@@ -192,11 +191,13 @@ import Cartouche from "../../components/Cartouche.astro";
 
     <nav class="next" aria-label="Next">
       <span>how these got built</span>
-      <a href="/index.html#method">The method, spec to ship</a>
+      <a href="/#method">The method, spec to ship</a>
     </nav>
   
 
   <Fragment slot="after">
   <Cartouche>drawings register, <span id="sheet-t">work</span></Cartouche>
   </Fragment>
+
+  <script src="../../scripts/work.ts"></script>
 </Sheet>
