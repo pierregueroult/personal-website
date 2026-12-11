@@ -44,7 +44,7 @@ const jsonLdText = graph.length
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<!-- The three faces every sheet draws above the fold, preloaded so they do not wait for the stylesheet -->
+{/* The three faces every sheet draws above the fold, preloaded so they do not wait for the stylesheet */}
 <Font cssVariable="--font-sans" preload />
 <Font cssVariable="--font-mono" preload />
 <Font cssVariable="--font-hand" preload />
@@ -74,17 +74,18 @@ const jsonLdText = graph.length
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#1e4a39">
-<script is:inline>
-  // Runs in <head>, before the first render. When the page arrives through a view transition,
-  // mark it so motion.ts does not hide and reveal the title a second time while it morphs.
-  addEventListener("pagereveal", (event) => {
-    if (event.viewTransition) document.documentElement.classList.add("vt-arrived");
-  });
-  // Reading modes (scripts/reading.ts), set here so the page never paints in the wrong one.
-  // A reader who asks their system for more contrast gets ink unless they turned it off.
-  try {
-    const ink = localStorage.getItem("ink") ?? (matchMedia("(prefers-contrast: more)").matches ? "on" : "off");
-    if (ink === "on") document.documentElement.dataset.ink = "on";
-    if (localStorage.getItem("lettering") === "on") document.documentElement.dataset.lettering = "on";
-  } catch { /* storage blocked: default modes */ }
-</script>
+{/* Runs in <head>, before the first render, and ships as written (is:inline), so it is kept
+    compact and its comments live here.
+    - A page that arrives through a view transition is marked, so motion-run.ts does not hide and
+      reveal the title a second time while it morphs.
+    - Reading modes (scripts/reading.ts) are set here so the page never paints in the wrong one.
+      A reader who asks their system for more contrast gets ink unless they turned it off.
+      Storage blocked: the default modes stay. */}
+<script is:inline>{
+const root = document.documentElement;
+addEventListener("pagereveal", (event) => { if (event.viewTransition) root.classList.add("vt-arrived"); });
+try {
+if ((localStorage.getItem("ink") ?? (matchMedia("(prefers-contrast: more)").matches ? "on" : "off")) === "on") root.dataset.ink = "on";
+if (localStorage.getItem("lettering") === "on") root.dataset.lettering = "on";
+} catch {}
+}</script>
