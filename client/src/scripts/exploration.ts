@@ -342,9 +342,10 @@ function start(): void {
     if (event.key === "ArrowLeft") stepEnlarged(-1);
     if (event.key === "ArrowRight") stepEnlarged(1);
   });
-  void startMapCamera(view).then((started) => {
+  void startMapCamera(view).catch(() => undefined).then((started) => {
     camera = started;
-    if (!camera) return;
+    // the map could not be put inline: it stays the picture the page was built with
+    if (!camera) { view.classList.add("is-static"); return; }
     camera.onFrame(drawInk);
     const linked = indexOf(location.hash.replace(/^#shot-/, ""));
     if (linked >= 0) show(linked);

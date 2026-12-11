@@ -367,7 +367,12 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
 .photo-map__view { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--major); background: var(--mat-deep); }
 /* the ruler and the whole plan fit on one screen: the plan is 16:10 at most, shorter on a low screen */
 /* the height is set before the script takes the map over, so nothing below moves when it does */
-@media (scripting: enabled) { .photo-map__view { aspect-ratio: auto; height: clamp(380px, min(62.5cqw, calc(100svh - 210px)), 780px); } }
+@media (scripting: enabled) {
+  .photo-map__view { aspect-ratio: auto; height: clamp(380px, min(62.5cqw, calc(100svh - 210px)), 780px); }
+  /* placed on the whole map by the build, then moved to the camera's framing: shown once there */
+  .photo-map__view:not(.is-live, .is-static) :is(.pin, .photo-map__lon, .photo-map__lat, .photo-map__sea) { visibility: hidden; }
+  .photo-map__view.is-static { aspect-ratio: 16 / 9; height: auto; }
+}
 .photo-map__view.is-live { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .photo-map__view.is-dragging { cursor: grabbing; }
 .photo-map__view.is-dragging .pin { pointer-events: none; }
