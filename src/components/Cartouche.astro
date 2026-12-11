@@ -1,0 +1,14 @@
+---
+import { PERSON } from "../data/site";
+
+interface Props {
+  rev?: string;
+}
+
+const { rev = "rev 2027" } = Astro.props;
+---
+<footer class="cartouche" aria-label="Page information">
+  <div class="cartouche__name">{PERSON}</div>
+  <div class="cartouche__rev">{rev}</div>
+  <div class="cartouche__sheet"><slot /></div>
+</footer>

@@ -1,48 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About and résumé. Noé Valmont</title>
-  <meta name="description" content="Noé Valmont, backend and platform engineer in Nantes. Experience, skills, education and recommendations, printable as an A4 résumé.">
-  <link rel="canonical" href="https://noevalmont.dev/about.html">
-  <meta property="og:type" content="profile">
-  <meta property="og:site_name" content="Noé Valmont">
-  <meta property="og:title" content="About and résumé. Noé Valmont">
-  <meta property="og:description" content="Noé Valmont, backend and platform engineer in Nantes. Experience, skills, education and recommendations, printable as an A4 résumé.">
-  <meta property="og:url" content="https://noevalmont.dev/about.html">
-  <meta property="og:image" content="https://noevalmont.dev/og/about.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="About and résumé. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="vt.js"></script>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body class="page-about">
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
-  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
-  <div class="ruler-corner" aria-hidden="true">mm</div>
-
-  <header class="topbar">
-    <a class="mark" href="index.html">noé valmont</a>
-    <nav aria-label="Site">
-      <a href="work/index.html">work</a>
-      <a href="index.html#method">method</a>
-      <a href="about.html" aria-current="true">about</a>
-      <a href="notes/index.html">notes</a>
-      <a href="contact.html">contact</a>
-    </nav>
-    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
-    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
-  </header>
-
-  <main id="main" class="doc doc--about">
+---
+import Sheet from "../layouts/Sheet.astro";
+import Cartouche from "../components/Cartouche.astro";
+---
+<Sheet
+  title={"About and résumé. Noé Valmont"}
+  description={"Noé Valmont, backend and platform engineer in Nantes. Experience, skills, education and recommendations, printable as an A4 résumé."}
+  path={"/about.html"}
+  og={{"slug": "about", "type": "profile"}}
+  bodyClass={"page-about"}
+  mainClass={"doc doc--about"}
+  current={"about"}
+>
     <!-- printed résumé header, only on paper -->
     <p class="print-only print-head">Résumé, Noé Valmont, rev 2027. Live version: noevalmont.dev/about</p>
 
@@ -132,7 +100,7 @@
               <p class="role__where">Internship, Rennes, on site. Apr 2024, Aug 2024, 5 mo</p>
               <h4>Platform engineering intern</h4>
               <ul>
-                <li>Built the first version of the CI build cache that became <a href="work/f0rge.html">f0rge</a>.</li>
+                <li>Built the first version of the CI build cache that became <a href="/work/f0rge.html">f0rge</a>.</li>
                 <li>Median pipeline from 22 to 4 minutes, 1,500 runner hours saved a month.</li>
               </ul>
               <p class="chips"><span>Rust</span><span>Bazel remote API</span><span>S3</span><span>GitHub Actions</span></p>
@@ -201,22 +169,11 @@
 
     <nav class="next" aria-label="Next">
       <span>see it in practice</span>
-      <a href="work/f0rge.html">f0rge, the case study</a>
+      <a href="/work/f0rge.html">f0rge, the case study</a>
     </nav>
-  </main>
+  
 
-  <footer class="cartouche" aria-label="Page information">
-    <div class="cartouche__name">noé valmont</div>
-    <div class="cartouche__rev">rev 2027</div>
-    <div class="cartouche__sheet">record, <span id="sheet-t">about and résumé</span></div>
-  </footer>
-  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
-  <script src="app.js" defer></script>
-  <script src="palette.js" defer></script>
-  <script src="motion.js" defer></script>
-</body>
-</html>
+  <Fragment slot="after">
+  <Cartouche>record, <span id="sheet-t">about and résumé</span></Cartouche>
+  </Fragment>
+</Sheet>

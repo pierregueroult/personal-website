@@ -1,51 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Noé Valmont, software engineer</title>
-  <meta name="description" content="Noé Valmont designs and builds backend systems and developer tools, with agents in the loop and a human signing off.">
-  <link rel="canonical" href="https://noevalmont.dev/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Noé Valmont">
-  <meta property="og:title" content="Noé Valmont, software engineer">
-  <meta property="og:description" content="Noé Valmont designs and builds backend systems and developer tools, with agents in the loop and a human signing off.">
-  <meta property="og:url" content="https://noevalmont.dev/">
-  <meta property="og:image" content="https://noevalmont.dev/og/home.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Noé Valmont, software engineer, on a green cutting mat with rulers and a yellow pen note">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="vt.js"></script>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text version for agents">
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-
-  <!-- rulers: the mat's edges, with markers that follow the pointer -->
-  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
-  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
-  <div class="ruler-corner" aria-hidden="true">mm</div>
-
-  <header class="topbar">
-    <a class="mark" href="#top">noé valmont</a>
-    <nav aria-label="Sections">
-      <a href="work/index.html">work</a>
-      <a href="#method">method</a>
-      <a href="about.html">about</a>
-      <a href="#notes">notes</a>
-      <a href="contact.html">contact</a>
-    </nav>
-    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
-    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
-  </header>
-
-  <main id="main">
+---
+import Sheet from "../layouts/Sheet.astro";
+import Cartouche from "../components/Cartouche.astro";
+---
+<Sheet
+  title={"Noé Valmont, software engineer"}
+  description={"Noé Valmont designs and builds backend systems and developer tools, with agents in the loop and a human signing off."}
+  path={"/"}
+  og={{"slug": "home", "type": "website"}}
+  nav={"cover"}
+>
     <!-- 01 hero -->
     <section class="sheet hero" id="top" data-sheet="01" data-title="cover">
       <p class="hero__status"><span class="dot"></span>Open to backend and platform roles from September 2027</p>
@@ -75,13 +38,13 @@
     <section class="sheet" id="work" data-sheet="02" data-title="selected work">
       <header class="sheet__head">
         <h2>Selected work</h2>
-        <p>Four projects, each with the problem, the decision that mattered, and what changed. <a href="work/index.html">All six drawers</a>.</p>
+        <p>Four projects, each with the problem, the decision that mattered, and what changed. <a href="/work/index.html">All six drawers</a>.</p>
       </header>
       <div class="parts">
         <article class="part part--wide" data-cursor="open part A-01">
           <span class="crop" aria-hidden="true"></span>
           <p class="part__ref">part A-01 / 2026</p>
-          <h3><a href="work/f0rge.html">f0rge</a></h3>
+          <h3><a href="/work/f0rge.html">f0rge</a></h3>
           <p class="part__what">Remote build cache for Rust monorepos.</p>
           <dl class="part__facts">
             <div><dt>problem</dt><dd>CI builds took 22 minutes and cache hits were a coin flip.</dd></div>
@@ -94,7 +57,7 @@
             <figcaption>median CI time, min:s</figcaption>
           </figure>
           <p class="part__stack">rust / s3 / bazel remote api</p>
-          <p class="part__links"><a href="work/f0rge.html">case study</a><a href="#">source</a></p>
+          <p class="part__links"><a href="/work/f0rge.html">case study</a><a href="#">source</a></p>
           <div class="note note--part" aria-hidden="true"><span>the one I'm proudest of</span>
             <svg viewBox="0 0 80 50"><path class="pen" d="M6 6 C 30 10, 60 20, 70 44"/><path class="pen" d="M70 44 l -12 -6 M70 44 l 2 -13"/></svg>
           </div>
@@ -195,7 +158,7 @@
           </tbody>
         </table>
       </div>
-      <a class="more" href="about.html">Full record, skills and recommendations</a>
+      <a class="more" href="/about.html">Full record, skills and recommendations</a>
     </section>
 
     <!-- 05 open source -->
@@ -220,13 +183,13 @@
         <p>Written when I learn something the hard way.</p>
       </header>
       <ul class="notes">
-        <li><a data-cursor="read, 9 min" href="notes/idempotency-keys.html"><time datetime="2026-11-18">2026-11-18</time><span class="notes__title">Idempotency keys are a schema decision</span><span class="notes__len">9 min</span></a></li>
+        <li><a data-cursor="read, 9 min" href="/notes/idempotency-keys.html"><time datetime="2026-11-18">2026-11-18</time><span class="notes__title">Idempotency keys are a schema decision</span><span class="notes__len">9 min</span></a></li>
         <li><a data-cursor="read, 12 min" href="#"><time datetime="2026-10-02">2026-10-02</time><span class="notes__title">Reviewing 40 agent diffs a day without going numb</span><span class="notes__len">12 min</span></a></li>
         <li><a data-cursor="read, 7 min" href="#"><time datetime="2026-08-21">2026-08-21</time><span class="notes__title">Postgres is a fine queue until it isn't</span><span class="notes__len">7 min</span></a></li>
         <li><a data-cursor="read, 15 min" href="#"><time datetime="2026-06-11">2026-06-11</time><span class="notes__title">What 91 % cache hits actually took</span><span class="notes__len">15 min</span></a></li>
         <li><a data-cursor="read, 6 min" href="#"><time datetime="2026-03-30">2026-03-30</time><span class="notes__title">Write the spec, then let the agent argue with it</span><span class="notes__len">6 min</span></a></li>
       </ul>
-      <a class="more" href="notes/index.html">All 13 notes</a>
+      <a class="more" href="/notes/index.html">All 13 notes</a>
     </section>
 
     <!-- 07 stack and now -->
@@ -241,7 +204,7 @@
             <div><dt>editor</dt><dd>Neovim, a terminal multiplexer, one agent per pane</dd></div>
             <div><dt>hardware</dt><dd>A laptop, a split keyboard, a green cutting mat</dd></div>
           </dl>
-          <a class="more" href="uses.html">The whole desk, exploded</a>
+          <a class="more" href="/uses.html">The whole desk, exploded</a>
         </div>
         <div>
           <header class="sheet__head"><h2>Now</h2><p class="now-date">Updated 2026-12-01</p></header>
@@ -251,7 +214,7 @@
             <div><dt>learning</dt><dd>Formal specs with TLA+, slowly</dd></div>
             <div><dt>looking for</dt><dd>A backend or platform team, from September 2027</dd></div>
           </dl>
-          <a class="more" href="now.html">Now, with every past revision</a>
+          <a class="more" href="/now.html">Now, with every past revision</a>
         </div>
       </div>
     </section>
@@ -270,29 +233,16 @@
       <ul class="links">
         <li><a href="#">GitHub</a></li>
         <li><a href="#">LinkedIn</a></li>
-        <li><a href="about.html">Résumé</a></li>
-        <li><a href="contact.html">Change request form</a></li>
-        <li><a href="colophon.html">Colophon</a></li>
+        <li><a href="/about.html">Résumé</a></li>
+        <li><a href="/contact.html">Change request form</a></li>
+        <li><a href="/colophon.html">Colophon</a></li>
         <li><a href="#">RSS</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
       </ul>
     </section>
-  </main>
+  
 
-  <!-- title block, fixed like a drawing's cartouche -->
-  <footer class="cartouche" aria-label="Page information">
-    <div class="cartouche__name">noé valmont</div>
-    <div class="cartouche__rev">rev 2027</div>
-    <div class="cartouche__sheet">sheet <span id="sheet-n">01</span>/08, <span id="sheet-t">cover</span></div>
-    <div class="cartouche__colophon">Geist, Geist Mono, Architects Daughter. Hand-coded, no framework. <a href="colophon.html">Colophon</a></div>
-  </footer>
-
-  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
-  <script src="app.js" defer></script>
-  <script src="palette.js" defer></script>
-  <script src="motion.js" defer></script>
-</body>
-</html>
+  <Fragment slot="after">
+  <Cartouche>sheet <span id="sheet-n">01</span>/08, <span id="sheet-t">cover</span></Cartouche>
+  </Fragment>
+</Sheet>

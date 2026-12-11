@@ -1,0 +1,11 @@
+---
+interface Props {
+  /** Long reads fill the top ruler as the page scrolls. */
+  progress?: boolean;
+}
+
+const { progress = false } = Astro.props;
+---
+<div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span>{progress && <span class="ruler__progress" id="progress"></span>}</div>
+<div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
+<div class="ruler-corner" aria-hidden="true">mm</div>

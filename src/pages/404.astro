@@ -1,0 +1,43 @@
+---
+import Sheet from "../layouts/Sheet.astro";
+import Cartouche from "../components/Cartouche.astro";
+---
+<Sheet
+  title={"Sheet not found. Noé Valmont"}
+  noindex
+  bodyClass={"page-404"}
+  mainClass={"lost"}
+  nav={"lost"}
+  scripts={["/measure.js"]}
+  cursorTag={false}
+>
+    <div class="lost__sheet">
+      <svg class="lost__frame" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+        <path class="lost__outline" d="M2 2 H998 V558 H2 Z"/>
+        <path class="lost__crop" d="M-30 2 H-8 M2 -30 V-8 M1030 2 H1008 M998 -30 V-8 M-30 558 H-8 M2 590 V568 M1030 558 H1008 M998 590 V568"/>
+      </svg>
+      <p class="lost__ref">sheet 404 of 08, not in this set</p>
+      <h1 class="lost__title"><span class="lost__code" aria-hidden="true">404</span><span class="lost__line">This sheet was never drawn.</span></h1>
+      <p class="lost__text">The link may be old, or I renamed the page. Everything that does exist is one keystroke away.</p>
+      <div class="lost__actions">
+        <a class="copy" href="/index.html" id="home-link">Back to the cover</a>
+        <button class="ghost" type="button" data-palette>Search the site <kbd>⌘K</kbd></button>
+        <span class="note note--lost" aria-hidden="true">
+          <svg viewBox="0 0 90 40"><path class="pen" d="M86 30 C 60 36, 30 30, 6 12"/><path class="pen" d="M6 12 l 13 2 M6 12 l 3 12"/></svg>
+          <span>or ask the index</span>
+        </span>
+      </div>
+    </div>
+  
+
+  <Fragment slot="after">
+  <!-- live dimension line from the pointer to the way home -->
+  <svg class="measure" id="measure" aria-hidden="true">
+    <line class="measure__line" id="measure-line"/>
+    <line class="measure__tick" id="measure-a"/>
+    <line class="measure__tick" id="measure-b"/>
+    <text class="measure__label" id="measure-label"></text>
+  </svg>
+  <Cartouche>sheet <span id="sheet-t">404, missing</span></Cartouche>
+  </Fragment>
+</Sheet>

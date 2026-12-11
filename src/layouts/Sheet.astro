@@ -1,0 +1,53 @@
+---
+import "../styles/global.css";
+import SiteHead, { type Og } from "../components/SiteHead.astro";
+import Rulers from "../components/Rulers.astro";
+import Topbar from "../components/Topbar.astro";
+import { GSAP_CORE, GSAP_PLUGINS, SHARED_SCRIPTS, type GsapPlugin, type Section } from "../data/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  path?: string;
+  og?: Og;
+  noindex?: boolean;
+  bodyClass?: string;
+  mainClass?: string;
+  current?: Section;
+  nav?: "sheet" | "cover" | "lost";
+  plugins?: GsapPlugin[];
+  /** Page scripts from public/, run after the shared ones. */
+  scripts?: string[];
+  /** The label that follows the pointer; the 404 draws a dimension line instead. */
+  cursorTag?: boolean;
+  /** Reading progress on the top ruler, for long reads. */
+  progress?: boolean;
+}
+
+const {
+  title, description, path, og, noindex, bodyClass, mainClass, current,
+  nav = "sheet", plugins = [], scripts = [], cursorTag = true, progress = false,
+} = Astro.props;
+const gsap = [...GSAP_CORE, ...plugins.map((name) => GSAP_PLUGINS[name])];
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <SiteHead title={title} description={description} path={path} og={og} noindex={noindex} />
+</head>
+<body class={bodyClass}>
+  <a class="skip" href="#main">Skip to content</a>
+  <Rulers progress={progress} />
+  <Topbar current={current} variant={nav} />
+
+  <main id="main" class={mainClass}>
+    <slot />
+  </main>
+
+  <slot name="after" />
+  {cursorTag && <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>}
+
+  {gsap.map((lib) => <script is:inline src={lib.src} integrity={lib.integrity} crossorigin="anonymous" defer></script>)}
+  {[...SHARED_SCRIPTS, ...scripts].map((src) => <script is:inline src={src} defer></script>)}
+</body>
+</html>

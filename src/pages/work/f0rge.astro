@@ -1,49 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>f0rge, a remote build cache for Rust monorepos. Noé Valmont</title>
-  <meta name="description" content="How f0rge took median CI time from 22 minutes to 4 minutes 10 by keying the cache on the resolved dependency graph.">
-  <link rel="canonical" href="https://noevalmont.dev/work/f0rge.html">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Noé Valmont">
-  <meta property="og:title" content="f0rge, a remote build cache for Rust monorepos. Noé Valmont">
-  <meta property="og:description" content="How f0rge took median CI time from 22 minutes to 4 minutes 10 by keying the cache on the resolved dependency graph.">
-  <meta property="og:url" content="https://noevalmont.dev/work/f0rge.html">
-  <meta property="og:image" content="https://noevalmont.dev/og/f0rge.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="f0rge, a remote build cache for Rust monorepos. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="../vt.js"></script>
-  <link rel="stylesheet" href="../styles.css">
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span><span class="ruler__progress" id="progress"></span></div>
-  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
-  <div class="ruler-corner" aria-hidden="true">mm</div>
-
-  <header class="topbar">
-    <a class="mark" href="../index.html">noé valmont</a>
-    <nav aria-label="Sections">
-      <a href="index.html" aria-current="true">work</a>
-      <a href="../index.html#method">method</a>
-      <a href="../about.html">about</a>
-      <a href="../notes/index.html">notes</a>
-      <a href="../contact.html">contact</a>
-    </nav>
-    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
-    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
-  </header>
-
-  <main id="main" class="doc">
-    <a class="doc__back" href="index.html">back to all work</a>
+---
+import Sheet from "../../layouts/Sheet.astro";
+import Cartouche from "../../components/Cartouche.astro";
+---
+<Sheet
+  title={"f0rge, a remote build cache for Rust monorepos. Noé Valmont"}
+  description={"How f0rge took median CI time from 22 minutes to 4 minutes 10 by keying the cache on the resolved dependency graph."}
+  path={"/work/f0rge.html"}
+  og={{"slug": "f0rge", "type": "article"}}
+  mainClass={"doc"}
+  current={"work"}
+  progress
+>
+    <a class="doc__back" href="/work/index.html">back to all work</a>
     <p class="doc__ref">part A-01 / case study / 2026</p>
     <h1 class="doc__title">f0rge: a build cache that trusts the graph, not the lockfile</h1>
     <p class="doc__dek">Our Rust monorepo spent more time compiling in CI than engineers spent reviewing. f0rge made builds fast by changing one thing: what a cache key means.</p>
@@ -109,7 +77,7 @@
           <path class="dg-wire" d="M210 122 H244"/><path class="dg-head" d="M250 122 l-9 -5 v10z"/>
           <path class="dg-wire" d="M330 154 V224"/><path class="dg-head" d="M330 230 l-5 -9 h10z"/>
           <path class="dg-wire dg-wire--hot" d="M410 112 H534"/><path class="dg-head dg-head--hot" d="M540 112 l-9 -5 v10z"/>
-          <text class="dg-small" x="430" y="102">GET /k/{hash}</text>
+          <text class="dg-small" x="430" y="102">GET /k/&#123;hash&#125;</text>
           <path class="dg-wire" d="M534 136 H416"/><path class="dg-head" d="M410 136 l9 -5 v10z"/>
           <text class="dg-small" x="424" y="156">artifact / 404</text>
           <path class="dg-wire" d="M615 154 V224"/><path class="dg-head" d="M615 230 l-5 -9 h10z"/>
@@ -128,20 +96,20 @@
       <p>The key is a hash of the <strong>resolved</strong> dependency graph for one crate: its own sources, the exact versions and features of everything it pulls in, the target triple and the compiler. Nothing else. A change to an unrelated crate's dev dependency no longer touches it.</p>
       <div class="code">
         <div class="code__bar"><span>f0rge/src/key.rs</span><button type="button" data-copy-code>copy</button></div>
-<pre><code><span class="k">pub fn</span> crate_key(<span class="n">node</span>: &amp;ResolvedCrate, <span class="n">env</span>: &amp;BuildEnv) -&gt; Key {
+<pre><code><span class="k">pub fn</span> crate_key(<span class="n">node</span>: &amp;ResolvedCrate, <span class="n">env</span>: &amp;BuildEnv) -&gt; Key &#123;
     <span class="k">let mut</span> h = blake3::Hasher::new();
     h.update(env.rustc_version.as_bytes());
     h.update(env.target.as_bytes());
     <span class="c">// sources first, in a stable order</span>
-    <span class="k">for</span> file <span class="k">in</span> node.sources_sorted() {
+    <span class="k">for</span> file <span class="k">in</span> node.sources_sorted() &#123;
         h.update(file.digest());
-    }
+    &#125;
     <span class="c">// then the resolved deps: name, version, enabled features</span>
-    <span class="k">for</span> dep <span class="k">in</span> node.deps_sorted() {
+    <span class="k">for</span> dep <span class="k">in</span> node.deps_sorted() &#123;
         h.update(dep.key().as_bytes()); <span class="c">// recursive, memoized</span>
-    }
+    &#125;
     Key(h.finalize())
-}</code></pre>
+&#125;</code></pre>
       </div>
       <aside class="sidenote"><span>memoized, or hashing alone took 40 s</span></aside>
       <p>Because each dependency's key feeds into its dependents, a change only invalidates the crates downstream of it. That is the whole idea; the rest is plumbing.</p>
@@ -166,23 +134,12 @@
 
       <nav class="next wide" aria-label="Next project">
         <span>next part, A-02</span>
-        <a href="index.html#qu1et">qu1et, alert deduplication</a>
+        <a href="/work/index.html#qu1et">qu1et, alert deduplication</a>
       </nav>
     </div>
-  </main>
+  
 
-  <footer class="cartouche" aria-label="Page information">
-    <div class="cartouche__name">noé valmont</div>
-    <div class="cartouche__rev">rev 2027</div>
-    <div class="cartouche__sheet">part A-01, <span id="sheet-t">f0rge</span></div>
-  </footer>
-  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
-  <script src="../app.js" defer></script>
-  <script src="../palette.js" defer></script>
-  <script src="../motion.js" defer></script>
-</body>
-</html>
+  <Fragment slot="after">
+  <Cartouche>part A-01, <span id="sheet-t">f0rge</span></Cartouche>
+  </Fragment>
+</Sheet>

@@ -1,48 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Colophon. Noé Valmont</title>
-  <meta name="description" content="How this site is made: the typefaces, the colours and their contrast, the cutting-mat grid, and the weight of the page, measured in your browser.">
-  <link rel="canonical" href="https://noevalmont.dev/colophon.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Noé Valmont">
-  <meta property="og:title" content="Colophon. Noé Valmont">
-  <meta property="og:description" content="How this site is made: the typefaces, the colours and their contrast, the cutting-mat grid, and the weight of the page, measured in your browser.">
-  <meta property="og:url" content="https://noevalmont.dev/colophon.html">
-  <meta property="og:image" content="https://noevalmont.dev/og/colophon.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Colophon. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="vt.js"></script>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
-  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
-  <div class="ruler-corner" aria-hidden="true">mm</div>
-
-  <header class="topbar">
-    <a class="mark" href="index.html">noé valmont</a>
-    <nav aria-label="Site">
-      <a href="work/index.html">work</a>
-      <a href="index.html#method">method</a>
-      <a href="about.html">about</a>
-      <a href="notes/index.html">notes</a>
-      <a href="contact.html">contact</a>
-    </nav>
-    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
-    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
-  </header>
-
-  <main id="main" class="doc doc--colophon">
+---
+import Sheet from "../layouts/Sheet.astro";
+import Cartouche from "../components/Cartouche.astro";
+---
+<Sheet
+  title={"Colophon. Noé Valmont"}
+  description={"How this site is made: the typefaces, the colours and their contrast, the cutting-mat grid, and the weight of the page, measured in your browser."}
+  path={"/colophon.html"}
+  og={{"slug": "colophon", "type": "website"}}
+  mainClass={"doc doc--colophon"}
+  scripts={["/colophon.js"]}
+>
     <p class="doc__ref">colophon / general notes / sheet 00</p>
     <h1 class="doc__title">Colophon</h1>
     <p class="doc__dek">The general notes on the drawing: what this site is made of and the rules it keeps. The numbers on this page are measured in your browser as it loads, not typed in.</p>
@@ -167,23 +134,11 @@
 
     <nav class="next" aria-label="Next">
       <span>the tools that made it</span>
-      <a href="uses.html">Uses, the desk exploded</a>
+      <a href="/uses.html">Uses, the desk exploded</a>
     </nav>
-  </main>
+  
 
-  <footer class="cartouche" aria-label="Page information">
-    <div class="cartouche__name">noé valmont</div>
-    <div class="cartouche__rev">rev 2027</div>
-    <div class="cartouche__sheet">general notes, <span id="sheet-t">colophon</span></div>
-  </footer>
-  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
-  <script src="app.js" defer></script>
-  <script src="palette.js" defer></script>
-  <script src="motion.js" defer></script>
-  <script src="colophon.js" defer></script>
-</body>
-</html>
+  <Fragment slot="after">
+  <Cartouche>general notes, <span id="sheet-t">colophon</span></Cartouche>
+  </Fragment>
+</Sheet>

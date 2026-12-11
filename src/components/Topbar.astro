@@ -1,0 +1,38 @@
+---
+import { PERSON, type Section } from "../data/site";
+
+interface Props {
+  /** The section this sheet belongs to, marked in the nav. */
+  current?: Section;
+  /** "cover" links to in-page sections, "lost" keeps the 404 nav short. */
+  variant?: "sheet" | "cover" | "lost";
+}
+
+const { current, variant = "sheet" } = Astro.props;
+const onCover = variant === "cover";
+
+const links: { section?: Section; label: string; href: string }[] =
+  variant === "lost"
+    ? [
+        { label: "work", href: "/work/index.html" },
+        { label: "about", href: "/about.html" },
+        { label: "notes", href: "/notes/index.html" },
+      ]
+    : [
+        { section: "work", label: "work", href: "/work/index.html" },
+        { label: "method", href: onCover ? "#method" : "/index.html#method" },
+        { section: "about", label: "about", href: "/about.html" },
+        { section: "notes", label: "notes", href: onCover ? "#notes" : "/notes/index.html" },
+        { section: "contact", label: "contact", href: "/contact.html" },
+      ];
+---
+<header class="topbar">
+  <a class="mark" href={onCover ? "#top" : "/index.html"}>{PERSON}</a>
+  <nav aria-label={onCover ? "Sections" : "Site"}>
+    {links.map((link) => (
+      <a href={link.href} aria-current={link.section && link.section === current ? "true" : undefined}>{link.label}</a>
+    ))}
+  </nav>
+  <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
+  <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
+</header>

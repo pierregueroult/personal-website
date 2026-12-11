@@ -1,48 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Now. Noé Valmont</title>
-  <meta name="description" content="What Noé Valmont is focused on this month, with every past revision kept and struck through.">
-  <link rel="canonical" href="https://noevalmont.dev/now.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Noé Valmont">
-  <meta property="og:title" content="Now. Noé Valmont">
-  <meta property="og:description" content="What Noé Valmont is focused on this month, with every past revision kept and struck through.">
-  <meta property="og:url" content="https://noevalmont.dev/now.html">
-  <meta property="og:image" content="https://noevalmont.dev/og/now.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Now. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="vt.js"></script>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
-  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
-  <div class="ruler-corner" aria-hidden="true">mm</div>
-
-  <header class="topbar">
-    <a class="mark" href="index.html">noé valmont</a>
-    <nav aria-label="Site">
-      <a href="work/index.html">work</a>
-      <a href="index.html#method">method</a>
-      <a href="about.html">about</a>
-      <a href="notes/index.html">notes</a>
-      <a href="contact.html">contact</a>
-    </nav>
-    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
-    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
-  </header>
-
-  <main id="main" class="doc doc--now">
+---
+import Sheet from "../layouts/Sheet.astro";
+import Cartouche from "../components/Cartouche.astro";
+---
+<Sheet
+  title={"Now. Noé Valmont"}
+  description={"What Noé Valmont is focused on this month, with every past revision kept and struck through."}
+  path={"/now.html"}
+  og={{"slug": "now", "type": "website"}}
+  mainClass={"doc doc--now"}
+  scripts={["/now.js"]}
+>
     <div class="now-head">
       <div>
         <p class="doc__ref">now / revision D / <span data-since="2026-12-01">updated 2026-12-01</span></p>
@@ -80,11 +47,11 @@
         </div>
         <div>
           <dt>looking for</dt>
-          <dd><p>A backend or platform team from September 2027, in Nantes or remote in Europe. <a href="about.html">Résumé</a>.</p></dd>
+          <dd><p>A backend or platform team from September 2027, in Nantes or remote in Europe. <a href="/about.html">Résumé</a>.</p></dd>
         </div>
         <div>
           <dt>running</dt>
-          <dd><p>Recovering from my first marathon, 50 seconds over three hours, and building back towards another go at sub-3. <a href="off-the-desk.html">The numbers</a>.</p></dd>
+          <dd><p>Recovering from my first marathon, 50 seconds over three hours, and building back towards another go at sub-3. <a href="/off-the-desk.html">The numbers</a>.</p></dd>
         </div>
         <div>
           <dt>where</dt>
@@ -154,23 +121,11 @@
 
     <nav class="next" aria-label="Next">
       <span>the tools behind it</span>
-      <a href="uses.html">Uses, the desk exploded</a>
+      <a href="/uses.html">Uses, the desk exploded</a>
     </nav>
-  </main>
+  
 
-  <footer class="cartouche" aria-label="Page information">
-    <div class="cartouche__name">noé valmont</div>
-    <div class="cartouche__rev">rev D</div>
-    <div class="cartouche__sheet">revision log, <span id="sheet-t">now</span></div>
-  </footer>
-  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
-  <script src="app.js" defer></script>
-  <script src="palette.js" defer></script>
-  <script src="motion.js" defer></script>
-  <script src="now.js" defer></script>
-</body>
-</html>
+  <Fragment slot="after">
+  <Cartouche rev="rev D">revision log, <span id="sheet-t">now</span></Cartouche>
+  </Fragment>
+</Sheet>

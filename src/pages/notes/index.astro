@@ -1,49 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Notes. Noé Valmont</title>
-  <meta name="description" content="Technical notes on Postgres, Rust, CI and working with coding agents, written when something was learned the hard way.">
-  <link rel="canonical" href="https://noevalmont.dev/notes/index.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Noé Valmont">
-  <meta property="og:title" content="Notes. Noé Valmont">
-  <meta property="og:description" content="Technical notes on Postgres, Rust, CI and working with coding agents, written when something was learned the hard way.">
-  <meta property="og:url" content="https://noevalmont.dev/notes/index.html">
-  <meta property="og:image" content="https://noevalmont.dev/og/notes.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Notes. Noé Valmont, on a green cutting mat with rulers and a yellow pen note">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="../vt.js"></script>
-  <link rel="stylesheet" href="../styles.css">
-  <link rel="alternate" type="application/rss+xml" href="#" title="Notes, RSS">
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="ruler ruler--x" aria-hidden="true"><span class="ruler__marker" id="marker-x"></span></div>
-  <div class="ruler ruler--y" aria-hidden="true"><span class="ruler__marker" id="marker-y"></span></div>
-  <div class="ruler-corner" aria-hidden="true">mm</div>
-
-  <header class="topbar">
-    <a class="mark" href="../index.html">noé valmont</a>
-    <nav aria-label="Site">
-      <a href="../work/index.html">work</a>
-      <a href="../index.html#method">method</a>
-      <a href="../about.html">about</a>
-      <a href="index.html" aria-current="true">notes</a>
-      <a href="../contact.html">contact</a>
-    </nav>
-    <button class="kbd-btn" type="button" data-palette>search <kbd>⌘K</kbd></button>
-    <p class="readout" aria-hidden="true"><span id="coords">x 0000 y 0000</span><span id="clock">--:--</span></p>
-  </header>
-
-  <main id="main" class="doc doc--index">
+---
+import Sheet from "../../layouts/Sheet.astro";
+import Cartouche from "../../components/Cartouche.astro";
+---
+<Sheet
+  title={"Notes. Noé Valmont"}
+  description={"Technical notes on Postgres, Rust, CI and working with coding agents, written when something was learned the hard way."}
+  path={"/notes/index.html"}
+  og={{"slug": "notes", "type": "website"}}
+  mainClass={"doc doc--index"}
+  current={"notes"}
+  plugins={["Flip"]}
+  scripts={["/notes-index.js"]}
+>
     <p class="doc__ref">index / <span data-total>13</span> notes / since 2024</p>
     <h1 class="doc__title">Notes</h1>
     <p class="doc__dek">Written when I learn something the hard way. Mostly Postgres, Rust and CI, and how I work with agents without handing them the decisions.</p>
@@ -82,7 +50,7 @@
         <h2 class="year__num" id="y2026">2026</h2>
         <ol class="entries">
           <li class="entry" id="idempotency-keys" data-tags="postgres apis" data-preview="state" data-flip-id="idempotency-keys">
-            <a href="idempotency-keys.html"><time datetime="2026-11-18">11.18</time><span class="entry__title">Idempotency keys are a schema decision</span><span class="entry__tags">postgres, apis</span><span class="entry__len">9 min</span></a>
+            <a href="/notes/idempotency-keys.html"><time datetime="2026-11-18">11.18</time><span class="entry__title">Idempotency keys are a schema decision</span><span class="entry__tags">postgres, apis</span><span class="entry__len">9 min</span></a>
           </li>
           <li class="entry" id="reviewing-agent-diffs" data-tags="agents" data-preview="bars" data-flip-id="reviewing-agent-diffs">
             <a href="#reviewing-agent-diffs"><time datetime="2026-10-02">10.02</time><span class="entry__title">Reviewing 40 agent diffs a day without going numb <em class="entry__series">part 3 of 3</em></span><span class="entry__tags">agents</span><span class="entry__len">12 min</span></a>
@@ -142,24 +110,11 @@
       <button type="button" class="copy" data-reset>Show all notes</button>
     </div>
 
-    <p class="feed">Follow along: <a href="#">RSS</a>, or <a href="../llms.txt">llms.txt</a> if you are an agent.</p>
-  </main>
+    <p class="feed">Follow along: <a href="#">RSS</a>, or <a href="/llms.txt">llms.txt</a> if you are an agent.</p>
+  
 
-  <footer class="cartouche" aria-label="Page information">
-    <div class="cartouche__name">noé valmont</div>
-    <div class="cartouche__rev">rev 2027</div>
-    <div class="cartouche__sheet">index, <span id="sheet-t">notes</span></div>
-  </footer>
+  <Fragment slot="after">
+  <Cartouche>index, <span id="sheet-t">notes</span></Cartouche>
   <div class="preview" id="preview" aria-hidden="true"><span class="preview__ref"></span><div class="preview__fig"></div></div>
-  <div class="cursor-tag" id="cursor-tag" aria-hidden="true"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js" integrity="sha384-xR88kf2b8M3o5d6ggk7esxOrWIOpcbo46xvxry4lyanM4R2V7ZMwCgrEwNOfsQt0" crossorigin="anonymous" defer></script>
-  <script src="../app.js" defer></script>
-  <script src="../palette.js" defer></script>
-  <script src="../motion.js" defer></script>
-  <script src="../notes-index.js" defer></script>
-</body>
-</html>
+  </Fragment>
+</Sheet>
