@@ -31,6 +31,7 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
 .note--collar { top: 96px; left: 60%; }
 .note--needle { top: 40px; left: 64%; }
 .note--split { top: 166px; left: 62%; }
+.note--pin { top: 132px; left: 64%; }
 @media (max-width: 379px) { .note--collar { left: 50%; } .note--needle { left: 58%; } }
 .detail .note svg { width: 54px; height: 24px; }
 .detail .note span { font-size: 18px; white-space: normal; max-width: 8em; }
@@ -332,3 +333,221 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
 /* a value circled in pen, with its note written under it */
 .roadmap__ring { display: inline-block; padding: 1px 8px; border: 1.5px solid var(--pen); border-radius: 50%; transform: rotate(-3deg); }
 .roadmap__pen { display: block; padding-top: 6px; font: 17px/1.2 var(--hand); color: var(--pen); }
+
+/* ================================================================== chapter 02, exploration */
+/* a ruler of time over the plan, the print laid on the plan */
+.photo-map { display: grid; gap: 12px; }
+.photo-map__caption { max-width: 80ch; margin: 0; font-size: 14px; color: var(--soft); }
+
+/* the ruler of time: a month a tick, a year a long tick and its number, a photo a mark */
+.roll__scale {
+  position: relative; height: calc(34px + var(--rows, 1) * 26px);
+  border: 1px solid var(--major); background: var(--mat-deep);
+}
+.roll__ticks { position: absolute; inset: 0 12px; }
+.roll__tick { position: absolute; top: 0; width: 0; height: 7px; border-left: 1px solid var(--major); }
+.roll__tick--year { height: 100%; border-left-color: var(--soft); border-left-style: dashed; }
+.roll__tick span { position: absolute; top: 4px; left: 6px; font: 11px var(--mono); color: var(--soft); }
+.roll__marks { position: absolute; inset: 24px 12px 0; margin: 0; padding: 0; list-style: none; }
+.roll__marks li { position: absolute; top: calc(var(--row, 0) * 26px); transform: translateX(-50%); }
+.roll__mark {
+  display: grid; place-items: center; min-width: 26px; height: 22px; padding: 0 5px;
+  border: 1.5px solid var(--pen); border-radius: 11px; background: var(--mat-deep);
+  color: var(--pen); font: 11px var(--mono); text-decoration: none; transition: background-color .15s, color .15s;
+}
+.roll__mark:hover, .roll__mark.is-on { background: var(--pen); color: var(--mat-deep); }
+.roll__mark:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .roll__scale { overflow-x: auto; }
+  .roll__ticks, .roll__marks { min-width: 860px; }
+}
+
+/* the plan: a 16:9 sheet without script; with it, a window the camera moves the map in */
+.photo-map__stage { position: relative; display: grid; gap: 16px; container-type: inline-size; }
+.photo-map__view { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--major); background: var(--mat-deep); }
+/* the ruler and the whole plan fit on one screen: the plan is 16:10 at most, shorter on a low screen */
+/* the height is set before the script takes the map over, so nothing below moves when it does */
+@media (scripting: enabled) { .photo-map__view { aspect-ratio: auto; height: clamp(380px, min(62.5cqw, calc(100svh - 210px)), 780px); } }
+.photo-map__view.is-live { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.photo-map__view.is-dragging { cursor: grabbing; }
+.photo-map__view.is-dragging .pin { pointer-events: none; }
+.photo-map__view:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+.photo-map__base { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.photo-map__lon, .photo-map__lat, .photo-map__sea { position: absolute; font: 11px var(--mono); color: var(--soft); white-space: nowrap; pointer-events: none; }
+.photo-map__lon { top: 6px; transform: translateX(4px); }
+.photo-map__lat { left: 8px; transform: translateY(calc(-100% - 3px)); }
+.photo-map__sea { font-size: 12px; font-style: italic; letter-spacing: .2em; transform: translate(-50%, -50%); }
+.is-off { visibility: hidden; }
+.photo-map__inset, .photo-map__north, .photo-map__tools, .photo-map__scale, .photo-map__note { z-index: 2; }
+.photo-map__inset { position: absolute; top: 34px; right: 44px; display: grid; padding: 8px; border: 1px solid var(--major); background: var(--mat-deep); }
+.photo-map__inset > * { grid-area: 1 / 1; width: 110px; height: auto; }
+.photo-map__inset rect { fill: var(--pen); fill-opacity: .18; stroke: var(--pen); stroke-width: 1.5; }
+.is-live .photo-map__inset { cursor: pointer; }
+.photo-map__north { position: absolute; right: 20px; bottom: 18px; width: 36px; height: 36px; fill: none; stroke: var(--soft); }
+.photo-map__north path { fill: var(--line); stroke: none; }
+.photo-map__note {
+  position: absolute; top: 40px; left: 48px; margin: 0; transform: rotate(-3deg);
+  font: 24px/1 var(--hand); color: var(--pen); pointer-events: none;
+}
+.photo-map__note[hidden] { display: none; }
+.photo-map__tools { position: absolute; top: 34px; right: 184px; display: flex; }
+.photo-map__tools button {
+  min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid var(--major); margin-left: -1px; background: var(--mat-deep);
+  color: var(--ink); font: 14px var(--mono); cursor: pointer;
+}
+.photo-map__tools button:hover { border-color: var(--ruler); position: relative; }
+.photo-map__tools[hidden], .photo-map__scale[hidden] { display: none; }
+.photo-map__scale { position: absolute; left: 18px; bottom: 18px; display: grid; justify-items: start; gap: 4px; font: 11px var(--mono); color: var(--soft); }
+.photo-map__bar { width: var(--bar, 80px); height: 6px; border: 1.5px solid var(--line); border-top: 0; }
+@media (max-width: 640px) {
+  /* narrow: a fixed height, as a minimum height on a 16:10 box would widen it past the screen */
+  .photo-map__view.is-live { aspect-ratio: auto; height: 420px; }
+  @media (scripting: enabled) { .photo-map__view { aspect-ratio: auto; height: 420px; } }
+  .photo-map__inset { top: 30px; right: 34px; padding: 6px; }
+  .photo-map__inset > * { width: 72px; }
+  .photo-map__north { right: 14px; bottom: 16px; width: 30px; height: 30px; }
+  .photo-map__tools { top: auto; right: 56px; bottom: 14px; }
+  .photo-map__note { top: 30px; left: 34px; max-width: 12ch; font-size: 19px; }
+}
+
+/* the ink laid over the plan: the traverse in pencil, its walked part in pen, the print's leader */
+.photo-map__ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.photo-map__ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.trail { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 2 5; opacity: .8; }
+.trail--walked { stroke: var(--pen); stroke-width: 2; stroke-dasharray: none; opacity: 1; }
+.leader { stroke: var(--line); stroke-width: 1; }
+
+/* a pin: the photo numbers in a pill whose left end sits on the place, the town written beside it */
+.pin {
+  position: absolute; display: flex; align-items: center; gap: 6px;
+  transform: translate(-12px, -50%); color: var(--pen); text-decoration: none;
+}
+.pin__dot {
+  display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border: 1.5px solid var(--pen); border-radius: 12px;
+  background: var(--mat-deep); font: 11px var(--mono); white-space: nowrap; transition: background-color .15s, color .15s;
+}
+/* the numbers of a pin with several photos, each opening its own */
+.pin__dot { grid-auto-flow: column; gap: 6px; }
+.pin__dot span { text-underline-offset: 2px; }
+.pin__dot span:hover { text-decoration: underline; }
+.pin--west { flex-direction: row-reverse; transform: translate(calc(-100% + 12px), -50%); }
+.pin__label { font: 21px/1 var(--hand); white-space: nowrap; transform: rotate(-3deg); text-shadow: 0 0 6px var(--mat-deep), 0 0 2px var(--mat-deep); }
+.pin.is-quiet .pin__label { visibility: hidden; }
+/* a pin folded into a nearer one at this zoom; the one it went into counts its photos */
+.pin.is-folded { visibility: hidden; pointer-events: none; }
+.pin__dot[data-more]::after { content: attr(data-more); opacity: .7; }
+.pin:hover .pin__dot, .pin.is-on .pin__dot { background: var(--pen); color: var(--mat-deep); }
+.pin:focus-visible { outline: none; }
+.pin:focus-visible .pin__dot { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 640px) { .pin__label { font-size: 17px; } }
+
+/* small prints over a pin under the pointer: one, or up to three fanned out like a hand of cards,
+   and how many more there are beside them */
+.peek {
+  position: absolute; z-index: 3; display: grid; justify-items: center; align-items: end;
+  transform: translate(-50%, calc(-100% - 26px)); pointer-events: none;
+}
+.peek[hidden] { display: none; }
+.peek--below { transform: translate(-50%, 26px); }
+.peek--below figure { transform-origin: 50% -40%; }
+.peek figure {
+  grid-area: 1 / 1; display: grid; gap: 4px; margin: 0; padding: 5px 5px 4px;
+  border: 1px solid var(--line); background: var(--mat-deep); box-shadow: 0 6px 18px rgb(0 0 0 / .35);
+  transform-origin: 50% 140%; transform: translateX(var(--shift, 0px)) rotate(var(--fan, -2deg));
+}
+.peek img { display: block; width: auto; height: 120px; max-width: 160px; object-fit: cover; }
+.peek figcaption { font: 10px var(--mono); color: var(--soft); text-align: center; white-space: nowrap; }
+.peek__more {
+  grid-area: 1 / 1; align-self: center; justify-self: end; transform: translateX(calc(var(--reach, 0px) + 100% + 20px));
+  display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 7px; border: 1.5px solid var(--pen); border-radius: 15px;
+  background: var(--mat-deep); color: var(--pen); font: 12px var(--mono);
+}
+
+/* the print laid on the plan: a detail sheet, its callout bubble, the photo measured like a part */
+.shot { display: grid; gap: 12px; align-content: start; padding: 16px 18px 18px; border: 1.5px solid var(--ruler); background: var(--mat-deep); }
+.shot[hidden] { display: none; }
+@media (min-width: 761px) {
+  .shot {
+    position: absolute; z-index: 4; top: 16px; left: 16px; width: 360px; max-height: calc(100% - 32px); overflow-y: auto;
+    box-shadow: 0 14px 40px rgb(0 0 0 / .4); scrollbar-width: thin;
+  }
+  .shot:not([hidden]) { animation: print-down .35s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes print-down { from { opacity: 0; transform: translateY(-10px) rotate(-1deg); } }
+@media (prefers-reduced-motion: reduce) { .shot:not([hidden]) { animation: none; } }
+.shot p, .shot h3 { margin: 0; }
+.shot__head { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--major); }
+.shot__callout {
+  display: grid; grid-template-rows: 1fr 1fr; place-items: center; flex: none; width: 42px; height: 42px;
+  border: 1.5px solid var(--pen); border-radius: 50%; font: 500 11px/1 var(--mono); color: var(--pen);
+  background: linear-gradient(var(--pen), var(--pen)) center / 100% 1px no-repeat;
+}
+.shot__callout span { padding-top: 3px; }
+.shot__callout span + span { padding: 0 0 3px; color: var(--soft); }
+.shot__ref { flex: 1; min-width: 0; padding-left: 4px; font: 11px/1.4 var(--mono); color: var(--soft); }
+.shot__step {
+  display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0;
+  border: 1.5px dashed var(--major); background: none; color: var(--soft); font: 14px var(--mono); cursor: pointer; transition: border-color .2s, color .2s;
+}
+.shot__step:hover:not(:disabled) { border-color: var(--ruler); color: var(--ink); }
+.shot__step:disabled { opacity: .35; cursor: default; }
+/* the photo, with its width below and its height to the right, drawn like dimension lines */
+.shot__print { justify-self: start; display: grid; grid-template-columns: auto 26px; grid-template-rows: auto 26px; margin: 0; }
+.shot__photo { display: block; grid-area: 1 / 1; cursor: zoom-in; }
+.shot__enlarge {
+  grid-area: 1 / 1; place-self: start end; display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+  transform: translate(-6px, 6px); border: 1px solid var(--line); background: var(--mat-deep); color: var(--ink); cursor: pointer;
+  opacity: .85; transition: opacity .2s, border-color .2s;
+}
+.shot__enlarge:hover { opacity: 1; border-color: var(--pen); color: var(--pen); }
+.shot__enlarge svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the photo full screen: the print pinned to the mat, its number and its terms around it */
+.enlarged {
+  width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 16px 24px 20px;
+  border: 0; background: color-mix(in srgb, var(--mat-deep) 94%, transparent); color: var(--ink);
+}
+.enlarged[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; }
+.enlarged::backdrop { background: rgb(0 0 0 / .5); }
+.enlarged__bar { display: flex; align-items: center; gap: 8px; }
+.enlarged__ref { flex: 1; min-width: 0; margin: 0; font: 13px var(--mono); color: var(--soft); }
+.enlarged__ref span:first-child { color: var(--pen); }
+.enlarged__img { place-self: center; width: auto; height: auto; max-width: 100%; max-height: 100%; border: 1px solid var(--line); }
+.enlarged__foot { margin: 0; font: 12px var(--mono); color: var(--soft); text-align: center; }
+.enlarged__foot a { color: var(--pen); text-underline-offset: 3px; }
+.enlarged button:focus-visible, .enlarged a:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .enlarged[open] { animation: print-down .25s ease-out; } }
+.shot__photo img { display: block; width: auto; max-width: 100%; height: clamp(160px, calc(100svh - 720px), 260px); object-fit: contain; border: 1px solid var(--line); background: var(--mat); }
+.shot__dim { position: relative; font: 11px var(--mono); color: var(--soft); }
+.shot__dim span { position: absolute; left: 50%; top: 50%; padding: 0 6px; background: var(--mat-deep); white-space: nowrap; }
+.shot__dim--w { grid-column: 1; align-self: center; height: 10px; border-inline: 1px solid var(--soft); }
+.shot__dim--w::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--soft); }
+.shot__dim--w span { transform: translate(-50%, -50%); }
+.shot__dim--h { grid-column: 2; grid-row: 1; justify-self: center; width: 10px; border-block: 1px solid var(--soft); }
+.shot__dim--h::before { content: ""; position: absolute; inset: 0 auto 0 50%; border-left: 1px solid var(--soft); }
+.shot__dim--h span { padding: 6px 0; transform: translate(-50%, -50%) rotate(-90deg); }
+/* room for a two-line title, and a two-line note when the roll has notes, so what is below stays
+   put from photo to photo */
+.shot__caption { display: grid; align-content: start; gap: 4px; min-height: 52px; }
+.shot--notes .shot__caption { min-height: 100px; }
+.shot__title { font-size: 21px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.15; }
+.shot__note { font: 19px/1.3 var(--hand); color: var(--pen); }
+.shot__note:empty { display: none; }
+/* what is known of it, as a title block */
+.shot__meta { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border: 1.5px solid var(--ruler); font: 11px/1.4 var(--mono); }
+.shot__meta > div { display: grid; align-content: start; gap: 2px; padding: 5px 8px; border-top: 1px solid var(--major); }
+.shot__meta > div:nth-child(-n+2) { border-top: 0; }
+.shot__meta > div:nth-child(odd) { border-right: 1px solid var(--major); }
+.shot__meta > div:last-child { grid-column: 1 / -1; border-right: 0; }
+.shot__meta dt { color: var(--soft); font-size: 10px; }
+.shot__meta dd { margin: 0; overflow-wrap: anywhere; }
+/* the rights, as an approval stamp, and the way to ask */
+.shot__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.shot__stamp {
+  display: grid; padding: 5px 10px; transform: rotate(-2.5deg);
+  border: 1.5px solid var(--pen); outline: 1px solid var(--pen); outline-offset: 2px;
+  font: 500 11px/1.4 var(--mono); color: var(--pen);
+}
+.shot__stamp span + span { font-weight: 400; font-size: 10px; }
+.shot__ask { font: 12px var(--mono); color: var(--pen); text-underline-offset: 3px; }
+.shot button:focus-visible, .shot a:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }

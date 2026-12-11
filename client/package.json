@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "test": "bun test",
     "activity": "bun tools/activity.ts",
-    "brand": "bun tools/brand.ts"
+    "brand": "bun tools/brand.ts",
+    "photos": "bun tools/photos.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.0",

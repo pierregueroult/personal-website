@@ -48,6 +48,11 @@ interface Check {
   if (/^\/[a-z0-9/-]{0,80}$/.test(marked) && Number.isInteger(marks) && marks > 0 && marks <= 200 && !context.value) {
     context.value = `I marked up ${marked} with the red pen (${marks} mark${marks === 1 ? "" : "s"}). What I circled, and why: `;
   }
+  // Arriving from a photo's card (scripts/exploration.ts): name the photo, a clean id only.
+  const photo = params.get("photo") ?? "";
+  if (/^[a-z0-9-]{1,60}$/.test(photo) && !context.value) {
+    context.value = `I would like to reuse the photo ${photo} from /off-the-desk/exploration. Where, how and for how long: `;
+  }
   context.addEventListener("input", updateCount);
   updateCount();
 

@@ -9,3 +9,6 @@ dist/
 
 # brand renders, written and removed by tools/brand.ts
 client/brand/.render-*
+
+# original photos, with their exact GPS: only the copies made by tools/photos.ts are published
+client/photos/

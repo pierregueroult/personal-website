@@ -1,0 +1,169 @@
+---
+// Chapter 02: the photos as a survey of the west of France. A ruler of time runs above the plan, a mark per
+// photo at its date; on the plan, a pin per place and a traverse drawn in pen from one photo to
+// the next, in the order they were taken. The base is an image drawn at build time
+// (/maps/exploration.svg); the pins and the lettering sit over it. With script the plan moves
+// and zooms (scripts/map-camera.ts), a pin or a mark lays the photo's print on the plan with a
+// leader to its pin (scripts/exploration.ts). Without script, a pin or a mark opens the photo itself.
+import { MAP_SIZE, SOURCE, UNITS_PER_KM, graticule, insetFrame, project } from "../../../lib/exploration-map";
+import { ROLL, frameNumber, town, type Photo } from "../../../lib/photo-meta";
+
+const FIELDS = ["taken", "place", "position", "camera", "lens", "exposure", "file"];
+const { width, height } = MAP_SIZE;
+
+// photos of one town share a pin, and so do photos a couple of kilometres apart
+const NEAR = 2 * UNITS_PER_KM;
+interface Pin { x: number; y: number; frames: { photo: Photo; index: number }[] }
+const pins: Pin[] = [];
+ROLL.forEach((photo, index) => {
+  const [x, y] = project(photo.lon, photo.lat);
+  const near = pins.find((pin) => town(pin.frames[0].photo) === town(photo) || Math.hypot(pin.x - x, pin.y - y) < NEAR);
+  if (near) near.frames.push({ photo, index });
+  else pins.push({ x, y, frames: [{ photo, index }] });
+});
+const towns = (pin: Pin): string => [...new Set(pin.frames.map(({ photo }) => town(photo)))].join(", ");
+const numbers = (pin: Pin): string => pin.frames.map(({ index }) => frameNumber(index)).join(" ");
+// a town is written left of its pin when it would run off the map on the right
+const west = (pin: Pin): boolean => pin.x + 50 + towns(pin).length * 12 > width;
+
+/** Where a point of the map sits, for the page without script; the camera moves it after. */
+const at = (x?: number, y?: number): string =>
+  [x === undefined ? "" : `left:${((x / width) * 100).toFixed(2)}%`, y === undefined ? "" : `top:${((y / height) * 100).toFixed(2)}%`].filter(Boolean).join(";");
+
+const minutes = (value: number, positive: string, negative: string): string => {
+  const whole = Math.trunc(Math.abs(value));
+  const rest = Math.round((Math.abs(value) - whole) * 60);
+  const hemisphere = value === 0 ? "" : value > 0 ? positive : negative;
+  return `${whole}°${rest ? `${rest}′` : ""}${hemisphere}`;
+};
+const grid = graticule();
+const inset = insetFrame();
+const sea = project(0.2, 50.35);
+
+// the ruler of time: from the month before the first photo to the months after the last
+const monthOf = (taken: string): number => Number(taken.slice(0, 4)) * 12 + Number(taken.slice(5, 7)) - 1;
+const dayOf = (taken: string): number => monthOf(taken) + (Number(taken.slice(8, 10)) - 1) / 31;
+const first = monthOf(ROLL[0].taken) - 1;
+const last = monthOf(ROLL[ROLL.length - 1].taken) + 2;
+const along = (month: number): string => `${(((month - first) / (last - first)) * 100).toFixed(2)}%`;
+const months = Array.from({ length: last - first + 1 }, (_, k) => first + k);
+// a mark too close to the one before goes a row down
+const CLOSE = 0.035;
+const rows: number[] = [];
+const marks = ROLL.map((photo, index) => {
+  const place = (dayOf(photo.taken) - first) / (last - first);
+  let row = 0;
+  while (rows[row] !== undefined && place - rows[row] < CLOSE) row += 1;
+  rows[row] = place;
+  return { photo, index, left: `${(place * 100).toFixed(2)}%`, row };
+});
+---
+<section class="photo-map" aria-label="Where and when the photos were taken">
+  <nav class="roll" aria-label="The photos, by date" style={`--rows:${rows.length}`}>
+    <div class="roll__scale">
+      <div class="roll__ticks" aria-hidden="true">
+        {months.map((month) => (
+          <span class:list={["roll__tick", { "roll__tick--year": month % 12 === 0 }]} style={`left:${along(month)}`}>
+            {(month % 12 === 0 || month === first) && <span>{Math.floor(month / 12)}</span>}
+          </span>
+        ))}
+      </div>
+      <ol class="roll__marks">
+        {marks.map(({ photo, index, left, row }) => (
+          <li style={`left:${left};--row:${row}`}>
+            <a class="roll__mark" href={`/photos/${photo.id}.jpg`} data-pick={index} aria-label={`Photo ${frameNumber(index)}, ${town(photo)}, ${photo.taken.slice(0, 10)}`}>{frameNumber(index)}</a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </nav>
+
+  <div class="photo-map__stage">
+    <div class="photo-map__view" data-map-view data-width={width} data-height={height} data-units-per-km={UNITS_PER_KM.toFixed(4)}>
+      <img class="photo-map__base" src="/maps/exploration.svg" width={width} height={height} alt="" decoding="async" data-map-base />
+      <svg class="photo-map__ink" aria-hidden="true">
+        <path class="trail" data-trail />
+        <path class="trail trail--walked" data-walked />
+        <path class="leader" data-leader />
+      </svg>
+      {grid.lon.map((line) => <span class="photo-map__lon" data-x={line.x.toFixed(1)} style={at(line.x)} aria-hidden="true">{minutes(line.value, "E", "W")}</span>)}
+      {grid.lat.map((line) => <span class="photo-map__lat" data-y={line.y.toFixed(1)} style={at(undefined, line.y)} aria-hidden="true">{minutes(line.value, "N", "S")}</span>)}
+      <span class="photo-map__sea" data-x={sea[0].toFixed(1)} data-y={sea[1].toFixed(1)} style={at(sea[0], sea[1])} aria-hidden="true">English Channel</span>
+      {pins.map((pin) => (
+        <a
+          class:list={["pin", { "pin--west": west(pin) }]}
+          href={`/photos/${pin.frames[0].photo.id}.jpg`}
+          data-shots={pin.frames.map(({ photo }) => photo.id).join(" ")}
+          data-x={pin.x.toFixed(1)}
+          data-y={pin.y.toFixed(1)}
+          style={at(pin.x, pin.y)}
+          aria-label={`${towns(pin)}: photo ${numbers(pin).replaceAll(" ", ", ")}`}
+        >
+          <span class="pin__dot" aria-hidden="true">{pin.frames.map(({ index }) => <span data-frame={index}>{frameNumber(index)}</span>)}</span>
+          <span class="pin__label" aria-hidden="true">{towns(pin)}</span>
+        </a>
+      ))}
+      <div class="peek" data-peek hidden aria-hidden="true"></div>
+      <div class="photo-map__inset" aria-hidden="true">
+        <img src="/maps/exploration-inset.svg" width={inset.width} height={inset.height} alt="" decoding="async" />
+        <svg viewBox={`0 0 ${inset.width} ${inset.height}`} data-inset-frame={`${inset.frame.x.toFixed(2)} ${inset.frame.y.toFixed(2)} ${inset.frame.w.toFixed(2)} ${inset.frame.h.toFixed(2)}`}>
+          <rect x={inset.frame.x.toFixed(1)} y={inset.frame.y.toFixed(1)} width={inset.frame.w.toFixed(1)} height={inset.frame.h.toFixed(1)} />
+        </svg>
+      </div>
+      <svg class="photo-map__north" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="20" /><path d="M24 4l7 30-7-6-7 6z" /></svg>
+      <p class="photo-map__note" data-map-note hidden aria-hidden="true">pick a pin, or a date above</p>
+      <div class="photo-map__tools" data-map-tools hidden>
+        <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+        <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+        <button type="button" data-zoom="fit">fit</button>
+      </div>
+      <div class="photo-map__scale" data-map-scale hidden aria-hidden="true"><span class="photo-map__bar"></span><span data-map-scale-label></span></div>
+    </div>
+
+    <article class:list={["shot", { "shot--notes": ROLL.some((photo) => photo.note) }]} aria-labelledby="shot-title" data-shot-card hidden>
+      <header class="shot__head">
+        <span class="shot__callout" aria-hidden="true"><span data-f="num"></span><span>{frameNumber(ROLL.length - 1)}</span></span>
+        <p class="shot__ref" data-f="ref"></p>
+        <button type="button" class="shot__step" data-step="-1" aria-label="Previous photo">&lt;</button>
+        <button type="button" class="shot__step" data-step="1" aria-label="Next photo">&gt;</button>
+        <button type="button" class="shot__step" data-close aria-label="Put the print away">×</button>
+      </header>
+      <figure class="shot__print">
+        <a class="shot__photo" data-f="link"><img data-f="img" alt="" decoding="async" /></a>
+        <button type="button" class="shot__enlarge" data-enlarge aria-label="Show the photo full screen">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
+        </button>
+        <span class="shot__dim shot__dim--w" aria-hidden="true"><span data-f="w"></span></span>
+        <span class="shot__dim shot__dim--h" aria-hidden="true"><span data-f="h"></span></span>
+      </figure>
+      <div class="shot__caption">
+        <h3 class="shot__title" id="shot-title" data-f="title"></h3>
+        <p class="shot__note" data-f="note"></p>
+      </div>
+      <dl class="shot__meta">
+        {FIELDS.map((field) => <div><dt>{field}</dt><dd data-m={field} /></div>)}
+      </dl>
+      <footer class="shot__foot">
+        <p class="shot__stamp"><span data-f="stamp"></span><span>all rights reserved</span></p>
+        <a class="shot__ask" data-f="ask" href="/contact">ask before reusing</a>
+      </footer>
+    </article>
+  </div>
+
+  <dialog class="enlarged" aria-labelledby="enlarged-title" data-enlarged>
+    <div class="enlarged__bar">
+      <p class="enlarged__ref"><span data-e="num"></span> <span id="enlarged-title" data-e="title"></span></p>
+      <button type="button" class="shot__step" data-e-step="-1" aria-label="Previous photo">&lt;</button>
+      <button type="button" class="shot__step" data-e-step="1" aria-label="Next photo">&gt;</button>
+      <button type="button" class="shot__step" data-e-close aria-label="Close the full screen view" autofocus>×</button>
+    </div>
+    <img class="enlarged__img" data-e="img" alt="" decoding="async" />
+    <p class="enlarged__foot"><span data-e="stamp"></span>, all rights reserved. <a data-e="ask" href="/contact">ask before reusing</a></p>
+  </dialog>
+
+  <p class="photo-map__caption">
+    {ROLL.length} photos, {pins.length} places, from {ROLL[0].taken.slice(0, 4)} to {ROLL[ROLL.length - 1].taken.slice(0, 4)}.{" "}
+    <span data-map-hint hidden>Drag to move, scroll or pinch to zoom; at either end of the zoom, the page scrolls on.{" "}</span>
+    Coast and rivers: {SOURCE.replace(/^Made with /, "")}.
+  </p>
+</section>
