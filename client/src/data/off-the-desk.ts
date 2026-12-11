@@ -15,15 +15,6 @@ export interface StrengthData {
   lifts: Record<string, Lift>;
 }
 
-/** [tank number, day of the year, km on the tank, L/100 km, odometer] */
-export type FillRow = number[];
-
-export interface DrivingData {
-  odoStart: number;
-  odoNow: number;
-  fills: FillRow[];
-}
-
 /** [km, unused here, elapsed minutes, pace in min/km, heart rate in bpm], one row every 200 m */
 export type RacePoint = number[];
 

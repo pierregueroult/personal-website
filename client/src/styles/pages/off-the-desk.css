@@ -153,7 +153,7 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
 @media (min-width: 700px) { .tiles--three { grid-template-columns: repeat(3, 1fr); } }
 .bar-loader { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .bar-loader__head { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; }
-.bar-loader h2, .lifts h2, .two-logs h2, .routes h2, .fills h2, .incidents h2 { margin: 0; font-weight: 500; font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -0.02em; }
+.bar-loader h2, .lifts h2, .two-logs h2, .routes h2, .roadmap h2, .incidents h2 { margin: 0; font-weight: 500; font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -0.02em; }
 .lift-tabs { display: flex; gap: 0; border: 1px solid var(--major); }
 .lift-tabs button {
   padding: 8px 14px; border: 0; border-right: 1px solid var(--major); background: none; color: var(--soft);
@@ -216,10 +216,10 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
 .odo__sep { font: 500 var(--odo-size)/1.2em var(--mono); color: var(--soft); width: .3em; }
 @media (max-width: 379px) { .odo { --odo-size: 34px; } }
 .odo__unit { font: 500 22px var(--mono); color: var(--soft); padding-bottom: 14px; }
-.routes, .fills, .incidents { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.routes, .roadmap, .incidents { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 .routes__layout { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); align-items: start; margin-top: 12px; }
 @media (min-width: 1000px) { .routes__layout { grid-template-columns: minmax(0, 1fr) 300px; } }
-#route-map, #fill-chart { display: block; width: 100%; height: auto; overflow: visible; }
+#route-map { display: block; width: 100%; height: auto; overflow: visible; }
 .rm-track { fill: none; stroke: var(--line); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; transition: stroke .2s, opacity .2s; }
 .rm-hit { fill: none; stroke: transparent; stroke-width: 28; stroke-linecap: round; stroke-linejoin: round; }
 .rm-line { cursor: pointer; outline: none; }
@@ -240,11 +240,6 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
 .route-card__facts dt { font: 11px var(--mono); color: var(--soft); }
 .route-card__facts dd { margin: 2px 0 0; font: 500 16px var(--mono); }
 .route-card__note { font: 18px/1.35 var(--hand); color: var(--pen); }
-.fc-target { stroke: var(--warn); stroke-width: 1.2; stroke-dasharray: 6 4; }
-.fc-target__t { font: 12px var(--mono); fill: var(--warn); text-anchor: end; }
-.fc-trend { fill: none; stroke: var(--major); stroke-width: 1.5; }
-.fc-dot { fill: var(--pen); stroke: var(--mat); stroke-width: 2; }
-.fc-dot--miss { fill: var(--mat); stroke: var(--pen); stroke-width: 2.5; }
 .incident-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 0; border-top: 1.5px solid var(--ruler); }
 .incident-list li { display: grid; gap: 4px; padding: 18px 0; border-bottom: 1px solid var(--major); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .incident-list li { grid-template-columns: 340px minmax(0, 1fr); column-gap: 32px; } }
@@ -260,7 +255,80 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
 .incident__body { color: var(--line); }
 .rc-target { stroke: var(--warn); stroke-width: 1.2; stroke-dasharray: 6 4; }
 .rc-target__t { font: 12px var(--mono); fill: var(--warn); text-anchor: end; }
-@media (max-width: 760px) { #route-map { min-width: 760px; } }
-@media (max-width: 760px) { #fill-chart { min-width: 640px; } }
+@media (max-width: 760px) { #route-map { min-width: 760px; } .car-iso .car-note { font-size: 38px; } .car-iso .car-dim__t { font-size: 24px; } .car-iso .car-leader { stroke-width: 2.4; } }
 @media (max-width: 760px) { .bb-dim__label, .bb-side { font-size: 30px; } }
 @media (max-width: 760px) { .bb-plate__kg { font-size: 22px; } }
+
+/* driving: the Polo in isometric */
+.car-fig { margin: 0; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.car-sheet, .car-block { display: none; }
+@media (min-width: 1100px) {
+  .car-fig { grid-template-columns: minmax(0, 1fr) 200px; grid-template-rows: auto auto 1fr; grid-template-areas: "stage views" "stage block" "caption ."; column-gap: 40px; row-gap: 24px; align-items: start; }
+  .car-fig > .chart-scroll { grid-area: stage; align-self: center; }
+  .car-fig > figcaption { grid-area: caption; }
+  .car-sheet { grid-area: views; position: relative; display: block; aspect-ratio: 200 / 430; }
+  .car-sheet__cars, .car-sheet__notes { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+  .car-block { grid-area: block; margin: 0; display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--ruler); font: 11px var(--mono); }
+  .car-block > div { padding: 5px 8px; border-top: 1px solid var(--major); display: grid; gap: 1px; }
+  .car-block > div:nth-child(even) { border-right: 1px solid var(--major); }
+  .car-block__title { grid-column: 1 / -1; border-top: 0 !important; }
+  .car-block dt { color: var(--soft); font-size: 10px; }
+  .car-block dd { margin: 0; color: var(--ink); }
+  .car-block__title dd { font-weight: 500; font-size: 12px; }
+}
+.sheet-proj { fill: none; stroke: var(--soft); stroke-width: 1; stroke-dasharray: 2 4; opacity: .6; }
+.sheet-t { font-size: 10px; }
+.car-sheet .sheet-t--side { text-anchor: start; }
+.sheet-label { font: 10px var(--mono); fill: var(--soft); }
+.car-stage { position: relative; width: 100%; max-width: 1000px; aspect-ratio: 1000 / 560; touch-action: pan-y; }
+.car-stage__car, .car-stage__live, .car-iso { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.car-stage--live { cursor: grab; }
+.car-stage--live:active { cursor: grabbing; }
+.car-stage:focus-visible { outline: 2px solid var(--pen); outline-offset: 4px; }
+.car-iso { pointer-events: none; }
+.car-shadow { fill: #0c2a1e; opacity: .55; }
+.car-fig figcaption { font: 12px var(--mono); color: var(--soft); }
+.car-hint { color: var(--pen); }
+.car-dim { fill: none; stroke: var(--soft); stroke-width: 1; }
+.car-dim__t { font: 12px var(--mono); fill: var(--soft); text-anchor: middle; }
+.car-dim__t--v { text-anchor: start; }
+.car-leader { fill: none; stroke: var(--pen); stroke-width: 1.2; }
+.car-leader__dot { fill: var(--pen); }
+.car-note { font: 20px var(--hand); fill: var(--pen); }
+#car-notes { transition: opacity .3s; }
+.car-stage--turning #car-notes { opacity: 0; }
+
+/* driving: the odometer over time */
+.mileage { margin: 0; display: grid; gap: 8px; }
+.mileage__svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.mileage figcaption { font: 12px var(--mono); color: var(--soft); }
+.mileage__grid line { stroke: var(--major); stroke-width: 1; }
+.mileage__axis line { stroke: var(--soft); stroke-width: 1; }
+.mileage__axis text { font: 12px var(--mono); fill: var(--soft); }
+.mileage__axis .mileage__minor { font-size: 10px; opacity: .7; }
+.mileage__events line { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 2 4; opacity: .6; }
+.mileage__events text { font: 11px var(--mono); fill: var(--soft); }
+.mileage__guess { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 7; stroke-linecap: round; opacity: .7; }
+.mileage__line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.mileage__bought { fill: var(--mat); stroke: var(--ink); stroke-width: 2; }
+.mileage__dot { fill: var(--ink); stroke: var(--mat); stroke-width: 2; }
+.mileage__value { font: 500 14px var(--mono); fill: var(--ink); }
+.mileage__leader { fill: none; stroke: var(--pen); stroke-width: 1.2; }
+.mileage__note { font: 20px var(--hand); fill: var(--pen); }
+.odo-block .tiles__note { max-width: 30ch; }
+
+/* driving: the fleet roadmap */
+.roadmap__car { display: block; width: 100%; height: auto; transition: opacity .2s; }
+.roadmap:has(th[data-car]:is(:hover, :focus)) .roadmap__car { opacity: .25; }
+.roadmap:has(th[data-car]:is(:hover, :focus)) th[data-car]:is(:hover, :focus) .roadmap__car { opacity: 1; }
+.roadmap__scroll { overflow-x: auto; margin-top: 16px; }
+.roadmap__table { width: 100%; min-width: 640px; table-layout: fixed; border-collapse: collapse; font: 14px var(--mono); }
+.roadmap__table thead td { width: 120px; }
+.roadmap__table th, .roadmap__table td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--major); }
+.roadmap__table thead th { font: 500 18px var(--sans); color: var(--ink); border-bottom: 1.5px solid var(--ruler); cursor: default; }
+.roadmap__table thead th span { display: block; font: 12px var(--mono); color: var(--pen); }
+.roadmap__table thead th:focus-visible { outline: 2px solid var(--pen); outline-offset: -2px; }
+.roadmap__table tbody th { font-weight: 400; color: var(--soft); white-space: nowrap; }
+/* a value circled in pen, with its note written under it */
+.roadmap__ring { display: inline-block; padding: 1px 8px; border: 1.5px solid var(--pen); border-radius: 50%; transform: rotate(-3deg); }
+.roadmap__pen { display: block; padding-top: 6px; font: 17px/1.2 var(--hand); color: var(--pen); }

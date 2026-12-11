@@ -5,7 +5,7 @@ const { from, to } = Astro.props;
 ---
 <div class="odo-block">
   <div class="odo" role="img" aria-label={`Odometer, ${to.toLocaleString("en-GB")} km`} data-odo-from={from} data-odo-to={to}>
-    <span class="odo__digits" aria-hidden="true"></span><span class="odo__unit">km</span>
+    <span class="odo__digits" aria-hidden="true"></span><span class="visually-hidden">{to.toLocaleString("en-GB")}</span><span class="odo__unit">km</span>
   </div>
   <slot />
 </div>

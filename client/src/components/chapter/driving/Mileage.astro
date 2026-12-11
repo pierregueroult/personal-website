@@ -1,0 +1,105 @@
+---
+// Chapter 01: the odometer over time, drawn at build time from src/data/odometer.ts. Before the
+// first real reading there are only two numbers, so that stretch is a dashed straight line and
+// says so; from the first reading on, the line is solid and grows with each new row.
+import { BOUGHT, LATEST, READINGS, type Reading } from "../../../data/odometer";
+
+const W = 1000;
+const H = 360;
+const PAD = { left: 78, right: 40, top: 34, bottom: 44 };
+const DAY = 86_400_000;
+
+const time = (date: string): number => Date.parse(`${date.length === 7 ? `${date}-15` : date}T00:00:00Z`);
+const t0 = Date.UTC(new Date(time(BOUGHT.date)).getUTCFullYear(), 0, 1);
+const t1 = time(LATEST.date) + 200 * DAY;
+const kmTop = Math.ceil((LATEST.km + 2500) / 5000) * 5000;
+const kmBottom = 170000;
+
+const x = (date: string | number): number => {
+  const t = typeof date === "number" ? date : time(date);
+  return PAD.left + ((t - t0) / (t1 - t0)) * (W - PAD.left - PAD.right);
+};
+const y = (km: number): number => H - PAD.bottom - ((km - kmBottom) / (kmTop - kmBottom)) * (H - PAD.top - PAD.bottom);
+const r1 = (n: number): number => Math.round(n * 10) / 10;
+const pt = (r: Reading): [number, number] => [r1(x(r.date)), r1(y(r.km))];
+const fmt = (km: number): string => km.toLocaleString("en-GB");
+
+const kmTicks: number[] = [];
+for (let km = kmBottom; km <= kmTop; km += 5000) kmTicks.push(km);
+const yearTicks: { at: number; label: string; major: boolean }[] = [];
+for (let year = new Date(t0).getUTCFullYear(); Date.UTC(year, 0, 1) <= t1; year += 1) {
+  yearTicks.push({ at: x(Date.UTC(year, 0, 1)), label: String(year), major: true });
+  if (Date.UTC(year, 6, 1) <= t1) yearTicks.push({ at: x(Date.UTC(year, 6, 1)), label: "Jul", major: false });
+}
+
+const EVENTS = [
+  { date: "2024-05", label: "Mont-Saint-Michel" },
+  { date: "2025-09", label: "moved to Paris" },
+];
+
+const [bx, by] = pt(BOUGHT);
+const first = READINGS[0] ?? LATEST;
+const [fx, fy] = pt(first);
+const [lx, ly] = pt(LATEST);
+const solid = READINGS.map((r) => pt(r).join(" ")).join(" L");
+const mx = (bx + fx) / 2;
+const my = (by + fy) / 2;
+
+/** A pen leader: a quarter-curve from the note's end to a dot on the data. */
+const leader = (from: [number, number], to: [number, number]): string =>
+  `M${r1(from[0])} ${r1(from[1])} Q${r1(to[0])} ${r1(from[1])} ${r1(to[0])} ${r1(to[1])}`;
+
+const notes = [
+  { text: `${fmt(BOUGHT.km)} on the day I bought it`, at: [bx + 24, by - 130] as [number, number], to: [bx, by - 8] as [number, number], anchor: "start" },
+  { text: "no readings here, just a straight line", at: [mx + 40, my + 74] as [number, number], to: [mx, my + 6] as [number, number], anchor: "start" },
+  { text: "real readings start here", at: [fx - 10, fy + 120] as [number, number], to: [fx, fy + 8] as [number, number], anchor: "end" },
+];
+const summary = `The odometer over time: ${fmt(BOUGHT.km)} km when bought in ${BOUGHT.date.slice(0, 4)}, nothing written down until ${fmt(first.km)} km on ${first.date}${READINGS.length > 1 ? `, then ${fmt(LATEST.km)} km on ${LATEST.date}` : ""}.`;
+---
+<figure class="mileage">
+  <div class="chart-scroll">
+    <svg class="mileage__svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
+      <g class="mileage__grid">
+        {kmTicks.map((km) => <line x1={PAD.left} x2={W - PAD.right} y1={r1(y(km))} y2={r1(y(km))} />)}
+      </g>
+      <g class="mileage__axis">
+        {kmTicks.map((km) => <text x={PAD.left - 12} y={r1(y(km)) + 4} text-anchor="end">{fmt(km)}</text>)}
+        {yearTicks.map((tick) => (
+          <>
+            <line x1={r1(tick.at)} x2={r1(tick.at)} y1={H - PAD.bottom} y2={H - PAD.bottom + (tick.major ? 8 : 4)} />
+            <text class:list={{ "mileage__minor": !tick.major }} x={r1(tick.at)} y={H - PAD.bottom + 24} text-anchor="middle">{tick.label}</text>
+          </>
+        ))}
+        <line x1={PAD.left} x2={W - PAD.right} y1={H - PAD.bottom} y2={H - PAD.bottom} />
+      </g>
+      <g class="mileage__events">
+        {EVENTS.map((event) => (
+          <>
+            <line x1={r1(x(event.date))} x2={r1(x(event.date))} y1={PAD.top} y2={H - PAD.bottom} />
+            <text x={r1(x(event.date)) + 6} y={PAD.top + 10}>{event.label}</text>
+          </>
+        ))}
+      </g>
+      <path class="mileage__guess" d={`M${bx} ${by} L${fx} ${fy}`} />
+      {READINGS.length > 1 && <path class="mileage__line" d={`M${solid}`} />}
+      <circle class="mileage__bought" cx={bx} cy={by} r="6"><title>{`${fmt(BOUGHT.km)} km, bought in ${BOUGHT.date.slice(0, 4)}`}</title></circle>
+      {READINGS.map((r) => <circle class="mileage__dot" cx={pt(r)[0]} cy={pt(r)[1]} r="6"><title>{`${fmt(r.km)} km, read on ${r.date}`}</title></circle>)}
+      <text class="mileage__value" x={lx + 12} y={ly - 10}>{fmt(LATEST.km)}</text>
+      {notes.map((note) => (
+        <>
+          <path class="mileage__leader" d={leader([note.at[0] + (note.anchor === "end" ? 6 : -6), note.at[1] - 6], note.to)} />
+          <text class="mileage__note" x={r1(note.at[0])} y={r1(note.at[1])} text-anchor={note.anchor}>{note.text}</text>
+        </>
+      ))}
+    </svg>
+  </div>
+  <figcaption>fig. 2, the odometer over time, in km. Dashed: the years nobody wrote anything down. Solid: real readings, from December 2026.</figcaption>
+  <table class="visually-hidden">
+    <caption>Odometer readings</caption>
+    <thead><tr><th scope="col">date</th><th scope="col">km</th></tr></thead>
+    <tbody>
+      <tr><td>{BOUGHT.date.slice(0, 4)}, when bought</td><td>{fmt(BOUGHT.km)}</td></tr>
+      {READINGS.map((r) => <tr><td>{r.date}</td><td>{fmt(r.km)}</td></tr>)}
+    </tbody>
+  </table>
+</figure>
