@@ -1,0 +1,10 @@
+# name|path on A|path on B. A page that moved keeps its old path on A.
+home||
+about|about|about
+work|work|work
+case-study|work/f0rge|work/f0rge
+note|notes/idempotency-keys|notes/idempotency-keys
+off-the-desk|off-the-desk|off-the-desk
+strength|off-the-desk/strength|off-the-desk/strength
+driving|off-the-desk/driving|off-the-desk/driving
+running|off-the-desk/running|off-the-desk/running

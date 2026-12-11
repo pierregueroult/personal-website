@@ -1,0 +1,98 @@
+# Noé Valmont, persona site
+
+The portfolio of an invented backend engineer, drawn as sheets on a green cutting mat: rulers on
+the edges, a cartouche in the corner, notes in yellow pen. Every person, company, figure and
+customer on it is invented (Hôtel Brumelonde Group, Auberge de Marnegrise, Hôtel Vaulnaire).
+Keep it that way: no real personal data in pages, tests or fixtures.
+
+## Layout
+
+- `client/`: the site, Astro 7, built static (`client/dist`), bun for packages and tests.
+  - `src/pages/`: one file per page; `*.ts` endpoints build `llms.txt`, `index.md`, `robots.txt`, `rss.xml`.
+  - `src/layouts/Sheet.astro`: the frame every page uses (rulers, topbar, cartouche, scripts).
+  - `src/components/SiteHead.astro`: meta, fonts, JSON-LD and the inline script that applies
+    the reading modes before the first paint.
+  - `src/scripts/`: one script per page that needs one, plus the shared ones loaded by `site.ts`
+    (`reading`, `app`, `palette`, `motion`). Animation is GSAP.
+  - `src/data/`: page data (JSON and TS). `notes.ts` feeds the RSS feed, `summary.ts` feeds
+    `llms.txt` and the home page's Markdown twin.
+  - `src/styles/global.css` holds the tokens and shared rules; `src/styles/pages/*.css` holds one
+    page each.
+  - `src/lib/html-to-markdown.ts`: turns a built page's `<main>` into its Markdown twin.
+- `server/`: `sheet-server`, a Rust file server with the standard library only. It serves the
+  `.md` twin when a request accepts `text/markdown`, sends precompressed files, real 404s and
+  the security headers. Env: `PORT`, `ROOT`, `INDEXABLE`, `WORKERS`.
+- `Dockerfile`: builds both, then ships the binary and `dist` in a `scratch` image.
+
+## Commands
+
+```bash
+cd client && bun install --frozen-lockfile
+bun run dev                 # dev server
+bun run build               # astro check, then the build (Markdown twins included)
+bun test                    # html-to-markdown tests
+
+cd server && cargo test --release --locked && cargo build --release --locked
+PORT=4321 ROOT=client/dist INDEXABLE=true server/target/release/sheet-server   # from the repo root: the built site as production serves it
+
+docker build -t deskmat . && docker run --rm -e INDEXABLE=true -p 8080:80 deskmat
+```
+
+## Rules the site depends on
+
+- **First TCP window.** Each page's HTML, brotli-compressed, stays under about 14 KB (the
+  heaviest is 13.5 KB today). Above that, every visit pays an extra round trip. Measure after
+  any change to markup, inline styles or the head (command in the `lighthouse-ab` skill). When a
+  page outgrows it, split it, as `off-the-desk` was split into one page per chapter.
+- **Content Security Policy.** `security.csp` in `client/astro.config.mjs` puts a CSP meta tag
+  in every page with a hash for each script and `<style>`. Everything loads from the site's own
+  origin: no CDN, no third-party script, font or image. Shiki is off, because it is incompatible
+  with the CSP. A CSP block shows up as a console error, which the sweep catches.
+- **Fonts.** Through the Astro Fonts API (`fonts` in `astro.config.mjs`) with local Fontsource
+  files, latin subset only. Preload only the faces the first screen uses. OpenDyslexic is
+  declared but never preloaded, so only readers who turn the lettering mode on download it.
+- **Colors.** Use the tokens in `:root` (`--mat`, `--ink`, `--soft`, `--pen`...). The ink mode
+  (`data-ink="on"` on `<html>`) redefines them for high contrast. A hard-coded color escapes it,
+  so it must clear 7:1 on `#04140d` too.
+- **Reading modes.** `ink` and `lettering` are toggled from the cartouche and the ⌘K palette,
+  stored in `localStorage` and applied in `<head>`. `lettering` swaps in OpenDyslexic, which is
+  far wider: test layouts with it at 320 px.
+- **Small screens.** Down to 320 px with no sideways scroll. Grid tracks use
+  `minmax(0, 1fr)`, not `1fr`. Wide tables, code and diagrams scroll inside their own frame
+  (`.table-wrap`, `.code pre`, `.diagram`).
+- **Agents and crawlers.** Every page gets a Markdown twin at build time. Elements a reader
+  cannot use in text (svg, buttons, forms) are skipped. A new page or note also goes into
+  `src/data/summary.ts`, and a new note into `src/data/notes.ts`: the build fails if a note
+  page is missing from the feed. The sitemap comes from `@astrojs/sitemap`.
+- **Pen notes.** Decorative, so `aria-hidden="true"` and `pointer-events: none`, and they hide
+  wherever they would cover content.
+- **Motion.** Respect `prefers-reduced-motion`. Do not fill or animate elements in a way that
+  shifts the layout after the first paint: reserve the box in CSS (see `.odo__digits`).
+
+## Verifying a change
+
+1. `bun run build` (type check included), `bun test`, and `cargo test` when `server/` changed.
+2. Sweep every page at 320, 390 and 1440 px, in each reading mode, for overflow and console
+   errors: the `lighthouse-ab` skill, `scripts/sweep.mjs`.
+3. Measure against the current version with interleaved Lighthouse runs: the `lighthouse-ab`
+   skill. Explain or fix any regression before proposing the commit.
+4. After a deployment that touches routes, headers or agent-facing files: the `agentic-audit` skill.
+5. Look at screenshots of what changed. A passing measure does not show a broken layout.
+
+## Commits
+
+Conventional Commits in English, `type(scope): subject`, 72 characters at most for the whole
+header, in the imperative. Scopes in use: `site`, `styles`, `repo`. Use `feat` only for a new
+capability: polish is `fix`, `refactor` or `style`. Pin every dependency to an exact version.
+
+## Deployment
+
+`vercel deploy --prod --yes` from the repository root builds the container on Vercel. That
+deployment is a test one: no `INDEXABLE`, so every response carries
+`X-Robots-Tag: noindex, nofollow`. Share only its public alias, never a deployment URL that
+names the hosting account.
+
+## Writing
+
+Site copy in English, short and concrete, in the voice of the person on the sheet. Hyphens and
+commas, never em dashes.
