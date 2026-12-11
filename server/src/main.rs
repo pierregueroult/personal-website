@@ -1,0 +1,181 @@
+//! sheet-server: serves the built site from a folder, standard library only.
+//!
+//! Environment: PORT (default 80), ROOT (default /public), INDEXABLE ("true" drops the
+//! noindex header the test deployments carry), WORKERS (default 64).
+
+mod files;
+mod http;
+#[cfg(test)]
+mod http_limits_tests;
+mod route;
+
+use std::net::{TcpListener, TcpStream};
+use std::panic::{self, AssertUnwindSafe};
+use std::path::PathBuf;
+use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+use std::{env, fs, thread};
+
+use files::{Site, Wants};
+use http::{Connection, Method, ReadError, Response};
+use route::Route;
+
+/// Time a client gets to send one request head, and to start the next one on a kept connection.
+const HEAD_DEADLINE: Duration = Duration::from_secs(10);
+const IDLE_TIMEOUT: Duration = Duration::from_secs(5);
+const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
+const MAX_REQUESTS_PER_CONNECTION: usize = 100;
+/// Connections waiting for a worker; past that, new ones get a 503.
+const QUEUE: usize = 256;
+
+fn main() {
+    signals::exit_on_terminate();
+
+    let port: u16 = env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(80);
+    let root = env::var("ROOT").unwrap_or_else(|_| "/public".to_string());
+    let workers: usize = env::var("WORKERS").ok().and_then(|w| w.parse().ok()).filter(|&w| w > 0).unwrap_or(64);
+    let root: PathBuf = match fs::canonicalize(&root) {
+        Ok(path) => path,
+        Err(err) => fail(&format!("root {root}: {err}")),
+    };
+    let site = Arc::new(Site { root, indexable: env::var("INDEXABLE").is_ok_and(|v| v == "true") });
+
+    let listener = TcpListener::bind(("::", port))
+        .or_else(|_| TcpListener::bind(("0.0.0.0", port)))
+        .unwrap_or_else(|err| fail(&format!("port {port}: {err}")));
+    eprintln!("sheet-server listening on port {port}, serving {}", site.root.display());
+
+    let (sender, receiver) = mpsc::sync_channel::<TcpStream>(QUEUE);
+    let receiver = Arc::new(Mutex::new(receiver));
+    for _ in 0..workers {
+        let receiver = Arc::clone(&receiver);
+        let site = Arc::clone(&site);
+        thread::spawn(move || work(&receiver, &site));
+    }
+    accept(&listener, &sender);
+}
+
+fn fail(message: &str) -> ! {
+    eprintln!("sheet-server: {message}");
+    std::process::exit(1);
+}
+
+fn accept(listener: &TcpListener, sender: &SyncSender<TcpStream>) {
+    for stream in listener.incoming() {
+        let Ok(stream) = stream else { continue };
+        if let Err(TrySendError::Full(mut stream)) = sender.try_send(stream) {
+            let _ = stream.set_write_timeout(Some(Duration::from_secs(1)));
+            let _ = http::write_response(&mut stream, Response::text(503, "Busy, try again\n"), false, false);
+        }
+    }
+}
+
+fn work(receiver: &Mutex<Receiver<TcpStream>>, site: &Site) {
+    loop {
+        let next = match receiver.lock() {
+            Ok(guard) => guard.recv(),
+            Err(poisoned) => poisoned.into_inner().recv(),
+        };
+        let Ok(stream) = next else { return };
+        // A bug in one exchange drops that connection, not the worker.
+        let _ = panic::catch_unwind(AssertUnwindSafe(|| serve_connection(stream, site)));
+    }
+}
+
+fn serve_connection(stream: TcpStream, site: &Site) {
+    if stream.set_read_timeout(Some(IDLE_TIMEOUT)).is_err() || stream.set_write_timeout(Some(WRITE_TIMEOUT)).is_err() {
+        return;
+    }
+    let _ = stream.set_nodelay(true);
+    let mut connection = Connection::new(stream);
+    for served in 1..=MAX_REQUESTS_PER_CONNECTION {
+        let request = match connection.read_request(HEAD_DEADLINE) {
+            Ok(request) => request,
+            Err(ReadError::Closed) => return,
+            Err(ReadError::Bad) => {
+                let response = Response::text(400, "Bad Request\n");
+                let _ = http::write_response(&mut connection.stream, response, false, false);
+                return;
+            }
+        };
+        let keep_alive = request.keep_alive && served < MAX_REQUESTS_PER_CONNECTION;
+        let head_only = request.method == Method::Head;
+        let response = answer(&request, site);
+        if http::write_response(&mut connection.stream, response, head_only, keep_alive).is_err() || !keep_alive {
+            return;
+        }
+    }
+}
+
+fn answer(request: &http::Request, site: &Site) -> Response {
+    if request.method == Method::Other {
+        return with_common(Response::text(405, "Method Not Allowed\n").header("Allow", "GET, HEAD"), site);
+    }
+    let wants = Wants {
+        accept: request.header("accept").unwrap_or(""),
+        accept_encoding: request.header("accept-encoding").unwrap_or(""),
+        if_none_match: request.header("if-none-match"),
+    };
+    let path = request.target.split('?').next().unwrap_or("/");
+    match route::route(&request.target) {
+        Route::Health => Response::text(200, "ok\n").header("Cache-Control", "no-store"),
+        Route::Bad => with_common(Response::text(400, "Bad Request\n"), site),
+        Route::Redirect(location) => with_common(
+            Response::empty(301).header("Location", location).header("Cache-Control", "public, max-age=3600"),
+            site,
+        ),
+        // The not-found sheet is only ever served with its 404 status.
+        Route::Page(segments) if segments == ["404"] => not_found(site, &wants),
+        Route::Page(segments) => match site.resolve(&segments) {
+            Some(file) => site.respond(&file, 200, path, &wants),
+            None => not_found(site, &wants),
+        },
+        Route::Hidden => not_found(site, &wants),
+    }
+}
+
+fn not_found(site: &Site, wants: &Wants) -> Response {
+    match site.resolve(&["404".to_string()]) {
+        Some(page) => site.respond(&page, 404, "/404", wants),
+        None => with_common(Response::text(404, "Not Found\n"), site),
+    }
+}
+
+fn with_common(mut response: Response, site: &Site) -> Response {
+    response.headers.extend(site.common_headers());
+    response
+}
+
+/// SIGTERM and SIGINT end the process at once. As PID 1 in a container the default
+/// action would be ignored and `docker stop` would wait for its kill timeout.
+#[cfg(unix)]
+mod signals {
+    use std::ffi::c_int;
+
+    const SIGINT: c_int = 2;
+    const SIGTERM: c_int = 15;
+
+    unsafe extern "C" {
+        fn signal(signum: c_int, handler: extern "C" fn(c_int)) -> usize;
+        fn _exit(status: c_int) -> !;
+    }
+
+    extern "C" fn on_terminate(_signum: c_int) {
+        // SAFETY: _exit is async-signal-safe and takes no lock.
+        unsafe { _exit(0) }
+    }
+
+    pub fn exit_on_terminate() {
+        // SAFETY: installs a handler that only calls an async-signal-safe function.
+        unsafe {
+            signal(SIGTERM, on_terminate);
+            signal(SIGINT, on_terminate);
+        }
+    }
+}
+
+#[cfg(not(unix))]
+mod signals {
+    pub fn exit_on_terminate() {}
+}

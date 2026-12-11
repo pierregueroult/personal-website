@@ -1,0 +1,264 @@
+//! Finds the file behind a clean path and picks the representation to send:
+//! the Markdown twin, a precompressed copy, or the file itself.
+
+use std::fs::{self, File};
+use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
+
+use crate::http::{Body, Response, http_date};
+
+pub struct Site {
+    /// Canonical web root: every served path must stay under it.
+    pub root: PathBuf,
+    pub indexable: bool,
+}
+
+/// What the client said it can take.
+pub struct Wants<'a> {
+    pub accept: &'a str,
+    pub accept_encoding: &'a str,
+    pub if_none_match: Option<&'a str>,
+}
+
+impl Site {
+    /// The file a clean path names: the cover is index.html, /work is work.html,
+    /// and a folder with an index.html answers for itself.
+    pub fn resolve(&self, segments: &[String]) -> Option<PathBuf> {
+        let mut path = self.root.clone();
+        path.extend(segments);
+        let candidates = match segments.last() {
+            None => vec![path.join("index.html")],
+            Some(last) => vec![path.clone(), path.with_file_name(format!("{last}.html")), path.join("index.html")],
+        };
+        candidates.into_iter().find(|candidate| self.is_servable(candidate))
+    }
+
+    /// A regular file whose real path, symlinks resolved, is still under the root.
+    fn is_servable(&self, path: &Path) -> bool {
+        fs::canonicalize(path)
+            .ok()
+            .filter(|real| real.starts_with(&self.root))
+            .and_then(|real| fs::metadata(real).ok())
+            .is_some_and(|meta| meta.is_file())
+    }
+
+    /// Builds the answer for `file` with the given status (200, or 404 for the not-found page).
+    pub fn respond(&self, file: &Path, status: u16, url_path: &str, wants: &Wants) -> Response {
+        let is_html = extension(file) == "html";
+        let mut chosen = file.to_path_buf();
+        let mut content_type = content_type(file);
+        let mut variant = "";
+
+        if is_html && status == 200 && accepts(wants.accept, "text/markdown") {
+            let twin = with_suffix(file, ".md");
+            if self.is_servable(&twin) {
+                chosen = twin;
+                content_type = "text/markdown; charset=utf-8";
+                variant = "md";
+            }
+        }
+
+        let mut encoding = None;
+        if is_compressible(content_type) {
+            for (name, suffix) in [("br", ".br"), ("gzip", ".gz")] {
+                let copy = with_suffix(&chosen, suffix);
+                if accepts_encoding(wants.accept_encoding, name) && self.is_servable(&copy) {
+                    chosen = copy;
+                    encoding = Some(name);
+                    break;
+                }
+            }
+        }
+
+        let (Ok(handle), Ok(meta)) = (File::open(&chosen), fs::metadata(&chosen)) else {
+            return Response::text(500, "Internal Server Error\n");
+        };
+        let modified = meta.modified().unwrap_or(UNIX_EPOCH);
+        let mtime = modified.duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        let etag = format!("\"{:x}-{:x}{}{}\"", meta.len(), mtime, tag(variant), tag(encoding.unwrap_or("")));
+
+        let mut headers = vec![("Content-Type", content_type.to_string())];
+        if let Some(encoding) = encoding {
+            headers.push(("Content-Encoding", encoding.to_string()));
+        }
+        if is_html {
+            headers.push(("Vary", "Accept, Accept-Encoding".to_string()));
+        } else if is_compressible(content_type) {
+            headers.push(("Vary", "Accept-Encoding".to_string()));
+        }
+        headers.push(("ETag", etag.clone()));
+        headers.push(("Last-Modified", http_date(modified)));
+        headers.push(("Cache-Control", cache_control(url_path, status).to_string()));
+        headers.extend(self.common_headers());
+
+        if status == 200 && wants.if_none_match.is_some_and(|tags| etag_matches(tags, &etag)) {
+            return Response { status: 304, headers, body: Body::Empty, content_length: 0 };
+        }
+        Response { status, headers, body: Body::File(handle), content_length: meta.len() }
+    }
+
+    /// Headers every answer carries.
+    pub fn common_headers(&self) -> Vec<(&'static str, String)> {
+        let mut headers = vec![
+            ("X-Content-Type-Options", "nosniff".to_string()),
+            ("X-Frame-Options", "DENY".to_string()),
+            ("Content-Security-Policy", "frame-ancestors 'self'".to_string()),
+            ("Referrer-Policy", "strict-origin-when-cross-origin".to_string()),
+        ];
+        if !self.indexable {
+            headers.push(("X-Robots-Tag", "noindex, nofollow".to_string()));
+        }
+        headers
+    }
+}
+
+fn tag(part: &str) -> String {
+    if part.is_empty() { String::new() } else { format!("-{part}") }
+}
+
+fn extension(path: &Path) -> &str {
+    path.extension().and_then(|ext| ext.to_str()).unwrap_or("")
+}
+
+fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_os_string();
+    name.push(suffix);
+    PathBuf::from(name)
+}
+
+/// Only /_astro holds hashed file names, safe to keep for a year.
+fn cache_control(url_path: &str, status: u16) -> &'static str {
+    if status == 200 && url_path.starts_with("/_astro/") {
+        "public, max-age=31536000, immutable"
+    } else {
+        "public, max-age=0, must-revalidate"
+    }
+}
+
+fn content_type(path: &Path) -> &'static str {
+    match extension(path) {
+        "html" => "text/html; charset=utf-8",
+        "css" => "text/css; charset=utf-8",
+        "js" | "mjs" => "text/javascript; charset=utf-8",
+        "json" => "application/json",
+        "webmanifest" => "application/manifest+json",
+        "xml" => "application/xml; charset=utf-8",
+        "txt" => "text/plain; charset=utf-8",
+        "md" => "text/markdown; charset=utf-8",
+        "svg" => "image/svg+xml",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "webp" => "image/webp",
+        "avif" => "image/avif",
+        "gif" => "image/gif",
+        "ico" => "image/x-icon",
+        "woff2" => "font/woff2",
+        "woff" => "font/woff",
+        _ => "application/octet-stream",
+    }
+}
+
+fn is_compressible(content_type: &str) -> bool {
+    content_type.starts_with("text/")
+        || content_type.starts_with("application/json")
+        || content_type.starts_with("application/manifest+json")
+        || content_type.starts_with("application/xml")
+        || content_type == "image/svg+xml"
+}
+
+/// Splits a comma list into (token, q), q from 0 to 1000; malformed weights count as 0.
+fn weighted(list: &str) -> impl Iterator<Item = (&str, u16)> {
+    list.split(',').filter_map(|item| {
+        let mut params = item.split(';');
+        let token = params.next()?.trim();
+        if token.is_empty() {
+            return None;
+        }
+        let mut q = 1000;
+        for param in params {
+            if let Some(value) = param.trim().strip_prefix("q=").or_else(|| param.trim().strip_prefix("Q=")) {
+                q = parse_q(value).unwrap_or(0);
+            }
+        }
+        Some((token, q))
+    })
+}
+
+fn parse_q(value: &str) -> Option<u16> {
+    let (int, frac) = value.split_once('.').unwrap_or((value, ""));
+    if frac.len() > 3 || !frac.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let frac_value: u16 = format!("{frac:0<3}").parse().ok()?;
+    match int {
+        "0" => Some(frac_value),
+        "1" if frac_value == 0 => Some(1000),
+        _ => None,
+    }
+}
+
+/// The client takes `coding` if it names it, or a wildcard, with a non-zero weight.
+fn accepts_encoding(header: &str, coding: &str) -> bool {
+    let mut wildcard = None;
+    for (token, q) in weighted(header) {
+        if token.eq_ignore_ascii_case(coding) {
+            return q > 0;
+        }
+        if token == "*" {
+            wildcard = Some(q);
+        }
+    }
+    wildcard.is_some_and(|q| q > 0)
+}
+
+/// True only when the media type is named outright: "*/*" alone keeps the HTML.
+fn accepts(header: &str, media_type: &str) -> bool {
+    weighted(header).any(|(token, q)| token.eq_ignore_ascii_case(media_type) && q > 0)
+}
+
+fn etag_matches(header: &str, etag: &str) -> bool {
+    header.split(',').map(str::trim).any(|candidate| {
+        candidate == "*" || candidate.strip_prefix("W/").unwrap_or(candidate) == etag
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_quality_values() {
+        assert!(accepts_encoding("gzip, deflate, br, zstd", "br"));
+        assert!(accepts_encoding("gzip;q=0.5, br;q=1.0", "br"));
+        assert!(!accepts_encoding("br;q=0, gzip", "br"));
+        assert!(!accepts_encoding("br;q=0.000", "br"));
+        assert!(accepts_encoding("*", "gzip"));
+        assert!(!accepts_encoding("*;q=0", "gzip"));
+        assert!(!accepts_encoding("", "gzip"));
+        assert!(!accepts_encoding("br;q=2", "br"));
+        assert!(accepts_encoding("BR", "br"));
+    }
+
+    #[test]
+    fn markdown_needs_to_be_named() {
+        assert!(accepts("text/markdown", "text/markdown"));
+        assert!(accepts("text/markdown, text/html;q=0.9", "text/markdown"));
+        assert!(!accepts("text/html,application/xhtml+xml,*/*;q=0.8", "text/markdown"));
+        assert!(!accepts("text/markdown;q=0", "text/markdown"));
+    }
+
+    #[test]
+    fn matches_etags() {
+        assert!(etag_matches("\"a-1\"", "\"a-1\""));
+        assert!(etag_matches("\"x\", W/\"a-1\"", "\"a-1\""));
+        assert!(etag_matches("*", "\"a-1\""));
+        assert!(!etag_matches("\"a-2\"", "\"a-1\""));
+    }
+
+    #[test]
+    fn caches_only_hashed_assets_for_long() {
+        assert_eq!(cache_control("/_astro/a.js", 200), "public, max-age=31536000, immutable");
+        assert_eq!(cache_control("/og/home.png", 200), "public, max-age=0, must-revalidate");
+        assert_eq!(cache_control("/_astro/gone.js", 404), "public, max-age=0, must-revalidate");
+    }
+}

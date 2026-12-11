@@ -1,11 +1,11 @@
-# Build the static site, then serve it with static-web-server, a small Rust file server.
+# Build the static site, then serve it with sheet-server (server/), a Rust file server with no dependencies.
 # Pinned by digest: the tags are mutable, the digests are not.
 
 FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS build
 WORKDIR /app
-COPY package.json bun.lock ./
+COPY client/package.json client/bun.lock ./
 RUN bun install --frozen-lockfile
-COPY . .
+COPY client/ ./
 RUN bun run build
 # Brotli and gzip copies next to every text file, compressed once here instead of on each request
 RUN apk add --no-cache brotli \
@@ -13,13 +13,18 @@ RUN apk add --no-cache brotli \
     -exec brotli --best --keep {} + \
     -exec gzip -9 -k {} +
 
-# The test deployment must stay out of search engines: build with --build-arg INDEXABLE=true for the real site.
-ARG INDEXABLE=false
-COPY sws.toml /app/sws.toml
-RUN if [ "$INDEXABLE" != "true" ]; then printf '\n[[advanced.headers]]\nsource = "/**"\n[advanced.headers.headers]\nX-Robots-Tag = "noindex, nofollow"\n' >> /app/sws.toml; fi
+FROM rust:1.100.1-alpine@sha256:18f976945a72e7862f00f6aa3b3c96e4abb0db4316dbb098498b0eb1b936c915 AS server
+WORKDIR /server
+COPY server/ ./
+# musl links statically by default: the binary runs in an empty image
+RUN cargo test --release --locked && cargo build --release --locked
 
-FROM joseluisq/static-web-server:2.44.3@sha256:ccf2d666ffe5f8ef2ec96bc40f07757605998c04b78f7d8fdb98a584dd4f5717
+FROM scratch
+COPY --from=server /server/target/release/sheet-server /sheet-server
 COPY --from=build /app/dist /public
-COPY --from=build /app/sws.toml /etc/sws.toml
-ENV SERVER_CONFIG_FILE=/etc/sws.toml
+# The test deployment stays out of search engines: build with --build-arg INDEXABLE=true
+# for the real site, or set INDEXABLE=true when the container starts.
+ARG INDEXABLE=false
+ENV INDEXABLE=$INDEXABLE PORT=80 ROOT=/public
 EXPOSE 80
+ENTRYPOINT ["/sheet-server"]
