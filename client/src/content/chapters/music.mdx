@@ -1,0 +1,22 @@
+---
+number: 3
+letter: C
+title: Music
+description: "Pierre Guéroult's Spotify library as a festival poster: artists billed by how many of their songs he saved, his latest covers on the LED wall."
+lede: Everything I have saved on Spotify since 2021, billed like a festival. The more songs of an artist I kept, the bigger the name. Mostly EDM and progressive house, and Orelsan for home.
+season: 2026
+updated: 2026-12-11
+summary: My saved songs billed as a festival line-up, the latest album covers on the stage's LED wall.
+---
+
+import Poster from "../../components/chapter/music/Poster.astro";
+import Tiles from "../../components/chapter/Tiles.astro";
+import { DAYS, MINUTES, SONGS } from "../../data/music";
+
+<Poster />
+
+<Tiles items={[
+  { term: "songs saved", value: SONGS.toLocaleString("en-GB"), count: SONGS, note: "one festival, six days" },
+  { term: "of music", value: `${Math.round(MINUTES / 60)}`, count: Math.round(MINUTES / 60), unit: "h", note: "back to back, no sleep" },
+  { term: "biggest day", value: `${Math.max(...DAYS.map((day) => day.songs))}`, count: Math.max(...DAYS.map((day) => day.songs)), unit: "songs", note: `in ${DAYS.reduce((best, day) => (day.songs > best.songs ? day : best)).year}` },
+]} />

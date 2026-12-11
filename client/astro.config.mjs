@@ -170,7 +170,7 @@ export default defineConfig({
     csp: {
       directives: [
         "default-src 'self'",
-        "img-src 'self' data:",
+        "img-src 'self' data: https://i.scdn.co",
         "font-src 'self'",
         "connect-src 'self'",
         "object-src 'none'",
