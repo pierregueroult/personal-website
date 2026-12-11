@@ -90,12 +90,22 @@ impl Site {
         headers.push(("ETag", etag.clone()));
         headers.push(("Last-Modified", http_date(modified)));
         headers.push(("Cache-Control", cache_control(url_path, status).to_string()));
+        if self.is_photo(file) {
+            headers.push(("X-Robots-Tag", "noindex".to_string()));
+        }
         headers.extend(self.common_headers());
 
         if status == 200 && wants.if_none_match.is_some_and(|tags| etag_matches(tags, &etag)) {
             return Response { status: 304, headers, body: Body::Empty, content_length: 0 };
         }
         Response { status, headers, body: Body::File(handle), content_length: meta.len() }
+    }
+
+    /// The exploration chapter's photographs, under /photos: kept out of image search wherever
+    /// they appear, while the page that shows them stays indexed. Read from the resolved file,
+    /// so no spelling of the URL gets around it.
+    fn is_photo(&self, file: &Path) -> bool {
+        file.strip_prefix(&self.root).is_ok_and(|relative| relative.starts_with("photos"))
     }
 
     /// Headers every answer carries.
@@ -276,6 +286,22 @@ mod tests {
         let gone = site.respond(&missing, 404, "/404", &markdown);
         assert_eq!((gone.status, header(&gone, "Content-Type")), (404, Some("text/markdown; charset=utf-8")));
         assert_eq!(gone.content_length, 6);
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn keeps_only_the_photos_out_of_image_search() {
+        let root = std::env::temp_dir().join(format!("sheet-server-photos-{}", std::process::id()));
+        fs::create_dir_all(root.join("photos")).unwrap();
+        fs::write(root.join("photos/a.jpg"), "jpeg").unwrap();
+        fs::write(root.join("photos.html"), "<p>p</p>").unwrap();
+        let site = Site { root: fs::canonicalize(&root).unwrap() };
+        let browser = Wants { accept: "*/*", accept_encoding: "", if_none_match: None };
+
+        let photo = site.resolve(&["photos".to_string(), "a.jpg".to_string()]).unwrap();
+        assert_eq!(header(&site.respond(&photo, 200, "/photos/a.jpg", &browser), "X-Robots-Tag"), Some("noindex"));
+        let page = site.resolve(&["photos".to_string()]).unwrap();
+        assert_eq!(header(&site.respond(&page, 200, "/photos", &browser), "X-Robots-Tag"), None);
         fs::remove_dir_all(&root).unwrap();
     }
 

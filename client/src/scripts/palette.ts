@@ -37,6 +37,7 @@ interface Result extends Score {
     { group: "pages", title: "Now", hint: `rev ${CURRENT.id}`, href: "now", keys: "current focus reading learning" },
     { group: "pages", title: "Off the desk", hint: "field notes", href: "off-the-desk", keys: "sport hobbies stats" },
     { group: "pages", title: "Driving", hint: "off the desk, chapter 01", href: "off-the-desk/driving", keys: "car polo odometer trips normandy alpine roadmap" },
+    { group: "pages", title: "Exploration", hint: "off the desk, chapter 02", href: "off-the-desk/exploration", keys: "photos photography map normandy paris vendee places camera" },
     { group: "pages", title: "Contact", hint: "form CR-1", href: "contact", keys: "email hire mail freelance talk form" },
     { group: "pages", title: "Colophon", hint: "sheet 00", href: "colophon", keys: "fonts colours colors contrast grid weight how this site is made" },
     { group: "actions", title: "Copy email address", hint: EMAIL, run: () => navigator.clipboard.writeText(EMAIL), keys: "contact mail" },

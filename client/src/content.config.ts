@@ -125,6 +125,8 @@ const chapters = defineCollection({
     summary: z.string().max(110),
     /** Where the "next" link at the bottom goes; the next chapter by default. */
     next: z.object({ label: z.string(), text: z.string(), href: z.string().startsWith("/") }).optional(),
+    /** The chapter shows photographs: keep its images out of image search, the page stays indexed. */
+    noimageindex: z.boolean().default(false),
   }),
 });
 

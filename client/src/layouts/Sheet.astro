@@ -12,6 +12,7 @@ interface Props {
   path?: string;
   og?: Og;
   noindex?: boolean;
+  noimageindex?: boolean;
   pageType?: PageType;
   schema?: Node[];
   markdown?: string;
@@ -26,14 +27,14 @@ interface Props {
 }
 
 const {
-  title, description, path, og, noindex, pageType, schema, markdown, bodyClass, mainClass, current,
+  title, description, path, og, noindex, noimageindex, pageType, schema, markdown, bodyClass, mainClass, current,
   nav = "sheet", cursorTag = true, progress = false,
 } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <SiteHead title={title} description={description} path={path} og={og} noindex={noindex} pageType={pageType} schema={schema} markdown={markdown} />
+  <SiteHead title={title} description={description} path={path} og={og} noindex={noindex} noimageindex={noimageindex} pageType={pageType} schema={schema} markdown={markdown} />
 </head>
 <body class={bodyClass}>
   <a class="skip" href="#main">Skip to content</a>
