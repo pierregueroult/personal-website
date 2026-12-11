@@ -39,8 +39,8 @@ import "../../styles/pages/notes-idempotency-keys.css";
 
       <h2 id="retry">The retry that charged twice</h2>
       <p>The client sends <code>POST /payments</code>. The server charges the card, writes the row, and starts to answer. The connection drops. The client never sees the response, so it does what every good client does: it retries.</p>
-      <figure class="diagram wide" aria-label="Sequence: the first request succeeds but its response is lost, the retry charges again">
-        <svg viewBox="0 0 860 400" role="img">
+      <figure class="diagram wide">
+        <svg viewBox="0 0 860 400" role="img" aria-label="Sequence: the first request succeeds but its response is lost, the retry charges again">
           <text class="dg-label" x="70" y="30">client</text>
           <text class="dg-label" x="390" y="30">api</text>
           <text class="dg-label" x="700" y="30">payment provider</text>
@@ -89,8 +89,8 @@ import "../../styles/pages/notes-idempotency-keys.css";
 
       <h2 id="states">Three states</h2>
       <p>A key is either being worked on, finished, or failed in a way that is safe to retry. Every request reads the state and does exactly one thing.</p>
-      <figure class="diagram wide" aria-label="State machine: started goes to done or failed; a stale started can be taken over">
-        <svg viewBox="0 0 860 300" role="img">
+      <figure class="diagram wide">
+        <svg viewBox="0 0 860 300" role="img" aria-label="State machine: started goes to done or failed; a stale started can be taken over">
           <rect class="dg-box dg-box--hot" x="60" y="110" width="170" height="70"/><text class="dg-label" x="84" y="150">started</text>
           <rect class="dg-box" x="460" y="40" width="170" height="70"/><text class="dg-label" x="484" y="80">done</text>
           <rect class="dg-box" x="460" y="190" width="170" height="70"/><text class="dg-label" x="484" y="230">failed</text>

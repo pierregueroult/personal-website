@@ -62,8 +62,8 @@ import "../../styles/pages/work-f0rge.css";
 
       <h2 id="architecture">Architecture</h2>
       <p>f0rge sits between the CI runner and the compiler. Before each crate compiles, it computes a key from what the crate actually depends on, asks the cache, and either downloads the artifact or compiles and uploads it.</p>
-      <figure class="diagram wide" aria-label="Architecture: CI runner, f0rge client, graph hasher, cache API and S3">
-        <svg viewBox="0 0 900 380" role="img">
+      <figure class="diagram wide">
+        <svg viewBox="0 0 900 380" role="img" aria-label="Architecture: CI runner, f0rge client, graph hasher, cache API and S3">
           <rect class="dg-zone" x="20" y="40" width="420" height="300"/>
           <text class="dg-small" x="36" y="64">CI runner</text>
           <rect class="dg-box" x="50" y="90" width="160" height="64"/><text class="dg-label" x="66" y="128">cargo build</text>
