@@ -20,12 +20,12 @@
   position: relative; margin: 0;
   font-weight: 500; font-size: clamp(40px, 6.2vw, 92px); line-height: 1; letter-spacing: -0.045em;
 }
-.hero__grid { display: grid; gap: 40px; grid-template-columns: 1fr; max-width: 1100px; }
+.hero__grid { display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); max-width: 1100px; }
 @media (min-width: 900px) { .hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 72px; } }
 .hero__lede { margin: 0; max-width: 52ch; font-size: 19px; color: var(--line); }
 .hero__scroll { font: 13px var(--mono); color: var(--soft); align-self: flex-start; }
 .spec, .uses { margin: 0; display: grid; gap: 0; font-size: 15px; }
-.spec div, .uses div { display: grid; grid-template-columns: 11ch 1fr; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--major); }
+.spec div, .uses div { display: grid; grid-template-columns: 11ch minmax(0, 1fr); gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--major); }
 .spec dt, .uses dt { font-family: var(--mono); font-size: 13px; color: var(--soft); padding-top: 2px; }
 .spec dd, .uses dd { margin: 0; }
 .anchor { position: relative; }
@@ -36,9 +36,10 @@
 .note--method { position: relative; margin-top: 16px; }
 .note--method svg { width: 90px; height: 40px; }
 .note--contact { position: relative; }
+@media (max-width: 379px) { .note--contact span { white-space: normal; } }
 .note--contact svg { width: 90px; height: 40px; }
 @media (max-width: 899px) { .note--hero-a, .note--part { display: none; } }
-.parts { display: grid; gap: 32px; grid-template-columns: 1fr; }
+.parts { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .parts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .part--wide { grid-column: 1 / -1; } }
 .part {
@@ -109,7 +110,7 @@
 .two .sheet__head { margin-bottom: 24px; }
 .two .sheet__head h2 { font-size: clamp(28px, 3vw, 40px); }
 .now-date { font: 12px var(--mono); }
-.contact { padding-bottom: 200px; display: grid; gap: 28px; }
+.contact { padding-bottom: 200px; display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); }
 .contact__title { max-width: 14ch; font-size: clamp(40px, 6.4vw, 96px); letter-spacing: -0.045em; }
 .contact__mail { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: clamp(20px, 2.4vw, 30px); }
 .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 24px; font: 14px var(--mono); }

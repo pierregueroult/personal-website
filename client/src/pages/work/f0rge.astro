@@ -116,15 +116,17 @@ import "../../styles/pages/work-f0rge.css";
       <p>Because each dependency's key feeds into its dependents, a change only invalidates the crates downstream of it. That is the whole idea; the rest is plumbing.</p>
 
       <h2 id="results">Results</h2>
-      <table class="grid-table">
-        <thead><tr><th scope="col">metric, 30-day median</th><th scope="col">before</th><th scope="col">after</th></tr></thead>
-        <tbody>
-          <tr><td>CI pipeline time</td><td>22:00</td><td class="yes">04:10</td></tr>
-          <tr><td>cache hit rate</td><td>38 %</td><td class="yes">91 %</td></tr>
-          <tr><td>compute per month</td><td>1,900 runner hours</td><td class="yes">410 runner hours</td></tr>
-          <tr><td>wrong hits found</td><td>unknown</td><td class="yes">0, checked by the audit log</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="grid-table">
+          <thead><tr><th scope="col">metric, 30-day median</th><th scope="col">before</th><th scope="col">after</th></tr></thead>
+          <tbody>
+            <tr><td>CI pipeline time</td><td>22:00</td><td class="yes">04:10</td></tr>
+            <tr><td>cache hit rate</td><td>38 %</td><td class="yes">91 %</td></tr>
+            <tr><td>compute per month</td><td>1,900 runner hours</td><td class="yes">410 runner hours</td></tr>
+            <tr><td>wrong hits found</td><td>unknown</td><td class="yes">0, checked by the audit log</td></tr>
+          </tbody>
+          </table>
+      </div>
 
       <h2 id="agents">Where agents helped</h2>
       <p>Agents wrote the S3 client wrapper, the property tests' generators and most of the CLI. I wrote the key function and the invalidation rules by hand, and reviewed every generated line against a spec I wrote first.</p>

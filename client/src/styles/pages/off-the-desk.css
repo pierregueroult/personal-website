@@ -28,6 +28,7 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
 .note--collar { top: 96px; left: 60%; }
 .note--needle { top: 40px; left: 64%; }
 .note--split { top: 166px; left: 62%; }
+@media (max-width: 379px) { .note--collar { left: 50%; } .note--needle { left: 58%; } }
 .detail .note svg { width: 54px; height: 24px; }
 .detail .note span { font-size: 18px; white-space: normal; max-width: 8em; }
 .postit { display: none; }
@@ -155,6 +156,7 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
   padding: 8px 14px; border: 0; border-right: 1px solid var(--major); background: none; color: var(--soft);
   font: 13px var(--mono); cursor: pointer; transition: background .2s, color .2s;
 }
+@media (max-width: 379px) { .lift-tabs button { padding: 8px 8px; font-size: 12px; } }
 .lift-tabs button:last-child { border-right: 0; }
 .lift-tabs button:hover { color: var(--ink); }
 .lift-tabs button[aria-selected="true"] { background: var(--pen); color: var(--mat-deep); }
@@ -198,17 +200,18 @@ a.detail:hover .ln:not(.pen), a.detail:focus-visible .ln:not(.pen) { stroke: var
 @media (max-width: 600px) { .gitlog li { grid-template-columns: 8ch minmax(0, 1fr); } }
 @media (max-width: 600px) { .gitlog time { display: none; } }
 .odo-block { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
-.odo { display: flex; gap: 14px; align-items: end; }
+.odo { --odo-size: clamp(44px, 8vw, 104px); display: flex; gap: 14px; align-items: end; }
 /* The wheels are built by driving.ts: the box keeps their size from the start, so nothing below moves.
    Six wheels of .72em, a .3em separator, 6 gaps of 4px, 10px padding and 1.5px border on each side. */
-.odo__digits { font-size: clamp(44px, 8vw, 104px); min-width: calc(4.62em + 47px); min-height: calc(1.2em + 23px); display: flex; gap: 4px; align-items: end; padding: 10px; background: #0e2219; border: 1.5px solid var(--ruler); box-shadow: inset 0 6px 14px #0008; }
+.odo__digits { font-size: var(--odo-size); min-width: calc(4.62em + 47px); min-height: calc(1.2em + 23px); display: flex; gap: 4px; align-items: end; padding: 10px; background: #0e2219; border: 1.5px solid var(--ruler); box-shadow: inset 0 6px 14px #0008; }
 .odo__wheel {
   position: relative; width: .72em; height: 1.2em; overflow: hidden; display: block;
-  font: 500 clamp(44px, 8vw, 104px)/1.2em var(--mono); background: linear-gradient(#0b1a13, #1b3a2d 50%, #0b1a13); color: var(--ink); text-align: center;
+  font: 500 var(--odo-size)/1.2em var(--mono); background: linear-gradient(#0b1a13, #1b3a2d 50%, #0b1a13); color: var(--ink); text-align: center;
 }
 .odo__strip { display: flex; flex-direction: column; will-change: transform; }
 .odo__strip span { height: 1.2em; }
-.odo__sep { font: 500 clamp(44px, 8vw, 104px)/1.2em var(--mono); color: var(--soft); width: .3em; }
+.odo__sep { font: 500 var(--odo-size)/1.2em var(--mono); color: var(--soft); width: .3em; }
+@media (max-width: 379px) { .odo { --odo-size: 34px; } }
 .odo__unit { font: 500 22px var(--mono); color: var(--soft); padding-bottom: 14px; }
 .routes, .fills, .incidents { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 .routes__layout { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); align-items: start; margin-top: 12px; }

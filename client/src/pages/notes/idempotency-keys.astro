@@ -110,14 +110,16 @@ import "../../styles/pages/notes-idempotency-keys.css";
       <p>The interesting edge is the loop on <code>started</code>. If a worker crashes mid-request, the row stays <code>started</code> forever. <code>locked_until</code> lets a later request take over once the lock has expired, instead of answering "in progress" until the end of time.</p>
 
       <h2 id="compare">Options compared</h2>
-      <table class="grid-table">
-        <thead><tr><th scope="col">approach</th><th scope="col">survives concurrent retries</th><th scope="col">survives a crash</th><th scope="col">extra infra</th></tr></thead>
-        <tbody>
-          <tr><td>Redis response cache</td><td class="no">no</td><td class="no">no</td><td>Redis</td></tr>
-          <tr><td>Redis lock + cache</td><td class="yes">mostly</td><td class="no">lock may expire mid-work</td><td>Redis</td></tr>
-          <tr><td>Postgres table, same transaction</td><td class="yes">yes</td><td class="yes">yes, with locked_until</td><td>none</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="grid-table">
+          <thead><tr><th scope="col">approach</th><th scope="col">survives concurrent retries</th><th scope="col">survives a crash</th><th scope="col">extra infra</th></tr></thead>
+          <tbody>
+            <tr><td>Redis response cache</td><td class="no">no</td><td class="no">no</td><td>Redis</td></tr>
+            <tr><td>Redis lock + cache</td><td class="yes">mostly</td><td class="no">lock may expire mid-work</td><td>Redis</td></tr>
+            <tr><td>Postgres table, same transaction</td><td class="yes">yes</td><td class="yes">yes, with locked_until</td><td>none</td></tr>
+          </tbody>
+          </table>
+      </div>
 
       <h2 id="rules">Rules I keep</h2>
       <ol>
