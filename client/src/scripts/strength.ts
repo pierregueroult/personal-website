@@ -1,7 +1,7 @@
 import "./site";
 import { gsap, ScrollTrigger } from "./gsap";
 import { chartKit } from "./chart-kit";
-import OFF_DESK from "../data/off-the-desk.json";
+import DATA from "../data/off-the-desk-strength.json";
 import type { StrengthData } from "../data/off-the-desk";
 
 /** [weight in kg, height in px, thickness in px, fill, label ink] */
@@ -9,7 +9,7 @@ type Plate = [kg: number, height: number, width: number, fill: string, ink: stri
 
 // Off the desk, chapter 01: the loaded bar and the progression small multiples.
 (() => {
-  const data: StrengthData = OFF_DESK.strength;
+  const data: StrengthData = DATA;
   const kit = chartKit;
   if (!data || !kit) return;
   const { el, text } = kit;

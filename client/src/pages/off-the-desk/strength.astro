@@ -1,0 +1,94 @@
+---
+import Sheet from "../../layouts/Sheet.astro";
+import Cartouche from "../../components/Cartouche.astro";
+import "../../styles/pages/off-the-desk.css";
+
+const crumbs = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Off the desk", item: new URL("/off-the-desk", Astro.site).href },
+    { "@type": "ListItem", position: 2, name: "Strength" },
+  ],
+};
+---
+<Sheet
+  title={"Strength, off the desk. Noé Valmont"}
+  description={"Noé Valmont's strength training, measured like a production service: the loaded bar, estimated one-rep max month by month, a changelog and the programme as a crontab."}
+  path={"/off-the-desk/strength"}
+  og={{"slug": "off-the-desk", "type": "article"}}
+  mainClass={"doc doc--off doc--chapter"}
+  jsonLd={crumbs}
+>
+    <p class="doc__ref"><a href="/off-the-desk">off the desk</a> / chapter 01 / season 2026</p>
+
+    <section class="chapter-sheet" id="strength" aria-labelledby="h-strength">
+      <header class="chapter-sheet__head">
+        <p class="chapter-sheet__n">chapter 01</p>
+        <h1 id="h-strength">Strength</h1>
+        <p>Four lifts, three mornings a week, one spreadsheet I'm not proud of. Progressive overload is just a slow, well-monitored rollout.</p>
+      </header>
+
+      <section class="bar-loader" aria-labelledby="h-bar">
+        <div class="bar-loader__head">
+          <h2 id="h-bar">Current best, loaded on the bar</h2>
+          <div class="lift-tabs" role="tablist" aria-label="Lift">
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-lift="squat">squat</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-lift="bench">bench</button>
+            <button type="button" role="tab" aria-selected="true" data-lift="deadlift">deadlift</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-lift="ohp">overhead</button>
+          </div>
+        </div>
+        <figure class="bar-loader__fig" role="tabpanel" aria-label="Loaded bar">
+          <div class="bar-loader__total" aria-live="polite">
+            <span class="bar-loader__kg" data-bar-total>185</span><span class="bar-loader__unit">kg</span>
+            <span class="bar-loader__ratio" data-bar-ratio>2.43 × bodyweight</span>
+          </div>
+          <svg id="bar-chart" viewBox="0 0 1000 320" role="img" aria-label="Barbell loaded for the selected lift"></svg>
+          <figcaption>fig. 1, barbell, side view, plates in competition colours with the weight on each. Bar 20 kg, collars not counted.</figcaption>
+        </figure>
+      </section>
+
+      <section class="lifts" aria-labelledby="h-lifts">
+        <h2 id="h-lifts">Estimated one-rep max, month by month</h2>
+        <p class="season__sub">Four small charts on the same scale, so the lifts compare honestly. Hover a chart to read a month.</p>
+        <div class="lifts__grid" id="lift-multiples"></div>
+      </section>
+
+      <div class="two-logs">
+        <section aria-labelledby="h-gitlog">
+          <h2 id="h-gitlog">Changelog</h2>
+          <ol class="gitlog">
+            <li><code class="gitlog__hash">a41f0c2</code><time datetime="2026-11-28">11-28</time><span><b>feat(deadlift)</b>: 185 × 1, +2.5 kg</span></li>
+            <li><code class="gitlog__hash">9be71d0</code><time datetime="2026-11-14">11-14</time><span><b>fix(squat)</b>: depth, filmed and checked frame by frame</span></li>
+            <li><code class="gitlog__hash">5c0e8aa</code><time datetime="2026-10-30">10-30</time><span><b>revert(bench)</b>: 107.5 failed twice, back to 105</span></li>
+            <li><code class="gitlog__hash">e2d94b7</code><time datetime="2026-10-02">10-02</time><span><b>perf(ohp)</b>: 67.5 × 1 at RPE 9</span></li>
+            <li><code class="gitlog__hash">71aa3f5</code><time datetime="2026-09-12">09-12</time><span><b>chore(deload)</b>: one week at 60 %, marathon taper</span></li>
+            <li><code class="gitlog__hash">0c58e19</code><time datetime="2026-08-01">08-01</time><span><b>feat(squat)</b>: first 145, belt on</span></li>
+          </ol>
+        </section>
+        <section aria-labelledby="h-cron">
+          <h2 id="h-cron">The programme, as a crontab</h2>
+          <div class="code">
+            <div class="code__bar"><span>crontab -l</span><button type="button" data-copy-code>copy</button></div>
+<pre><code><span class="c"># m  h  dom mon dow  command</span>
+30 6  *   *   1,4  lift --lower <span class="s">squat deadlift</span>
+30 6  *   *   2,5  lift --upper <span class="s">bench ohp rows</span>
+0  7  *   *   6    run --long
+0  20 *   *   0    deload --if <span class="s">"rpe_avg &gt; 8.5"</span></code></pre>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <nav class="next" aria-label="Next">
+      <span>chapter 02</span>
+      <a href="/off-the-desk/driving">Driving</a>
+    </nav>
+
+  <Fragment slot="after">
+  <Cartouche rev="season 2026">field notes, <span id="sheet-t">strength</span></Cartouche>
+  </Fragment>
+
+  <script src="../../scripts/strength.ts"></script>
+</Sheet>

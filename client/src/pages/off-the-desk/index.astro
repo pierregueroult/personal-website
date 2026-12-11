@@ -1,0 +1,80 @@
+---
+import Sheet from "../../layouts/Sheet.astro";
+import Cartouche from "../../components/Cartouche.astro";
+import "../../styles/pages/off-the-desk.css";
+---
+<Sheet
+  title={"Off the desk. Noé Valmont"}
+  description={"What Noé Valmont does away from the keyboard, measured like any other system: strength training, driving and running."}
+  path={"/off-the-desk"}
+  og={{"slug": "off-the-desk", "type": "website"}}
+  mainClass={"doc doc--off"}
+>
+    <p class="doc__ref">off the desk / field notes / season 2026</p>
+    <h1 class="doc__title">Off the desk</h1>
+    <p class="postit" aria-hidden="true">Mon 6:30<br>squats.<br>do not snooze</p>
+    <p class="doc__dek">What I do away from the keyboard. I can't help measuring it, so it gets the same treatment as a production service: telemetry, objectives, and an honest log of <span class="underlined">what broke</span>.</p>
+
+    <!-- One page per chapter, each drawn as a detail view. The ids keep the old #strength links on the right drawing. -->
+    <ol class="details" aria-label="Chapters">
+      <li>
+        <a class="detail" id="strength" href="/off-the-desk/strength">
+          <svg class="detail__fig" viewBox="0 0 240 180" aria-hidden="true">
+            <path class="ln" pathLength="1" d="M8 95H232"/>
+            <path class="ln" pathLength="1" d="M60 30h14v130h-14zM78 30h14v130h-14zM96 40h12v110h-12zM112 50h10v90h-10zM126 60h8v70h-8z"/>
+            <path class="ln pen" pathLength="1" d="M138 83h10v24h-10z"/>
+            <path class="detail__dim" d="M60 26V8M148 79V8M60 13H148M60 13l6-3v6zM148 13l-6-3v6z"/>
+            <text x="104" y="5" text-anchor="middle">185 kg</text>
+          </svg>
+          <span class="note note--collar" aria-hidden="true"><svg viewBox="0 0 90 40"><path class="pen" d="M86 28 C 60 34, 30 30, 6 14"/><path class="pen" d="M6 14 l 14 1 M6 14 l 5 13"/></svg><span>collars not counted</span></span>
+          <span class="detail__ref">detail A, chapter 01</span>
+          <span class="detail__t">Strength</span>
+          <span class="detail__d">Four lifts, three mornings a week. Best so far, a 185 kg deadlift.</span>
+        </a>
+      </li>
+      <li>
+        <a class="detail" id="driving" href="/off-the-desk/driving">
+          <svg class="detail__fig" viewBox="0 0 240 180" aria-hidden="true">
+            <path class="ln" pathLength="1" d="M50.7 140A80 80 0 1 1 189.3 140"/>
+            <path class="tick" d="M56.4 136.4A72 72 0 1 1 183.6 136.4"/>
+            <path class="ln pen" pathLength="1" d="M120 100L166 62"/>
+            <circle class="ln" pathLength="1" cx="120" cy="100" r="5"/>
+            <rect class="ln" pathLength="1" x="74" y="122" width="92" height="22"/>
+            <text class="detail__odo" x="120" y="138" text-anchor="middle">214622</text>
+            <path class="detail__dim" d="M40 166H200M40 160v12M200 160v12"/>
+            <text x="120" y="160" text-anchor="middle">14,096 km in 2026</text>
+          </svg>
+          <span class="note note--needle" aria-hidden="true"><svg viewBox="0 0 90 40"><path class="pen" d="M86 28 C 60 34, 30 30, 6 14"/><path class="pen" d="M6 14 l 14 1 M6 14 l 5 13"/></svg><span>5.33 L/100, all year</span></span>
+          <span class="detail__ref">detail B, chapter 02</span>
+          <span class="detail__t">Driving</span>
+          <span class="detail__d">A 2011 diesel hatchback I service myself, the oldest system I maintain.</span>
+        </a>
+      </li>
+      <li>
+        <a class="detail" id="running" href="/off-the-desk/running">
+          <svg class="detail__fig" viewBox="0 0 240 180" aria-hidden="true">
+            <path class="ln" pathLength="1" d="M112 22h16v10h-16zM120 32v6M160 54l7-7"/>
+            <circle class="ln" pathLength="1" cx="120" cy="96" r="58"/>
+            <circle class="tick" cx="120" cy="96" r="52"/>
+            <path class="ln pen" pathLength="1" d="M120 96L85.4 76"/>
+            <text class="detail__odo" x="120" y="122" text-anchor="middle">3:00:50</text>
+            <path class="detail__dim" d="M54 172H186M54 166v12M186 166v12"/>
+            <text x="120" y="166" text-anchor="middle">42.195 km</text>
+          </svg>
+          <span class="note note--split" aria-hidden="true"><svg viewBox="0 0 90 40"><path class="pen" d="M86 28 C 60 34, 30 30, 6 14"/><path class="pen" d="M6 14 l 14 1 M6 14 l 5 13"/></svg><span>50 s too slow</span></span>
+          <span class="detail__ref">detail C, chapter 03</span>
+          <span class="detail__t">Running</span>
+          <span class="detail__d">Mostly along the Loire, before work. A first marathon, 50 seconds over three hours.</span>
+        </a>
+      </li>
+    </ol>
+
+    <nav class="next" aria-label="Next">
+      <span>start with</span>
+      <a href="/off-the-desk/strength">Strength, chapter 01</a>
+    </nav>
+
+  <Fragment slot="after">
+  <Cartouche rev="season 2026">field notes, <span id="sheet-t">off the desk</span></Cartouche>
+  </Fragment>
+</Sheet>

@@ -1,6 +1,7 @@
 import { access, readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "astro/config";
+import sitemap from "@astrojs/sitemap";
+import { defineConfig, fontProviders } from "astro/config";
 import { htmlToMarkdown } from "./src/lib/html-to-markdown.ts";
 
 /**
@@ -44,7 +45,59 @@ export default defineConfig({
   // CSS inlined in each page: no render-blocking request before the first paint.
   build: { format: "file", inlineStylesheets: "always" },
   trailingSlash: "never",
-  integrations: [markdownTwins()],
+  // No Markdown content is rendered by Astro (the twins are written after the build), and Shiki's
+  // inline styles would not pass the CSP below.
+  markdown: { syntaxHighlight: false },
+  // sitemap-index.xml and sitemap-0.xml list every page; robots.txt points to the index
+  integrations: [sitemap(), markdownTwins()],
+  // Self-hosted faces from the pinned Fontsource packages, latin subset only: nothing is fetched at
+  // build time. Astro writes the @font-face rules, the preload links and a fallback face whose
+  // metrics match each font, so the text keeps its size while the font loads.
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: "Geist",
+      cssVariable: "--font-sans",
+      fallbacks: ["system-ui", "sans-serif"],
+      options: { variants: [{ src: ["@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"], weight: "100 900", style: "normal" }] },
+    },
+    {
+      provider: fontProviders.local(),
+      name: "Geist Mono",
+      cssVariable: "--font-mono",
+      fallbacks: ["ui-monospace", "Menlo", "monospace"],
+      options: { variants: [{ src: ["@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2"], weight: "100 900", style: "normal" }] },
+    },
+    {
+      provider: fontProviders.local(),
+      name: "Architects Daughter",
+      cssVariable: "--font-hand",
+      fallbacks: ["Comic Neue", "cursive"],
+      options: { variants: [{ src: ["@fontsource/architects-daughter/files/architects-daughter-latin-400-normal.woff2"], weight: "400", style: "normal" }] },
+    },
+  ],
+  // Content Security Policy as a <meta> on every page: scripts and <style> elements only run when
+  // their hash was computed at build time. Style attributes (style="--v: .95") stay allowed: they
+  // carry no script, and hashing each one would tie the policy to every value in the markup.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+      styleDirective: {
+        resources: [
+          { resource: "'self'", kind: "element" },
+          { resource: "'unsafe-inline'", kind: "attribute" },
+        ],
+      },
+    },
+  },
   // keep whitespace between inline elements exactly as written
   vite: {
     build: {

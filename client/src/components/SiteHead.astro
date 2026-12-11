@@ -1,9 +1,6 @@
 ---
+import { Font } from "astro:assets";
 import { SITE_NAME } from "../data/site";
-// The three faces every sheet draws above the fold. Preloaded so they do not wait for the stylesheet.
-import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
-import geistMonoUrl from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
-import handUrl from "@fontsource/architects-daughter/files/architects-daughter-latin-400-normal.woff2?url";
 
 export interface Og {
   slug: string;
@@ -33,9 +30,10 @@ const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-{[geistUrl, geistMonoUrl, handUrl].map((href) => (
-  <link rel="preload" href={href} as="font" type="font/woff2" crossorigin>
-))}
+<!-- The three faces every sheet draws above the fold, preloaded so they do not wait for the stylesheet -->
+<Font cssVariable="--font-sans" preload />
+<Font cssVariable="--font-mono" preload />
+<Font cssVariable="--font-hand" preload />
 {description && <meta name="description" content={description}>}
 {noindex && <meta name="robots" content="noindex">}
 {url && <link rel="canonical" href={url}>}
@@ -54,6 +52,7 @@ const image = og && Astro.site ? new URL(`/og/${og.slug}.png`, Astro.site).href 
   </>
 )}
 {markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref}>}
+<link rel="alternate" type="application/rss+xml" title={`Notes, ${SITE_NAME}`} href="/rss.xml">
 {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script is:inline>

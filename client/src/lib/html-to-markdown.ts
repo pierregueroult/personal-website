@@ -311,7 +311,7 @@ export function htmlToMarkdown(html: string, site: URL): PageMarkdown | undefine
   }
   const more = [
     canonical ? `This page in HTML: ${canonical}` : undefined,
-    `Every page: ${new URL("/sitemap.xml", site).href}. A summary for agents: ${new URL("/llms.txt", site).href}.`,
+    `Every page: ${new URL("/sitemap-index.xml", site).href}. A summary for agents: ${new URL("/llms.txt", site).href}.`,
   ].filter(Boolean);
   blocks.push("---", more.join("\n"));
   return { markdown: `${blocks.join("\n\n")}\n`, canonical };

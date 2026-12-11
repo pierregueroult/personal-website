@@ -17,8 +17,8 @@
   font: 500 40px var(--mono); letter-spacing: -0.04em;
 }
 .avatar svg { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); overflow: visible; }
-.avatar__note { position: absolute; left: 160px; top: 96px; width: 15ch; font: 17px/1.15 var(--hand); color: var(--pen); letter-spacing: 0; transform: rotate(-4deg); }
-@media (min-width: 800px) { .avatar__note { left: 4px; top: calc(100% + 22px); } }
+.avatar__note { position: absolute; left: 160px; top: 96px; width: 12ch; font: 17px/1.15 var(--hand); color: var(--pen); letter-spacing: 0; transform: rotate(-4deg); }
+@media (min-width: 800px) { .avatar__note { left: 4px; top: calc(100% + 22px); width: 15ch; } }
 .profile__id { display: grid; gap: 10px; }
 .profile__name { margin: 8px 0 0; font-weight: 500; font-size: clamp(44px, 6vw, 84px); line-height: 1; letter-spacing: -0.045em; }
 .profile__headline { margin: 0; max-width: 56ch; font-size: 19px; color: var(--line); }

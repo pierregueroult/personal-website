@@ -11,9 +11,10 @@
   --pen: #f6cf57;
   --warn: #ffab7a;
 
-  --sans: "Geist Variable", system-ui, sans-serif;
-  --mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
-  --hand: "Architects Daughter", "Comic Neue", cursive;
+  /* Set by the <Font> components (astro.config.mjs) */
+  --sans: var(--font-sans);
+  --mono: var(--font-mono);
+  --hand: var(--font-hand);
 
   --ruler-size: 28px;
   --unit: 12px; /* one mat division */
@@ -386,7 +387,7 @@ kbd { padding: 1px 5px; border: 1px solid var(--major); border-bottom-width: 2px
 
 /* ================================================================== about */
 
-.about-block { display: grid; gap: 24px 48px; grid-template-columns: 1fr; padding: 96px 0 0; max-width: 1100px; }
+.about-block { display: grid; gap: 24px 48px; grid-template-columns: minmax(0, 1fr); padding: 96px 0 0; max-width: 1100px; }
 @media (min-width: 1000px) { .about-block { grid-template-columns: 240px minmax(0, 1fr); } }
 .about-block__title { margin: 0; display: grid; gap: 6px; align-content: start; font-weight: 500; font-size: 28px; letter-spacing: -0.03em; }
 .about-block__title span { font: 12px var(--mono); letter-spacing: 0; color: var(--soft); }
@@ -439,9 +440,6 @@ html:not(.has-motion) .role__node { background: var(--pen); border-color: var(--
 .has-motion .rev.is-seen[open] .struck { background-size: 100% 1.5px; }
 
 /* ================================================================== off the desk */
-.chapter.is-current { border: 1.5px solid var(--pen); background: #f6cf5710; }
-.chapter--draft { border-style: dashed; color: var(--soft); }
-.chapter--draft .chapter__n { color: var(--soft); -webkit-text-stroke: 1px var(--soft); color: transparent; }
 .chapter-sheet--draft { gap: 8px; padding: 48px 32px; border: 1.5px dashed var(--major); }
 .chapter-sheet__empty { margin: 0; font: 22px var(--hand); color: var(--soft); }
 .has-hot .sc-bar:not(.is-hot) { opacity: .35; }
@@ -520,11 +518,11 @@ main { view-transition-name: sheet; }
   @page {
     size: A4;
     margin: 22mm 16mm 22mm 16mm;
-    @top-left { content: "noé valmont, noevalmont.dev"; font: 7.5pt "Geist Mono Variable", monospace; color: #555; vertical-align: bottom; padding-bottom: 4mm; }
-    @top-right { content: "A4, scale 1:1"; font: 7.5pt "Geist Mono Variable", monospace; color: #555; vertical-align: bottom; padding-bottom: 4mm; }
-    @top-center { content: "0    |    |    |    |    5    |    |    |    |    10"; font: 6.5pt "Geist Mono Variable", monospace; color: #888; white-space: pre; vertical-align: bottom; padding-bottom: 4mm; }
-    @bottom-left { content: "printed from the web, the live version may be newer"; font: 7pt "Geist Mono Variable", monospace; color: #777; vertical-align: top; padding-top: 3mm; border-top: .3mm solid #111; }
-    @bottom-right { content: "sheet " counter(page) " of " counter(pages); font: 8pt "Geist Mono Variable", monospace; color: #111; vertical-align: top; padding-top: 3mm; border-top: .3mm solid #111; white-space: nowrap; }
+    @top-left { content: "noé valmont, noevalmont.dev"; font: 7.5pt var(--mono); color: #555; vertical-align: bottom; padding-bottom: 4mm; }
+    @top-right { content: "A4, scale 1:1"; font: 7.5pt var(--mono); color: #555; vertical-align: bottom; padding-bottom: 4mm; }
+    @top-center { content: "0    |    |    |    |    5    |    |    |    |    10"; font: 6.5pt var(--mono); color: #888; white-space: pre; vertical-align: bottom; padding-bottom: 4mm; }
+    @bottom-left { content: "printed from the web, the live version may be newer"; font: 7pt var(--mono); color: #777; vertical-align: top; padding-top: 3mm; border-top: .3mm solid #111; }
+    @bottom-right { content: "sheet " counter(page) " of " counter(pages); font: 8pt var(--mono); color: #111; vertical-align: top; padding-top: 3mm; border-top: .3mm solid #111; white-space: nowrap; }
   }
 
   html { scroll-padding-top: 0; }
@@ -560,7 +558,7 @@ main { view-transition-name: sheet; }
   .sidenote span { position: static !important; transform: none !important; }
 
   /* links: on paper, say where they go */
-  .prose a[href^="http"]::after { content: " (" attr(href) ")"; font: 8pt "Geist Mono Variable", monospace; color: #555; overflow-wrap: anywhere; }
+  .prose a[href^="http"]::after { content: " (" attr(href) ")"; font: 8pt var(--mono); color: #555; overflow-wrap: anywhere; }
 
   /* every drawer and revision is printed open (app.js opens them before printing) */
   .next { margin-top: 10mm; }

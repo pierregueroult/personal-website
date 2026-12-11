@@ -78,7 +78,7 @@ import { Flip } from "gsap/Flip";
   let typing = 0;
   search.addEventListener("input", () => {
     clearTimeout(typing);
-    typing = setTimeout(() => apply(), 120);
+    typing = window.setTimeout(() => apply(), 120);
   });
   document.querySelector("[data-reset]")?.addEventListener("click", () => {
     tag = "all";

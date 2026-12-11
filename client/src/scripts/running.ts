@@ -1,7 +1,7 @@
 import "./site";
 import { gsap, ScrollTrigger } from "./gsap";
 import { chartKit } from "./chart-kit";
-import OFF_DESK from "../data/off-the-desk.json";
+import DATA from "../data/off-the-desk-running.json";
 import type { RunningData } from "../data/off-the-desk";
 
 /** What the scroll-driven race animation needs from the marathon chart. */
@@ -12,7 +12,7 @@ interface RaceControl {
 
 // Off the desk, chapter 03: the marathon pace trace with live telemetry, and the season chart.
 (() => {
-  const data: RunningData = OFF_DESK.running;
+  const data: RunningData = DATA;
   const kit = chartKit;
   if (!data || !kit) return;
   const { el, text } = kit;
@@ -230,7 +230,6 @@ interface RaceControl {
       gsap.from(tiles.children, { autoAlpha: 0, y: 16, duration: 0.6, stagger: 0.07, ease: "power3.out",
         scrollTrigger: { trigger: tiles, start: "top 88%", once: true } });
     });
-    gsap.from(".chapter", { autoAlpha: 0, x: -14, duration: 0.5, stagger: 0.08, ease: "power3.out", delay: 0.4 });
     gsap.from(".slo__list li", { autoAlpha: 0, y: 16, duration: 0.5, stagger: 0.08, ease: "power3.out",
       scrollTrigger: { trigger: ".slo__list", start: "top 85%", once: true } });
     gsap.fromTo(".zones__list li", { "--grow": 0 }, { "--grow": 1, duration: 1.1, stagger: 0.08, ease: "power3.inOut",

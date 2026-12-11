@@ -306,7 +306,7 @@ function start(): void {
   let resizeTimer = 0;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { drawRulerNumbers(); placeMarks(); document.querySelectorAll(".draw").forEach((t) => t.classList.add("is-drawn")); }, 150);
+    resizeTimer = window.setTimeout(() => { drawRulerNumbers(); placeMarks(); document.querySelectorAll(".draw").forEach((t) => t.classList.add("is-drawn")); }, 150);
   });
 }
 

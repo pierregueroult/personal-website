@@ -46,7 +46,7 @@ describe("htmlToMarkdown", () => {
     expect(withCanonical).toContain("This page in HTML: https://noevalmont.dev/about");
     const lost = htmlToMarkdown(page("<h1>Not found</h1>", ""), site)?.markdown ?? "";
     expect(lost).not.toContain("This page in HTML");
-    expect(lost).toContain("https://noevalmont.dev/sitemap.xml");
+    expect(lost).toContain("https://noevalmont.dev/sitemap-index.xml");
   });
 
   test("skips a document without <main>", () => {

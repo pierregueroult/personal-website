@@ -1,7 +1,7 @@
 import "./site";
 import { gsap } from "./gsap";
 import { chartKit } from "./chart-kit";
-import OFF_DESK from "../data/off-the-desk.json";
+import DATA from "../data/off-the-desk-driving.json";
 import type { DrivingData } from "../data/off-the-desk";
 
 type Point = [x: number, y: number];
@@ -21,7 +21,7 @@ interface Route {
 
 // Off the desk, chapter 02: the rolling odometer, the trips as a metro map, consumption per tank.
 (() => {
-  const data: DrivingData = OFF_DESK.driving;
+  const data: DrivingData = DATA;
   const kit = chartKit;
   if (!data || !kit) return;
   const { el, text, thousands } = kit;
@@ -196,6 +196,10 @@ interface Route {
       .add(() => document.querySelectorAll<SVGPathElement>(".rm-track").forEach((path) => { path.style.strokeDasharray = ""; path.style.strokeDashoffset = ""; }));
     gsap.from(".fc-dot", { autoAlpha: 0, scale: 0, transformOrigin: "50% 50%", duration: 0.35, stagger: 0.04, ease: "back.out(2)",
       scrollTrigger: { trigger: "#fill-chart", start: "top 80%", once: true } });
+    gsap.utils.toArray<HTMLElement>(".tiles").forEach((tiles) => {
+      gsap.from(tiles.children, { autoAlpha: 0, y: 16, duration: 0.6, stagger: 0.07, ease: "power3.out",
+        scrollTrigger: { trigger: tiles, start: "top 88%", once: true } });
+    });
     gsap.from(".incident-list li", { autoAlpha: 0, y: 16, duration: 0.5, stagger: 0.08, ease: "power3.out",
       scrollTrigger: { trigger: ".incident-list", start: "top 85%", once: true } });
   }

@@ -1,0 +1,128 @@
+---
+import Sheet from "../../layouts/Sheet.astro";
+import Cartouche from "../../components/Cartouche.astro";
+import "../../styles/pages/off-the-desk.css";
+
+const crumbs = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Off the desk", item: new URL("/off-the-desk", Astro.site).href },
+    { "@type": "ListItem", position: 2, name: "Running" },
+  ],
+};
+---
+<Sheet
+  title={"Running, off the desk. Noé Valmont"}
+  description={"Noé Valmont's running season: the 3:00:50 marathon replayed every 200 m, weekly distance, personal records and objectives measured like SLOs."}
+  path={"/off-the-desk/running"}
+  og={{"slug": "off-the-desk", "type": "article"}}
+  mainClass={"doc doc--off doc--chapter"}
+  jsonLd={crumbs}
+>
+    <p class="doc__ref"><a href="/off-the-desk">off the desk</a> / chapter 03 / season 2026</p>
+
+    <section class="chapter-sheet" id="running" aria-labelledby="h-running">
+      <header class="chapter-sheet__head">
+        <p class="chapter-sheet__n">chapter 03</p>
+        <h1 id="h-running">Running</h1>
+        <p>Mostly along the Loire, mostly before work. A watch records everything; I prefer to plot it myself.</p>
+      </header>
+
+      <dl class="tiles">
+        <div><dt>distance, 2026</dt><dd><span data-count="2682" data-suffix=" km">2,682 km</span></dd></div>
+        <div><dt>runs</dt><dd><span data-count="228">228</span></dd></div>
+        <div><dt>easy pace</dt><dd>5:05 <small>/km</small></dd></div>
+        <div><dt>marathon</dt><dd>3:00:50<p class="tiles__note">sub-3 missed by 50 s</p></dd></div>
+      </dl>
+
+      <section class="race" aria-labelledby="h-race">
+        <div class="race__head">
+          <h2 id="h-race"><span class="race__name"></span><span class="race__date"></span></h2>
+          <dl class="telemetry" aria-live="off">
+            <div><dt>km</dt><dd data-t="km">0.0</dd></div>
+            <div><dt>elapsed</dt><dd data-t="time">0:00:00</dd></div>
+            <div><dt>pace</dt><dd data-t="pace">0:00 /km</dd></div>
+            <div><dt>vs sub-3</dt><dd data-t="gap">+0:00</dd></div>
+            <div><dt>heart rate</dt><dd data-t="hr">0 bpm</dd></div>
+          </dl>
+        </div>
+        <figure class="race__fig">
+          <div class="chart-scroll">
+            <svg id="race-chart" viewBox="0 0 1000 380" role="img" aria-label="Pace over the marathon: fast start, steady around 4:16 per kilometre, a slowdown from km 33 to 38, a final kick"></svg>
+          </div>
+          <div class="race__scrub">
+            <label for="race-scrub">scrub the race</label>
+            <input type="range" id="race-scrub" min="0" max="211" step="1" value="211">
+          </div>
+          <figcaption>fig. 2, pace per 200 m, faster is higher. The dashed line is sub-3 pace, 4:15.9 /km. Scroll, drag or hover to run it again.</figcaption>
+        </figure>
+      </section>
+
+      <section class="season" aria-labelledby="h-season">
+        <h2 id="h-season">The season, week by week</h2>
+        <p class="season__sub">Distance per week, 2026. Build, taper, race, recover, start again.</p>
+        <figure class="season__fig">
+          <div class="chart-scroll">
+            <svg id="season-chart" viewBox="0 0 1000 280" role="img" aria-label="Weekly distance in 2026, rising from about 35 km to a peak of 91 km in week 38, a taper, the race in week 41, then recovery"></svg>
+            <div class="chart-tip" id="season-tip" role="status" hidden></div>
+          </div>
+          <figcaption>fig. 4, km per week. Weeks 50 to 52 aren't run yet.</figcaption>
+        </figure>
+        <details class="datatable">
+          <summary>Show the numbers as a table</summary>
+          <table id="season-table"><thead><tr><th scope="col">week</th><th scope="col">km</th><th scope="col">runs</th></tr></thead><tbody></tbody></table>
+        </details>
+      </section>
+
+      <section class="records" aria-labelledby="h-records">
+        <h2 id="h-records">Personal records, with tolerances</h2>
+        <div class="table-wrap">
+          <table class="records__table">
+            <thead><tr><th scope="col">distance</th><th scope="col">time</th><th scope="col">pace</th><th scope="col">set</th><th scope="col">vs 2025</th><th scope="col">next target</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">5 km</th><td>18:42</td><td>3:44 /km</td><td>2026-04-19</td><td class="delta">−0:41</td><td>sub 18:30</td></tr>
+              <tr><th scope="row">10 km</th><td>39:10</td><td>3:55 /km</td><td>2026-05-24</td><td class="delta">−1:12</td><td>sub 38:30</td></tr>
+              <tr><th scope="row">Half marathon</th><td>1:27:05</td><td>4:08 /km</td><td>2026-03-08</td><td class="delta">−2:40</td><td>sub 1:25</td></tr>
+              <tr><th scope="row">Marathon</th><td>3:00:50</td><td>4:17 /km</td><td>2026-10-11</td><td class="delta delta--new">first</td><td>sub 3:00, start slower</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="slo" aria-labelledby="h-slo">
+        <h2 id="h-slo">Objectives, measured like SLOs</h2>
+        <ul class="slo__list">
+          <li class="is-met"><p class="slo__name">easy running share</p><p class="slo__val">81 %</p><p class="slo__target">target ≥ 80 %</p><p class="slo__state"><span aria-hidden="true">✓</span> met</p></li>
+          <li class="is-met"><p class="slo__name">sleep, median</p><p class="slo__val">7 h 20</p><p class="slo__target">target ≥ 7 h</p><p class="slo__state"><span aria-hidden="true">✓</span> met</p></li>
+          <li class="is-met"><p class="slo__name">days lost to injury</p><p class="slo__val">0</p><p class="slo__target">target 0</p><p class="slo__state"><span aria-hidden="true">✓</span> met</p></li>
+          <li class="is-missed"><p class="slo__name">mobility sessions</p><p class="slo__val">1.2 /wk</p><p class="slo__target">target ≥ 3 /wk</p><p class="slo__state"><span aria-hidden="true">!</span> missed</p></li>
+        </ul>
+        <div class="zones">
+          <p class="zones__title">time in heart-rate zone, 2026</p>
+          <ol class="zones__list">
+            <li style="--v: .12; --z: 1"><span class="zones__name">Z1 recovery</span><span class="zones__bar"></span><span class="zones__pct">12 %</span></li>
+            <li style="--v: .69; --z: 2"><span class="zones__name">Z2 easy</span><span class="zones__bar"></span><span class="zones__pct">69 %</span></li>
+            <li style="--v: .09; --z: 3"><span class="zones__name">Z3 tempo</span><span class="zones__bar"></span><span class="zones__pct">9 %</span></li>
+            <li style="--v: .07; --z: 4"><span class="zones__name">Z4 threshold</span><span class="zones__bar"></span><span class="zones__pct">7 %</span></li>
+            <li style="--v: .03; --z: 5"><span class="zones__name">Z5 max</span><span class="zones__bar"></span><span class="zones__pct">3 %</span></li>
+          </ol>
+          <span class="note note--zones" aria-hidden="true">
+            <svg viewBox="0 0 90 40"><path class="pen" d="M86 30 C 60 36, 30 30, 6 12"/><path class="pen" d="M6 12 l 13 2 M6 12 l 3 12"/></svg>
+            <span>boring on purpose</span>
+          </span>
+        </div>
+      </section>
+    </section>
+
+    <nav class="next" aria-label="Next">
+      <span>back to the work</span>
+      <a href="/now">Now, rev D</a>
+    </nav>
+
+  <Fragment slot="after">
+  <Cartouche rev="season 2026">field notes, <span id="sheet-t">running</span></Cartouche>
+  </Fragment>
+
+  <script src="../../scripts/running.ts"></script>
+</Sheet>

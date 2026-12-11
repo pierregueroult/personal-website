@@ -38,6 +38,7 @@ hello@noevalmont.dev, or the request form at ${link("contact", "/contact")}.
 - ${link("Colophon", "/colophon")}: how the site is made.
 - ${link("Privacy", "/privacy")}: no cookies, no analytics, and what happens to an email.
 - Every page has a Markdown version: add \`.md\` to its address, for example ${link("about.md", "/about.md")}, or ask for \`text/markdown\`.
-- ${link("Sitemap", "/sitemap.xml")}: every page.
+- ${link("RSS", "/rss.xml")}: the notes as they are published.
+- ${link("Sitemap", "/sitemap-index.xml")}: every page.
 `;
 }

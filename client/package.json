@@ -10,6 +10,8 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.7",
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
     "@fontsource/architects-daughter": "5.3.1",
