@@ -157,7 +157,8 @@ function drawMark(target: Element): void {
 }
 
 function revealMarks(): void {
-  const heroWaits = document.documentElement.classList.contains("has-motion");
+  // with motion, the hero's marks are drawn by motion-run.ts once its intro ends
+  const heroWaits = !reducedMotion;
   const targets = [...document.querySelectorAll<HTMLElement>(".draw")].filter((t) => !(heroWaits && t.closest(".hero")));
   if (reducedMotion || !("IntersectionObserver" in window)) {
     targets.forEach((t) => t.classList.add("is-drawn"));

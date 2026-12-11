@@ -123,7 +123,7 @@ Diagrams:
 - One thing per drawing is yellow (`hot`): the step or state the paragraph is about. One
   handwritten `note` at most.
 - The draw-on animation (wires and pen strokes drawn as the figure scrolls in, nothing under
-  reduced motion) comes from `src/scripts/motion.ts`: no animation code in the note.
+  reduced motion) comes from `src/scripts/motion-run.ts`: no animation code in the note.
 - A drawing none of the components can make: ask before adding a new component, and when
   added, give it a header comment with an example like the others.
 

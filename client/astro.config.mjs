@@ -189,8 +189,9 @@ export default defineConfig({
   vite: {
     build: {
       rolldownOptions: {
-        // one named chunk for GSAP, shared by every sheet and measured on the colophon
-        output: { codeSplitting: { groups: [{ name: "gsap", test: /node_modules[\\/]gsap[\\/](?!Flip)/ }] } },
+        // one named chunk for GSAP and the module that registers its plugins (src/scripts/gsap.ts),
+        // shared by every sheet and measured on the colophon
+        output: { codeSplitting: { groups: [{ name: "gsap", test: /node_modules[\\/]gsap[\\/](?!Flip)|src[\\/]scripts[\\/]gsap\.ts$/ }] } },
       },
     },
   },
