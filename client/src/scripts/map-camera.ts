@@ -253,6 +253,8 @@ export async function startMapCamera(view: HTMLElement): Promise<MapCamera | und
   const pointers = new Map<number, [number, number]>();
   let moved = 0;
   view.addEventListener("pointerdown", (event) => {
+    // only the main button drags: a right click opens a menu and may never send its pointerup
+    if (event.button !== 0) return;
     if (!pointers.size) moved = 0;
     if (event.target instanceof Element && event.target.closest("[data-map-tools], .photo-map__inset")) return;
     cancelAnimationFrame(flight);
@@ -283,8 +285,11 @@ export async function startMapCamera(view: HTMLElement): Promise<MapCamera | und
     pointers.set(event.pointerId, now);
   });
   const release = (event: PointerEvent): void => {
-    pointers.delete(event.pointerId);
-    if (!pointers.size) view.classList.remove("is-dragging");
+    if (!pointers.delete(event.pointerId)) return;
+    if (pointers.size) return;
+    view.classList.remove("is-dragging");
+    // the click that ends a drag is swallowed below; the next one, from the keyboard too, goes through
+    setTimeout(() => { moved = 0; }, 0);
   };
   view.addEventListener("pointerup", release);
   view.addEventListener("pointercancel", release);
@@ -313,8 +318,12 @@ export async function startMapCamera(view: HTMLElement): Promise<MapCamera | und
     const dy = event.deltaY * unit;
     const dx = event.deltaX * unit;
     if (Math.abs(dx) > Math.abs(dy)) {
-      event.preventDefault();
+      // a sideways swipe pans the map, or, when the map cannot move that way, is left to the browser
+      const before = camera.cx;
       panBy(-dx, 0);
+      if (Math.abs(camera.cx - before) < 1e-6) return;
+      event.preventDefault();
+      latch = "map";
       return;
     }
     const floor = Math.min(fit().zoom, camera.zoom);

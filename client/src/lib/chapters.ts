@@ -8,5 +8,10 @@ export async function chapters(): Promise<Chapter[]> {
   return all.sort((a, b) => a.data.number - b.data.number);
 }
 
+/** Each chapter as a line of the site's summary for agents. */
+export async function chapterLines(): Promise<{ title: string; href: string; line: string }[]> {
+  return (await chapters()).map((chapter) => ({ title: chapter.data.title, href: `/off-the-desk/${chapter.id}`, line: chapter.data.summary }));
+}
+
 /** "chapter 01". */
 export const chapterLabel = (chapter: Chapter): string => `chapter ${String(chapter.data.number).padStart(2, "0")}`;

@@ -139,6 +139,31 @@ export function page({ site, path, name, description, type, image }: PageInput):
   };
 }
 
+/** What the structured data needs to know about a published photo. */
+export interface PhotoFacts { id: string; title: string; place: string; taken: string; rights: string }
+
+/** A page's photos as a gallery, each with its author, its rights and where to ask to reuse it. */
+export function photoGallery(site: URL, path: string, photos: PhotoFacts[]): Node {
+  const url = new URL(path, site).href;
+  const pierre = ref(personId(site));
+  return {
+    "@type": "ImageGallery",
+    "@id": `${url}#photos`,
+    isPartOf: ref(pageId(url)),
+    associatedMedia: photos.map((photo) => ({
+      "@type": "ImageObject",
+      contentUrl: new URL(`/photos/${photo.id}.jpg`, site).href,
+      name: photo.title,
+      dateCreated: photo.taken.slice(0, 10),
+      contentLocation: { "@type": "Place", name: photo.place },
+      creator: pierre,
+      creditText: "Pierre Guéroult",
+      copyrightNotice: photo.rights,
+      acquireLicensePage: new URL(`/contact?photo=${photo.id}`, site).href,
+    })),
+  };
+}
+
 /** What the structured data needs to know about a published note. */
 export interface PostFacts { slug: string; title: string; description: string; published: string; tags: readonly string[]; minutes: number }
 

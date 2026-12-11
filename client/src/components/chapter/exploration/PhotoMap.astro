@@ -6,7 +6,7 @@
 // and zooms (scripts/map-camera.ts), a pin or a mark lays the photo's print on the plan with a
 // leader to its pin (scripts/exploration.ts). Without script, a pin or a mark opens the photo itself.
 import { MAP_SIZE, SOURCE, UNITS_PER_KM, graticule, insetFrame, project } from "../../../lib/exploration-map";
-import { ROLL, frameNumber, town, type Photo } from "../../../lib/photo-meta";
+import { ROLL, frameNumber, takenDay, town, type Photo } from "../../../lib/photo-meta";
 
 const FIELDS = ["taken", "place", "position", "camera", "lens", "exposure", "file"];
 const { width, height } = MAP_SIZE;
@@ -71,7 +71,7 @@ const marks = ROLL.map((photo, index) => {
       <ol class="roll__marks">
         {marks.map(({ photo, index, left, row }) => (
           <li style={`left:${left};--row:${row}`}>
-            <a class="roll__mark" href={`/photos/${photo.id}.jpg`} data-pick={index} aria-label={`Photo ${frameNumber(index)}, ${town(photo)}, ${photo.taken.slice(0, 10)}`}>{frameNumber(index)}</a>
+            <a class="roll__mark" href={`/photos/${photo.id}.jpg`} data-pick={index}>{frameNumber(index)}<span class="visually-hidden">, {photo.title}, {photo.place}, {takenDay(photo.taken)}</span></a>
           </li>
         ))}
       </ol>
@@ -97,9 +97,9 @@ const marks = ROLL.map((photo, index) => {
           data-x={pin.x.toFixed(1)}
           data-y={pin.y.toFixed(1)}
           style={at(pin.x, pin.y)}
-          aria-label={`${towns(pin)}: photo ${numbers(pin).replaceAll(" ", ", ")}`}
+          aria-label={`${numbers(pin)} ${towns(pin)}`}
         >
-          <span class="pin__dot" aria-hidden="true">{pin.frames.map(({ index }) => <span data-frame={index}>{frameNumber(index)}</span>)}</span>
+          <span class="pin__dot" aria-hidden="true">{pin.frames.map(({ index }, i) => <>{i > 0 && " "}<span data-frame={index}>{frameNumber(index)}</span></>)}</span>{" "}
           <span class="pin__label" aria-hidden="true">{towns(pin)}</span>
         </a>
       ))}
@@ -164,6 +164,7 @@ const marks = ROLL.map((photo, index) => {
   <p class="photo-map__caption">
     {ROLL.length} photos, {pins.length} places, from {ROLL[0].taken.slice(0, 4)} to {ROLL[ROLL.length - 1].taken.slice(0, 4)}.{" "}
     <span data-map-hint hidden>Drag to move, scroll or pinch to zoom; at either end of the zoom, the page scrolls on.{" "}</span>
+    Photos © Pierre Guéroult, all rights reserved: <a href="/contact">ask before reusing one</a>.{" "}
     Coast and rivers: {SOURCE.replace(/^Made with /, "")}.
   </p>
 </section>

@@ -5,6 +5,7 @@ import Sheet from "../../layouts/Sheet.astro";
 import Cartouche from "../../components/Cartouche.astro";
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import { chapterLabel, chapters, type Chapter } from "../../lib/chapters";
+import type { Node } from "../../lib/schema";
 import "../../styles/pages/off-the-desk.css";
 
 export async function getStaticPaths() {
@@ -20,13 +21,18 @@ const label = chapterLabel(chapter);
 // A chapter with its own interactive figures has src/components/chapter/<id>/Script.astro.
 const scripts = import.meta.glob<{ default: AstroComponentFactory }>("../../components/chapter/*/Script.astro", { eager: true });
 const Script = scripts[`../../components/chapter/${chapter.id}/Script.astro`]?.default;
+// ...and one that adds to the page's structured data has src/components/chapter/<id>/schema.ts.
+const schemas = import.meta.glob<{ schema: (site: URL, path: string) => Node[] }>("../../components/chapter/*/schema.ts", { eager: true });
+const path = `/off-the-desk/${chapter.id}`;
+const schema = Astro.site ? schemas[`../../components/chapter/${chapter.id}/schema.ts`]?.schema(Astro.site, path) : undefined;
 const next = data.next
   ?? (following ? { label: chapterLabel(following), text: following.data.title, href: `/off-the-desk/${following.id}` } : undefined);
 ---
 <Sheet
   title={`${data.title}, off the desk. Pierre Guéroult`}
   description={data.description}
-  path={`/off-the-desk/${chapter.id}`}
+  path={path}
+  schema={schema}
   og={{ slug: "off-the-desk", type: "article" }}
   noimageindex={data.noimageindex}
   mainClass="doc doc--off doc--chapter"
