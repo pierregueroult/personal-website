@@ -14,7 +14,7 @@ use std::panic::{self, AssertUnwindSafe};
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
 use files::{Site, Wants};
@@ -24,7 +24,10 @@ use route::Route;
 /// Time a client gets to send one request head, and to start the next one on a kept connection.
 const HEAD_DEADLINE: Duration = Duration::from_secs(10);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(5);
-const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
+/// Time to send one whole response, however slowly the client reads.
+const RESPONSE_DEADLINE: Duration = Duration::from_secs(30);
+/// Past this age a connection answers its current request, then closes.
+const CONNECTION_LIFETIME: Duration = Duration::from_secs(60);
 const MAX_REQUESTS_PER_CONNECTION: usize = 100;
 /// Connections waiting for a worker; past that, new ones get a 503.
 const QUEUE: usize = 256;
@@ -65,8 +68,8 @@ fn accept(listener: &TcpListener, sender: &SyncSender<TcpStream>) {
     for stream in listener.incoming() {
         let Ok(stream) = stream else { continue };
         if let Err(TrySendError::Full(mut stream)) = sender.try_send(stream) {
-            let _ = stream.set_write_timeout(Some(Duration::from_secs(1)));
-            let _ = http::write_response(&mut stream, Response::text(503, "Busy, try again\n"), false, false);
+            let busy = Response::text(503, "Busy, try again\n");
+            let _ = http::write_response(&mut stream, busy, false, false, Duration::from_secs(1));
         }
     }
 }
@@ -84,25 +87,28 @@ fn work(receiver: &Mutex<Receiver<TcpStream>>, site: &Site) {
 }
 
 fn serve_connection(stream: TcpStream, site: &Site) {
-    if stream.set_read_timeout(Some(IDLE_TIMEOUT)).is_err() || stream.set_write_timeout(Some(WRITE_TIMEOUT)).is_err() {
-        return;
-    }
+    let opened = Instant::now();
     let _ = stream.set_nodelay(true);
     let mut connection = Connection::new(stream);
     for served in 1..=MAX_REQUESTS_PER_CONNECTION {
-        let request = match connection.read_request(HEAD_DEADLINE) {
+        // The first head may take a while to come; a kept connection only waits a short idle time.
+        let deadline = if served == 1 { HEAD_DEADLINE } else { IDLE_TIMEOUT };
+        let request = match connection.read_request(deadline) {
             Ok(request) => request,
             Err(ReadError::Closed) => return,
             Err(ReadError::Bad) => {
                 let response = Response::text(400, "Bad Request\n");
-                let _ = http::write_response(&mut connection.stream, response, false, false);
+                let _ = http::write_response(&mut connection.stream, response, false, false, RESPONSE_DEADLINE);
                 return;
             }
         };
-        let keep_alive = request.keep_alive && served < MAX_REQUESTS_PER_CONNECTION;
+        let keep_alive = request.keep_alive
+            && served < MAX_REQUESTS_PER_CONNECTION
+            && opened.elapsed() < CONNECTION_LIFETIME;
         let head_only = request.method == Method::Head;
         let response = answer(&request, site);
-        if http::write_response(&mut connection.stream, response, head_only, keep_alive).is_err() || !keep_alive {
+        let sent = http::write_response(&mut connection.stream, response, head_only, keep_alive, RESPONSE_DEADLINE);
+        if sent.is_err() || !keep_alive {
             return;
         }
     }

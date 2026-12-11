@@ -73,8 +73,12 @@ impl Connection {
             if self.pending.len() > MAX_HEAD_BYTES {
                 return Err(ReadError::Bad);
             }
-            if started.elapsed() > deadline {
+            // The deadline bounds the whole head, not each read: a byte now and then does not extend it.
+            let Some(left) = deadline.checked_sub(started.elapsed()).filter(|left| !left.is_zero()) else {
                 return Err(if self.pending.is_empty() { ReadError::Closed } else { ReadError::Bad });
+            };
+            if self.stream.set_read_timeout(Some(left)).is_err() {
+                return Err(ReadError::Closed);
             }
             match self.stream.read(&mut chunk) {
                 Ok(0) => return Err(ReadError::Closed),
@@ -119,6 +123,11 @@ pub fn parse_head(head: &[u8]) -> Result<Request, ReadError> {
         let (name, value) = line.split_once(':').ok_or(ReadError::Bad)?;
         // A name with spaces or an empty one is malformed; a leading space is a folded line.
         if name.is_empty() || !name.bytes().all(is_token_byte) {
+            return Err(ReadError::Bad);
+        }
+        // RFC 9112 field values: no CR, LF, NUL or other control byte but tab, which a proxy
+        // in front could read as a line end where this parser does not.
+        if value.bytes().any(|b| (b < 0x20 && b != b'\t') || b == 0x7f) {
             return Err(ReadError::Bad);
         }
         headers.push((name.to_ascii_lowercase(), value.trim().to_string()));
@@ -201,12 +210,16 @@ fn reason(status: u16) -> &'static str {
 }
 
 /// Writes the status line, the headers and, unless `head_only`, the body.
+/// Writes the response; the whole of it must be sent within `budget`, so a client that
+/// reads slowly cannot hold a worker longer than that.
 pub fn write_response(
     stream: &mut TcpStream,
     response: Response,
     head_only: bool,
     keep_alive: bool,
+    budget: Duration,
 ) -> io::Result<()> {
+    let until = Instant::now() + budget;
     let mut head = format!("HTTP/1.1 {} {}\r\n", response.status, reason(response.status));
     head.push_str(&format!("Date: {}\r\n", http_date(SystemTime::now())));
     for (name, value) in &response.headers {
@@ -217,17 +230,43 @@ pub fn write_response(
         head.push_str(&format!("Content-Length: {}\r\n", response.content_length));
     }
     head.push_str(if keep_alive { "Connection: keep-alive\r\n\r\n" } else { "Connection: close\r\n\r\n" });
-    stream.write_all(head.as_bytes())?;
+    write_before(stream, head.as_bytes(), until)?;
     if !head_only {
         match response.body {
             Body::Empty => {}
-            Body::Text(text) => stream.write_all(text.as_bytes())?,
+            Body::Text(text) => write_before(stream, text.as_bytes(), until)?,
             Body::File(mut file) => {
-                io::copy(&mut file, stream)?;
+                let mut buffer = vec![0u8; 64 * 1024];
+                loop {
+                    let read = match file.read(&mut buffer) {
+                        Ok(0) => break,
+                        Ok(read) => read,
+                        Err(err) if err.kind() == io::ErrorKind::Interrupted => continue,
+                        Err(err) => return Err(err),
+                    };
+                    write_before(stream, &buffer[..read], until)?;
+                }
             }
         }
     }
     stream.flush()
+}
+
+fn write_before(stream: &mut TcpStream, mut bytes: &[u8], until: Instant) -> io::Result<()> {
+    while !bytes.is_empty() {
+        let left = until.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        stream.set_write_timeout(Some(left))?;
+        match stream.write(bytes) {
+            Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
+            Ok(written) => bytes = &bytes[written..],
+            Err(err) if err.kind() == io::ErrorKind::Interrupted => {}
+            Err(err) => return Err(err),
+        }
+    }
+    Ok(())
 }
 
 /// IMF-fixdate, e.g. "Sun, 06 Nov 1994 08:49:37 GMT" (RFC 9110, section 5.6.7).
