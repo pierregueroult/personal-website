@@ -12,3 +12,6 @@ client/brand/.render-*
 
 # original photos, with their exact GPS: only the copies made by tools/photos.ts are published
 client/photos/
+
+# pages already sent to IndexNow, kept by tools/indexnow.ts on the machine that runs it
+client/tools/.indexnow-state.json

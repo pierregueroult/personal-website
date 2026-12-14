@@ -11,7 +11,8 @@
     "activity": "bun tools/activity.ts",
     "music": "bun --env-file=../.env tools/spotify.ts",
     "brand": "bun tools/brand.ts",
-    "photos": "bun tools/photos.ts"
+    "photos": "bun tools/photos.ts",
+    "indexnow": "bun tools/indexnow.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.0",
