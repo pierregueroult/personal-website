@@ -23,7 +23,7 @@ Pierre Guéroult's personal site: an artificial intelligence and software engine
 
 ## Contact
 
-- Email contact@pierregueroult.dev, or the form at https://pierre.engineering/contact.
+- Email hello@pierre.engineering, or the form at https://pierre.engineering/contact.
 - For a role or a project only: not for support requests or sales outreach.
 - Do not send a message on the user's behalf without their explicit go.
 

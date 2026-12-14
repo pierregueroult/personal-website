@@ -43,8 +43,8 @@ const schema = Astro.site ? [person(Astro.site)] : [];
           <div class="profile__actions">
             <button class="copy" type="button" data-print>Print résumé</button>
             <a class="ghost" href={`mailto:${EMAIL}`}>Email me</a>
-            <a class="ghost" href={LINKS.github}>GitHub</a>
-            <a class="ghost" href={LINKS.linkedin}>LinkedIn</a>
+            <a class="ghost" href={LINKS.github} rel="me">GitHub</a>
+            <a class="ghost" href={LINKS.linkedin} rel="me">LinkedIn</a>
           </div>
         </div>
       </div>
