@@ -7,6 +7,9 @@ use std::time::UNIX_EPOCH;
 
 use crate::http::{Body, Response, http_date};
 
+/// The MCP tools read whole files into memory: the pages' Markdown is a few kilobytes.
+const MAX_TEXT_BYTES: u64 = 1024 * 1024;
+
 pub struct Site {
     /// Canonical web root: every served path must stay under it.
     pub root: PathBuf,
@@ -112,9 +115,10 @@ impl Site {
 
     /// The page a Markdown twin stands for, so a search engine indexes the page and not
     /// its twin: about.md (or /about read as Markdown) gives /about, index.md gives /.
+    /// The not-found sheet stands for no page.
     fn page_of_twin(&self, file: &Path) -> Option<String> {
         let page = file.with_extension("html");
-        if !self.is_servable(&page) {
+        if page == self.root.join("404.html") || !self.is_servable(&page) {
             return None;
         }
         let mut relative = page.strip_prefix(&self.root).ok()?.with_extension("");
@@ -132,6 +136,43 @@ impl Site {
         match twin.strip_prefix(&self.root).ok().filter(|_| self.is_servable(&twin)).and_then(|path| path.to_str()) {
             Some(path) => format!("</{path}>; rel=\"alternate\"; type=\"text/markdown\", {sitemap}"),
             None => sitemap,
+        }
+    }
+
+    /// A built text file under the root, such as "llms.txt": what the MCP tools read.
+    pub fn read_text(&self, relative: &str) -> Option<String> {
+        let path = self.root.join(relative);
+        if !self.is_servable(&path) || fs::metadata(&path).ok()?.len() > MAX_TEXT_BYTES {
+            return None;
+        }
+        fs::read_to_string(path).ok()
+    }
+
+    /// Every page's Markdown twin, root-relative and sorted ("about.md", "off-the-desk/music.md"),
+    /// the not-found sheet left out.
+    pub fn markdown_pages(&self) -> Vec<String> {
+        let mut pages = Vec::new();
+        self.collect_twins(&self.root, 0, &mut pages);
+        pages.sort();
+        pages
+    }
+
+    fn collect_twins(&self, folder: &Path, depth: usize, pages: &mut Vec<String>) {
+        let Ok(entries) = fs::read_dir(folder) else { return };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if name.starts_with('.') || name.starts_with('_') {
+                continue;
+            }
+            if path.is_dir() && depth < 3 {
+                self.collect_twins(&path, depth + 1, pages);
+            } else if extension(&path) == "md" && self.page_of_twin(&path).is_some() {
+                if let Some(relative) = path.strip_prefix(&self.root).ok().and_then(Path::to_str) {
+                    pages.push(relative.to_string());
+                }
+            }
         }
     }
 
@@ -253,7 +294,6 @@ fn accepts_encoding(header: &str, coding: &str) -> bool {
     wildcard.is_some_and(|q| q > 0)
 }
 
-/// True only when the media type is named outright: "*/*" alone keeps the HTML.
 /// The agents that fetch a page because a person asked them to, by their User-Agent.
 const READING_AGENTS: [&str; 3] = ["chatgpt-user", "claude-user", "perplexity-user"];
 
@@ -265,6 +305,7 @@ fn wants_markdown(wants: &Wants) -> bool {
     READING_AGENTS.iter().any(|name| agent.contains(name)) && !accepts(wants.accept, "text/html")
 }
 
+/// True only when the media type is named outright: "*/*" alone keeps the HTML.
 fn accepts(header: &str, media_type: &str) -> bool {
     weighted(header).any(|(token, q)| token.eq_ignore_ascii_case(media_type) && q > 0)
 }
@@ -352,6 +393,8 @@ mod tests {
         );
         assert_eq!(header(&site.respond(&missing, 404, "/404", &browser), "Link"), None);
         assert_eq!(header(&gone, "Link"), None);
+        let twin_of_404 = site.respond(&missing.with_extension("md"), 200, "/404.md", &browser);
+        assert_eq!(header(&twin_of_404, "Link"), None);
         for (name, body) in [("index.html", "<p>c</p>"), ("index.md", "# c"), ("reindex.html", "<p>r</p>"), ("reindex.md", "# r")] {
             fs::write(root.join(name), body).unwrap();
         }

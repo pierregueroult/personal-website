@@ -9,11 +9,14 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 /// Largest request head accepted, request line and headers together.
 const MAX_HEAD_BYTES: usize = 16 * 1024;
 const MAX_HEADERS: usize = 64;
+/// The only bodies read are JSON-RPC requests to /mcp: a few hundred bytes in practice.
+pub const MAX_BODY_BYTES: usize = 64 * 1024;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Method {
     Get,
     Head,
+    Post,
     Other,
 }
 
@@ -25,6 +28,8 @@ pub struct Request {
     /// Header names in lower case, values trimmed.
     pub headers: Vec<(String, String)>,
     pub keep_alive: bool,
+    /// Bytes of body that follow the head: only a POST may have any.
+    pub content_length: usize,
 }
 
 impl Request {
@@ -40,7 +45,7 @@ impl Request {
 pub enum ReadError {
     /// The client closed the connection, or stayed idle past the timeout, before a new request.
     Closed,
-    /// Malformed head, a body we will not read, or a head over the size or time limit.
+    /// Malformed head, a body we will not read, or a head or body over the size or time limit.
     Bad,
 }
 
@@ -92,6 +97,29 @@ impl Connection {
     }
 }
 
+impl Connection {
+    /// Reads the `length` bytes of body announced by the head just read, within `deadline`.
+    pub fn read_body(&mut self, length: usize, deadline: Duration) -> Result<Vec<u8>, ReadError> {
+        let started = Instant::now();
+        let mut chunk = [0u8; 4096];
+        while self.pending.len() < length {
+            let Some(left) = deadline.checked_sub(started.elapsed()).filter(|left| !left.is_zero()) else {
+                return Err(ReadError::Bad);
+            };
+            if self.stream.set_read_timeout(Some(left)).is_err() {
+                return Err(ReadError::Bad);
+            }
+            match self.stream.read(&mut chunk) {
+                Ok(0) => return Err(ReadError::Bad),
+                Ok(n) => self.pending.extend_from_slice(&chunk[..n]),
+                Err(err) if err.kind() == io::ErrorKind::Interrupted => {}
+                Err(_) => return Err(ReadError::Bad),
+            }
+        }
+        Ok(self.pending.drain(..length).collect())
+    }
+}
+
 fn find_head_end(buf: &[u8]) -> Option<usize> {
     buf.windows(4).position(|window| window == b"\r\n\r\n")
 }
@@ -137,17 +165,36 @@ pub fn parse_head(head: &[u8]) -> Result<Request, ReadError> {
         method: match method {
             "GET" => Method::Get,
             "HEAD" => Method::Head,
+            "POST" => Method::Post,
             _ => Method::Other,
         },
         target: target.to_string(),
         keep_alive: false,
         headers,
+        content_length: 0,
     };
-    // Bodies are not read, so a request announcing one would desync the connection.
-    if request.header("transfer-encoding").is_some()
-        // Every copy is checked: a proxy that reads the last of two would see a body here.
-        || request.headers.iter().any(|(key, value)| key == "content-length" && value != "0")
-    {
+    // Chunked bodies are never read: a proxy and this parser could split them differently.
+    if request.header("transfer-encoding").is_some() {
+        return Err(ReadError::Bad);
+    }
+    let lengths: Vec<&str> =
+        request.headers.iter().filter(|(key, _)| key == "content-length").map(|(_, value)| value.as_str()).collect();
+    let content_length = if request.method == Method::Post {
+        // One length, in plain digits and under the limit: two copies could be read differently upstream.
+        match lengths.as_slice() {
+            [] => 0,
+            [value] if !value.is_empty() && value.len() <= 6 && value.bytes().all(|b| b.is_ascii_digit()) => {
+                value.parse::<usize>().map_err(|_| ReadError::Bad)?
+            }
+            _ => return Err(ReadError::Bad),
+        }
+    } else if lengths.iter().any(|value| *value != "0") {
+        // Other methods carry no body; one announced would desync the connection.
+        return Err(ReadError::Bad);
+    } else {
+        0
+    };
+    if content_length > MAX_BODY_BYTES {
         return Err(ReadError::Bad);
     }
     let connection = request.header("connection").unwrap_or("").to_ascii_lowercase();
@@ -156,7 +203,7 @@ pub fn parse_head(head: &[u8]) -> Result<Request, ReadError> {
     } else {
         connection.split(',').any(|token| token.trim() == "keep-alive")
     };
-    Ok(Request { keep_alive, ..request })
+    Ok(Request { keep_alive, content_length, ..request })
 }
 
 fn is_token_byte(b: u8) -> bool {
@@ -166,6 +213,7 @@ fn is_token_byte(b: u8) -> bool {
 pub enum Body {
     Empty,
     Text(&'static str),
+    Owned(Vec<u8>),
     File(File),
 }
 
@@ -186,6 +234,16 @@ impl Response {
         }
     }
 
+    /// A JSON answer built in memory, never cached.
+    pub fn json(status: u16, json: String) -> Self {
+        Self {
+            status,
+            headers: vec![("Content-Type", "application/json".to_string()), ("Cache-Control", "no-store".to_string())],
+            content_length: json.len() as u64,
+            body: Body::Owned(json.into_bytes()),
+        }
+    }
+
     pub fn empty(status: u16) -> Self {
         Self { status, headers: Vec::new(), body: Body::Empty, content_length: 0 }
     }
@@ -199,9 +257,11 @@ impl Response {
 fn reason(status: u16) -> &'static str {
     match status {
         200 => "OK",
+        202 => "Accepted",
         301 => "Moved Permanently",
         304 => "Not Modified",
         400 => "Bad Request",
+        403 => "Forbidden",
         404 => "Not Found",
         405 => "Method Not Allowed",
         503 => "Service Unavailable",
@@ -235,6 +295,7 @@ pub fn write_response(
         match response.body {
             Body::Empty => {}
             Body::Text(text) => write_before(stream, text.as_bytes(), until)?,
+            Body::Owned(bytes) => write_before(stream, &bytes, until)?,
             Body::File(mut file) => {
                 let mut buffer = vec![0u8; 64 * 1024];
                 loop {
@@ -345,7 +406,27 @@ mod tests {
 
     #[test]
     fn other_methods_parse_but_are_marked() {
-        assert_eq!(parse_head(b"POST / HTTP/1.1").unwrap().method, Method::Other);
+        assert_eq!(parse_head(b"DELETE / HTTP/1.1").unwrap().method, Method::Other);
+        assert_eq!(parse_head(b"POST / HTTP/1.1").unwrap().method, Method::Post);
+    }
+
+    #[test]
+    fn only_a_post_carries_a_body_with_one_plain_length() {
+        assert_eq!(parse_head(b"POST /mcp HTTP/1.1\r\nContent-Length: 42").unwrap().content_length, 42);
+        assert_eq!(parse_head(b"POST /mcp HTTP/1.1").unwrap().content_length, 0);
+        assert_eq!(parse_head(b"GET / HTTP/1.1\r\nContent-Length: 0").unwrap().content_length, 0);
+        for head in [
+            &b"GET / HTTP/1.1\r\nContent-Length: 5"[..],
+            b"POST /mcp HTTP/1.1\r\nContent-Length: 5\r\nContent-Length: 5",
+            b"POST /mcp HTTP/1.1\r\nContent-Length: +5",
+            b"POST /mcp HTTP/1.1\r\nContent-Length: 5, 5",
+            b"POST /mcp HTTP/1.1\r\nContent-Length: ",
+            b"POST /mcp HTTP/1.1\r\nContent-Length: 65537",
+            b"POST /mcp HTTP/1.1\r\nContent-Length: 99999999999999999999",
+            b"POST /mcp HTTP/1.1\r\nContent-Length: 5\r\nTransfer-Encoding: chunked",
+        ] {
+            assert_eq!(parse_head(head).unwrap_err(), ReadError::Bad, "{:?}", String::from_utf8_lossy(head));
+        }
     }
 
     #[test]
