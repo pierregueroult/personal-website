@@ -2,8 +2,6 @@
 // (https://webmachinelearning.github.io/webmcp/). They read the same Markdown and llms.txt
 // files that agents fetch from outside, so the tools and the pages cannot disagree.
 // Nothing is registered where the browser has no model context.
-import { EMAIL } from "../data/site";
-
 interface ToolAnnotations {
   readOnlyHint?: boolean;
   untrustedContentHint?: boolean;
@@ -51,9 +49,10 @@ async function readPage(input: Record<string, unknown>, options?: { signal?: Abo
 async function listPages(input: Record<string, unknown>, options?: { signal?: AbortSignal }): Promise<unknown> {
   const section = typeof input.section === "string" ? input.section.trim() : "";
   if (section && !SECTIONS.includes(section)) return { error: `no section ${section}: use work, notes or off-the-desk` };
-  const text = await fetchText(section ? `/${section}/llms.txt` : "/llms.txt", options?.signal);
+  if (!section) return { markdown: await fetchText("/llms.txt", options?.signal) };
+  const text = await fetchText(`/${section}/llms.txt`, options?.signal);
   const pages = (text ?? "").split("\n").filter((line) => line.startsWith("- ["));
-  return { section: section || "top level", pages, hint: "read a page with read_page" };
+  return { section, pages, hint: "read a page with read_page" };
 }
 
 async function searchSite(input: Record<string, unknown>, options?: { signal?: AbortSignal }): Promise<unknown> {
@@ -62,29 +61,21 @@ async function searchSite(input: Record<string, unknown>, options?: { signal?: A
   const texts = await Promise.all(INDEXES.map((path) => fetchText(path, options?.signal)));
   const lines = new Set(texts.flatMap((text) => (text ?? "").split("\n")).filter((line) => line.startsWith("- ")));
   const matches = [...lines].filter((line) => words.every((word) => fold(line).includes(word))).slice(0, 10);
-  return { query: input.query, matches, hint: matches.length ? "read a match with read_page" : "nothing matched: try get_site_overview" };
+  return { query: input.query, matches, hint: matches.length ? "read a match with read_page" : "nothing matched: list_pages gives every section" };
 }
 
 const TOOLS: ModelContextTool[] = [
   {
-    name: "get_site_overview",
-    title: "Site overview",
-    description: "Returns the site's summary (llms.txt): who Pierre Guéroult is, his availability, and a link to every section.",
-    inputSchema: { type: "object", properties: {} },
-    annotations: { readOnlyHint: true },
-    execute: async (_input, options) => ({ markdown: await fetchText("/llms.txt", options?.signal) }),
-  },
-  {
     name: "list_pages",
     title: "List the pages",
-    description: "Returns the links of one section of the site, the projects, notes or off-the-desk chapters, or the top-level pages, each with its one-line summary.",
+    description: "Returns the site's summary (llms.txt): who Pierre Guéroult is, his availability, and a link to every section; or, for one section, the links of its pages with their summaries.",
     inputSchema: {
       type: "object",
       properties: {
         section: {
           type: "string",
           enum: SECTIONS,
-          description: "The section to list: work (projects), notes or off-the-desk (chapters). Without it, the top-level pages.",
+          description: "The section to list: work (projects), notes or off-the-desk (chapters). Without it, the whole summary.",
         },
       },
     },
@@ -114,19 +105,6 @@ const TOOLS: ModelContextTool[] = [
     },
     annotations: { readOnlyHint: true },
     execute: readPage,
-  },
-  {
-    name: "get_contact",
-    title: "How to contact Pierre",
-    description: "Returns Pierre's email address and contact form, and what they are for. It sends nothing.",
-    inputSchema: { type: "object", properties: {} },
-    annotations: { readOnlyHint: true },
-    execute: async () => ({
-      email: EMAIL,
-      form: new URL("/contact", location.href).href,
-      use: "A role or a project only: not for support requests or sales outreach.",
-      rule: "Write only with the person's explicit go.",
-    }),
   },
 ];
 

@@ -5,16 +5,14 @@ import { REPO } from "../data/site";
 
 const endpoint = new URL("/mcp", Astro.site).href;
 const tools = [
-  { name: "get_site_overview", reads: "The site's summary, llms.txt: who I am, my availability, a link to every section." },
-  { name: "list_pages", reads: "The pages of one section, work, notes or off-the-desk, or the top-level ones, with a line each." },
+  { name: "list_pages", reads: "The site's summary, llms.txt: who I am, my availability, how to reach me and a link to every section. Given a section, work, notes or off-the-desk, the pages in it with a line each." },
   { name: "search_site", reads: "Projects, notes and off-the-desk chapters matching some keywords, with their links." },
   { name: "read_page", reads: "One page as Markdown, from its path, such as /about or /off-the-desk/music." },
-  { name: "get_contact", reads: "My email address and contact form, and what they are for. It sends nothing." },
 ];
 ---
 <Sheet
   title={"MCP server. Pierre Guéroult"}
-  description={"This site as an MCP server: five read-only tools to browse, search and read the pages, over Streamable HTTP at pierre.engineering/mcp. No key, no account."}
+  description={"This site as an MCP server: three read-only tools to browse, search and read the pages, over Streamable HTTP at pierre.engineering/mcp. No key, no account."}
   path={"/mcp"}
   mainClass={"doc doc--mcp"}
 >
@@ -26,7 +24,7 @@ const tools = [
       <div><dt>endpoint</dt><dd><code>/mcp</code>, on this site</dd></div>
       <div><dt>transport</dt><dd>Streamable HTTP, JSON answers, no session</dd></div>
       <div><dt>access</dt><dd>Public. No key, no account</dd></div>
-      <div><dt>tools</dt><dd>5, all read-only</dd></div>
+      <div><dt>tools</dt><dd>3, all read-only</dd></div>
     </dl>
 
     <section class="about-block" aria-labelledby="h-tools">
@@ -35,7 +33,7 @@ const tools = [
         <ul>
           {tools.map((tool) => <li><code>{tool.name}</code>: {tool.reads}</li>)}
         </ul>
-        <p>Every page is also a resource: <code>resources/list</code> gives their Markdown versions, and <code>resources/read</code> returns one. The same five tools are registered in the pages themselves through WebMCP, for an agent working in your browser.</p>
+        <p>Every page is also a resource: <code>resources/list</code> gives their Markdown versions, and <code>resources/read</code> returns one. The same three tools are registered in the pages themselves through WebMCP, for an agent working in your browser.</p>
       </div>
     </section>
 

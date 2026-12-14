@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pierre-engineering",
+  "version": "0.1.0",
+  "description": "Read pierre.engineering, Pierre Guéroult's site: a skill on where to look and its read-only MCP server.",
+  "author": { "name": "Pierre Guéroult", "url": "https://pierre.engineering" },
+  "homepage": "https://pierre.engineering/mcp",
+  "repository": "https://github.com/pierregueroult/personal-website",
+  "keywords": ["mcp", "portfolio", "llms-txt"]
+}

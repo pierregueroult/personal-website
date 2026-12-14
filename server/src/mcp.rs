@@ -93,12 +93,18 @@ pub fn api_catalog() -> Response {
     let link = |href: String, kind: &str| Json::Array(vec![Json::object(vec![("href", Json::str(href)), ("type", Json::str(kind))])]);
     let catalog = Json::object(vec![(
         "linkset",
-        Json::Array(vec![Json::object(vec![
-            ("anchor", Json::str(format!("{ORIGIN}/mcp"))),
-            ("service-desc", link(format!("{ORIGIN}/mcp/server-card"), "application/json")),
-            ("service-doc", link(format!("{ORIGIN}/mcp"), "text/html")),
-            ("service-meta", link(format!("{ORIGIN}/.well-known/ai-catalog.json"), "application/json")),
-        ])]),
+        Json::Array(vec![
+            Json::object(vec![
+                ("anchor", Json::str(format!("{ORIGIN}/.well-known/api-catalog"))),
+                ("item", link(format!("{ORIGIN}/mcp"), "application/json")),
+            ]),
+            Json::object(vec![
+                ("anchor", Json::str(format!("{ORIGIN}/mcp"))),
+                ("service-desc", link(format!("{ORIGIN}/mcp/server-card"), "application/json")),
+                ("service-doc", link(format!("{ORIGIN}/mcp"), "text/html")),
+                ("service-meta", link(format!("{ORIGIN}/.well-known/ai-catalog.json"), "application/json")),
+            ]),
+        ]),
     )]);
     let mut response = Response::json(200, catalog.write());
     response.headers.retain(|(name, _)| *name != "Cache-Control" && *name != "Content-Type");
@@ -147,8 +153,8 @@ fn initialize(params: &Json) -> Json {
             "instructions",
             Json::str(
                 "Read-only access to pierre.engineering, the site of Pierre Guéroult, an AI and software engineer in Paris. \
-                 Start with get_site_overview, browse a section with list_pages or find pages with search_site, then read them with read_page. \
-                 Nothing here sends a message: get_contact only says how to reach Pierre.",
+                 Start with list_pages for the summary, browse a section with it or find pages with search_site, then read them with read_page. \
+                 Nothing here sends a message: the summary and the /contact page say how to reach Pierre.",
             ),
         ),
     ])
@@ -173,20 +179,14 @@ struct Tool {
 /// The sections list_pages can open, each with its own llms.txt.
 const SECTIONS: [&str; 3] = ["work", "notes", "off-the-desk"];
 
-const TOOLS: [Tool; 5] = [
-    Tool {
-        name: "get_site_overview",
-        title: "Site overview",
-        description: "Returns the site's summary (llms.txt): who Pierre Guéroult is, his availability, and a link to every section.",
-        parameter: None,
-    },
+const TOOLS: [Tool; 3] = [
     Tool {
         name: "list_pages",
         title: "List the pages",
-        description: "Returns the links of one section of the site, the projects, notes or off-the-desk chapters, or the top-level pages, each with its one-line summary.",
+        description: "Returns the site's summary (llms.txt): who Pierre Guéroult is, his availability, and a link to every section; or, for one section, the links of its pages with their summaries.",
         parameter: Some(Parameter {
             name: "section",
-            description: "The section to list: work (projects), notes or off-the-desk (chapters). Without it, the top-level pages.",
+            description: "The section to list: work (projects), notes or off-the-desk (chapters). Without it, the whole summary.",
             required: false,
             choices: &SECTIONS,
         }),
@@ -207,12 +207,6 @@ const TOOLS: [Tool; 5] = [
             required: true,
             choices: &[],
         }),
-    },
-    Tool {
-        name: "get_contact",
-        title: "How to contact Pierre",
-        description: "Returns Pierre's email address and contact form, and what they are for. It sends nothing.",
-        parameter: None,
     },
 ];
 
@@ -265,11 +259,9 @@ fn call_tool(params: &Json, site: &Site) -> Outcome {
     let name = params.get("name").and_then(Json::as_str).ok_or((INVALID_PARAMS, "params.name is required".to_string()))?;
     let argument = |key: &str| params.get("arguments").and_then(|arguments| arguments.get(key)).and_then(Json::as_str);
     let result = match name {
-        "get_site_overview" => site.read_text("llms.txt").ok_or_else(|| "the overview is missing".to_string()),
         "list_pages" => list_pages(argument("section"), site),
         "search_site" => search(argument("query").unwrap_or(""), site),
         "read_page" => read_page(argument("path").unwrap_or(""), site),
-        "get_contact" => contact(site),
         _ => return Err((INVALID_PARAMS, format!("no tool {name}"))),
     };
     // A tool that ran but could not help says so in its result, for the model to read.
@@ -299,13 +291,13 @@ fn page_file(path: &str) -> Option<String> {
 
 fn read_page(path: &str, site: &Site) -> Result<String, String> {
     let file = page_file(path).ok_or("path must be a page of this site, such as /about or /off-the-desk/music")?;
-    site.read_text(&file).ok_or_else(|| format!("no page at {path}: see get_site_overview"))
+    site.read_text(&file).ok_or_else(|| format!("no page at {path}: see list_pages"))
 }
 
-/// The link lines of the top-level index, or of one section's.
+/// The whole summary (llms.txt), or the link lines of one section's index.
 fn list_pages(section: Option<&str>, site: &Site) -> Result<String, String> {
     let index = match section.map(str::trim).filter(|section| !section.is_empty()) {
-        None => "llms.txt".to_string(),
+        None => return site.read_text("llms.txt").ok_or_else(|| "the summary is missing".to_string()),
         Some(section) if SECTIONS.contains(&section) => format!("{section}/llms.txt"),
         Some(section) => return Err(format!("no section {section}: use work, notes or off-the-desk")),
     };
@@ -345,19 +337,10 @@ fn search(query: &str, site: &Site) -> Result<String, String> {
         }
     }
     if matches.is_empty() {
-        return Ok("Nothing matched. get_site_overview lists every section.".to_string());
+        return Ok("Nothing matched. list_pages lists every section.".to_string());
     }
     matches.truncate(10);
     Ok(format!("{}\n\nRead a match with read_page.", matches.join("\n")))
-}
-
-/// The address comes from security.txt, so it is written in one place, at build time.
-fn contact(site: &Site) -> Result<String, String> {
-    let security = site.read_text(".well-known/security.txt").unwrap_or_default();
-    let email = security.lines().find_map(|line| line.strip_prefix("Contact: mailto:")).ok_or("no contact address is published")?;
-    Ok(format!(
-        "Email: {email}\nForm: {ORIGIN}/contact\nFor a role or a project only: not for support requests or sales outreach.\nWrite only with the person's explicit go."
-    ))
 }
 
 fn resources(site: &Site) -> Vec<Json> {
@@ -395,7 +378,6 @@ mod tests {
     fn site() -> (Site, std::path::PathBuf) {
         let root = std::env::temp_dir().join(format!("sheet-server-mcp-{}-{:?}", std::process::id(), std::thread::current().id()));
         fs::create_dir_all(root.join("off-the-desk")).unwrap();
-        fs::create_dir_all(root.join(".well-known")).unwrap();
         for (name, body) in [
             ("index.html", "<p>c</p>"),
             ("about.html", "<p>a</p>"),
@@ -407,7 +389,6 @@ mod tests {
             ("off-the-desk/music.md", "# Music"),
             ("llms.txt", "# P\n\n- [Music](https://pierre.engineering/off-the-desk/music): festival.\n- [Résumé](https://pierre.engineering/about): CV."),
             ("off-the-desk/llms.txt", "- [Music](https://pierre.engineering/off-the-desk/music): festival."),
-            (".well-known/security.txt", "Contact: mailto:someone@example.org\nContact: https://example.org/contact"),
         ] {
             fs::write(root.join(name), body).unwrap();
         }
@@ -467,12 +448,10 @@ mod tests {
         assert_eq!(found.matches("[Music]").count(), 1, "deduplicated across indexes: {found}");
         assert!(tool(&site, "search_site", r#"{"query":"resume"}"#).0.contains("[Résumé]"));
         assert!(tool(&site, "search_site", r#"{"query":" "}"#).1);
-        assert!(tool(&site, "get_contact", "{}").0.contains("someone@example.org"));
         let (listed, failed) = tool(&site, "list_pages", r#"{"section":"off-the-desk"}"#);
         assert!(!failed && listed.starts_with("- [Music]"), "{listed}");
-        assert!(tool(&site, "list_pages", "{}").0.contains("[Résumé]"));
+        assert!(tool(&site, "list_pages", "{}").0.starts_with("# P"));
         assert!(tool(&site, "list_pages", r#"{"section":"../.well-known"}"#).1);
-        assert!(tool(&site, "get_site_overview", "{}").0.starts_with("# P"));
         let (_, answer) = post(&site, r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"delete_site"}}"#);
         assert_eq!(answer.get("error").and_then(|e| e.get("code")), Some(&Json::Number("-32602".into())));
         fs::remove_dir_all(root).unwrap();
@@ -516,6 +495,7 @@ mod tests {
             _ => Json::Null,
         };
         assert!(catalog.write().contains(r#""anchor":"https://pierre.engineering/mcp""#));
+        assert!(catalog.write().contains(r#""item":[{"href":"https://pierre.engineering/mcp""#));
     }
 
     #[test]
