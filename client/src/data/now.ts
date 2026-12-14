@@ -25,6 +25,18 @@ export interface Revision {
 
 export const REVISIONS: Revision[] = [
   {
+    id: "B",
+    date: "2026-12-14",
+    summary: "no internship abroad",
+    lines: [
+      { term: "building", text: "Livie, at Altelis. On the side: k1ss, a self-hosted controller for Linux fleets and K3s clusters, and dupl3, a double-entry accounting app on Bun, Effect and Postgres." },
+      { term: "learning", text: "Rust, through k1ss and sh1ft, an AI-native terminal for macOS. Java, through 2heaven, a linter with 37 rules, and small frameworks built on reflection." },
+      { term: "looking for", text: "A software engineering role from September 2028.", link: { label: "Résumé", href: "/about" } },
+      { term: "running", text: "Towards a marathon, in 2028." },
+      { term: "where", text: "Paris, France.", clock: true },
+    ],
+  },
+  {
     id: "A",
     date: "2026-12-11",
     summary: "first revision",

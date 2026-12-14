@@ -11,6 +11,7 @@
     "activity": "bun tools/activity.ts",
     "music": "bun --env-file=../.env tools/spotify.ts",
     "brand": "bun tools/brand.ts",
+    "cv": "bun tools/cv.ts",
     "photos": "bun tools/photos.ts",
     "indexnow": "bun tools/indexnow.ts"
   },

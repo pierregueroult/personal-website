@@ -20,4 +20,4 @@ export const REPO = "https://github.com/pierregueroult/personal-website";
 export const SHIPPED = { services: 0, tools: 0 } as const;
 
 /** Where things stand, on the cover, /about and llms.txt. */
-export const AVAILABILITY = "Open to an international internship now, and to software engineering roles from September 2028";
+export const AVAILABILITY = "Open to software engineering roles from September 2028";

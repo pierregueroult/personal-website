@@ -3,6 +3,7 @@ import Sheet from "../layouts/Sheet.astro";
 import { person } from "../lib/schema";
 import Cartouche from "../components/Cartouche.astro";
 import { AVAILABILITY, EMAIL, LINKS, SHIPPED } from "../data/site";
+import { RESUME, formatMonth } from "../data/resume";
 import "../styles/pages/about.css";
 const schema = Astro.site ? [person(Astro.site)] : [];
 ---
@@ -17,9 +18,6 @@ const schema = Astro.site ? [person(Astro.site)] : [];
   mainClass={"doc doc--about"}
   current={"about"}
 >
-    <!-- printed résumé header, only on paper -->
-    <p class="print-only print-head">Résumé, Pierre Guéroult. Live version: pierre.engineering/about</p>
-
     <!-- profile card -->
     <section class="profile" aria-labelledby="name">
       <div class="profile__banner" aria-hidden="true">
@@ -38,10 +36,11 @@ const schema = Astro.site ? [person(Astro.site)] : [];
         <div class="profile__id">
           <p class="hero__status"><span class="dot"></span>{AVAILABILITY}</p>
           <h1 class="profile__name" id="name">Pierre Guéroult</h1>
-          <p class="profile__headline">Artificial intelligence and software engineer. Designing and building software, from architecture to code.</p>
-          <p class="profile__meta"><span>Paris, France</span><span>French, English</span><span>Apprentice at Altelis</span></p>
+          <p class="profile__headline">{RESUME.headline.en}</p>
+          <p class="profile__meta">{RESUME.meta.map((item) => <span>{item.en}</span>)}</p>
           <div class="profile__actions">
-            <button class="copy" type="button" data-print>Print résumé</button>
+            <a class="copy" href="/cv/pierre-gueroult-cv-en.pdf" download>Download résumé (PDF)</a>
+            <a class="ghost" href="/cv/pierre-gueroult-cv-fr.pdf" download hreflang="fr" lang="fr">CV en français</a>
             <a class="ghost" href={`mailto:${EMAIL}`}>Email me</a>
             <a class="ghost" href={LINKS.github} rel="me">GitHub</a>
             <a class="ghost" href={LINKS.linkedin} rel="me">LinkedIn</a>
@@ -60,8 +59,7 @@ const schema = Astro.site ? [person(Astro.site)] : [];
     <section class="about-block" aria-labelledby="h-about">
       <h2 class="about-block__title" id="h-about"><span>01</span>About</h2>
       <div class="prose">
-        <p>I am an apprentice engineer. I study computer science, design, architecture and development at ESIEE Paris, and I work at Altelis as a web and AI engineer, on Livie, the AI assistant Altelis builds for hotels.</p>
-        <p>Before that: a BUT in multimedia and internet at IUT de Rouen, and a year and a half as an intern, then an apprentice web developer, at Groupe Frame IP.</p>
+        {RESUME.summary.map((paragraph) => <p set:html={paragraph.en} />)}
       </div>
     </section>
 
@@ -71,56 +69,34 @@ const schema = Astro.site ? [person(Astro.site)] : [];
       <div class="timeline">
         <div class="timeline__year" aria-hidden="true"><span class="timeline__odometer">{new Date().getFullYear()}</span></div>
         <ol class="timeline__list">
-          <li class="role" data-year="2025">
+          {RESUME.roles.map((role) => (
+          <li class="role" data-year={role.start.slice(0, 4)}>
             <span class="role__node" aria-hidden="true"></span>
-            <div class="role__logo" aria-hidden="true">AL</div>
+            <div class="role__logo" aria-hidden="true">{role.logo}</div>
             <div class="role__body">
-              <h3>Altelis</h3>
-              <p class="role__where">Apprenticeship, Rueil-Malmaison, on site. Sep 2025, now</p>
-              <h4>Web and AI engineer, apprentice</h4>
-              <ul>
-                <li>Altelis is a web and marketing agency for independent hotels: more than 500 hotel websites since 2014.</li>
-                <li>In the team that designs, builds and maintains <a href="https://livie.info/">Livie</a>, its AI chatbot for hotels: it answers guests on the hotel's website and on the phone, in their own language, day and night.</li>
-              </ul>
-              <p class="chips"><span>Python</span><span>React</span></p>
+              <h3>{role.company}</h3>
+              <p class="role__where">{role.place.en}. {formatMonth(role.start, "en")}, {formatMonth(role.end, "en")}</p>
+              {role.context && <p set:html={role.context.en} />}
+              {role.steps.length === 1 ? (
+                <Fragment>
+                  <h4>{role.steps[0].title.en}</h4>
+                  <ul>{role.steps[0].bullets.map((bullet) => <li set:html={bullet.en} />)}</ul>
+                </Fragment>
+              ) : (
+                <ol class="role__steps">
+                  {role.steps.map((step) => (
+                  <li>
+                    <h4>{step.title.en}</h4>
+                    {step.start && step.end && <p class="role__period">{formatMonth(step.start, "en")}, {formatMonth(step.end, "en")}</p>}
+                    <ul>{step.bullets.map((bullet) => <li set:html={bullet.en} />)}</ul>
+                  </li>
+                  ))}
+                </ol>
+              )}
+              <p class="chips">{role.tech.map((tech) => <span>{tech}</span>)}</p>
             </div>
           </li>
-          <li class="role" data-year="2024">
-            <span class="role__node" aria-hidden="true"></span>
-            <div class="role__logo" aria-hidden="true">FI</div>
-            <div class="role__body">
-              <h3>Groupe Frame IP</h3>
-              <p class="role__where">Eslettes, Normandy, on site. Apr 2024, Aug 2025, 1 yr 5 mo</p>
-              <ol class="role__steps">
-                <li>
-                  <h4>Web developer, apprentice</h4>
-                  <p class="role__period">Aug 2024, Aug 2025</p>
-                  <ul>
-                    <li>Built an internal tool with the Security Operations Center: <strong>6 analysts</strong> handle the incidents of <strong>20 clients</strong> with it.</li>
-                    <li>Designed and built the careers site: custom video player, authentication, content management.</li>
-                    <li>Built an export tool for the sales team.</li>
-                  </ul>
-                </li>
-                <li>
-                  <h4>Junior web developer</h4>
-                  <p class="role__period">Jun 2024, Aug 2024</p>
-                  <ul>
-                    <li>Worked on a CRM in Scrum, with Angular, C# .NET and Entity Framework.</li>
-                    <li>Reviewed merge requests on GitLab, automated CI/CD with Ansible.</li>
-                  </ul>
-                </li>
-                <li>
-                  <h4>Web developer intern</h4>
-                  <p class="role__period">Apr 2024, Jun 2024</p>
-                  <ul>
-                    <li>Designed and built a ticketing system in the intranet, for internal issues.</li>
-                    <li>Added event ticketing to the intranet, to manage the group's partnerships.</li>
-                  </ul>
-                </li>
-              </ol>
-              <p class="chips"><span>Vue.js</span><span>Nuxt</span><span>Prisma</span><span>PHP</span><span>MySQL</span><span>Angular</span><span>C# .NET</span></p>
-            </div>
-          </li>
+          ))}
         </ol>
       </div>
     </section>
@@ -131,12 +107,9 @@ const schema = Astro.site ? [person(Astro.site)] : [];
       <div>
         <p class="about-block__lede">Years of real use, not stars. Yellow means it has run in production under my name.</p>
         <ol class="skills">
-          <li class="skill skill--prod" style="--v: .68"><span class="skill__name">TypeScript</span><span class="skill__bar"></span><span class="skill__val">2.7 yr, prod</span></li>
-          <li class="skill" style="--v: .38"><span class="skill__name">Java</span><span class="skill__bar"></span><span class="skill__val">1.5 yr, school</span></li>
-          <li class="skill skill--prod" style="--v: .35"><span class="skill__name">PHP</span><span class="skill__bar"></span><span class="skill__val">1.4 yr, prod</span></li>
-          <li class="skill skill--prod" style="--v: .33"><span class="skill__name">Python</span><span class="skill__bar"></span><span class="skill__val">1.3 yr, prod</span></li>
-          <li class="skill" style="--v: .13"><span class="skill__name">Rust</span><span class="skill__bar"></span><span class="skill__val">0.5 yr, side</span></li>
-          <li class="skill skill--prod" style="--v: .06"><span class="skill__name">C#</span><span class="skill__bar"></span><span class="skill__val">0.3 yr, prod</span></li>
+          {RESUME.skills.map((skill) => (
+          <li class={skill.prod ? "skill skill--prod" : "skill"} style={`--v: ${skill.level}`}><span class="skill__name">{skill.name}</span><span class="skill__bar"></span><span class="skill__val">{skill.years.en}</span></li>
+          ))}
         </ol>
         <p class="skills__scale" aria-hidden="true"><span></span><span class="skills__ticks"><span style="left: 0">0</span><span style="left: 25%">1 yr</span><span style="left: 50%">2</span><span style="left: 75%">3</span><span style="left: 100%">4</span></span><span></span></p>
       </div>
@@ -157,11 +130,11 @@ const schema = Astro.site ? [person(Astro.site)] : [];
     <section class="about-block" aria-labelledby="h-edu">
       <h2 class="about-block__title" id="h-edu"><span>05</span>Education and more</h2>
       <dl class="facts">
-        <div><dt>education</dt><dd><strong>ESIEE Paris</strong>, Université Gustave Eiffel. Engineering degree as an apprentice, computer science, design, architecture and development. 2025, now.</dd></div>
-        <div><dt>before</dt><dd><strong>IUT de Rouen</strong>, BUT in multimedia and internet, web development and interactive media. 2022, 2025. Final-year project, Selenite: Lost Contact, ranked first in the class.</dd></div>
-        <div><dt>languages</dt><dd>French, native. English, TOEIC 960 out of 990 and Cambridge B2. Arabic, Duolingo score 20. Esperanto, learning it, Duolingo score 10.</dd></div>
-        <div><dt>certification</dt><dd>Opquast, web quality, expert level: 908 out of 1000. March 2025.</dd></div>
-        <div><dt>outside work</dt><dd>Strength training, video editing. Former treasurer of a student association.</dd></div>
+        {RESUME.education.map((fact) => <div><dt>{fact.label.en}</dt><dd set:html={fact.body.en} /></div>)}
+        {RESUME.projects.map((project) => <div><dt>project</dt><dd><strong>{project.name}</strong>, {project.context.en}. <Fragment set:html={project.bullets.map((bullet) => bullet.en).join(" ")} /></dd></div>)}
+        <div><dt>languages</dt><dd>{RESUME.languages.en}</dd></div>
+        <div><dt>certification</dt><dd>{RESUME.certification.en}</dd></div>
+        <div><dt>outside work</dt><dd>{RESUME.outside.en}</dd></div>
       </dl>
     </section>
 

@@ -280,16 +280,6 @@ function trackToc(): void {
   headings.forEach((h) => observer.observe(h));
 }
 
-function enablePrint(): void {
-  const buttons = document.querySelectorAll("[data-print]");
-  buttons.forEach((button) => button.addEventListener("click", () => window.print()));
-  // the palette's "Print résumé" lands here with #print
-  if (buttons.length && location.hash === "#print") {
-    history.replaceState(null, "", location.pathname);
-    setTimeout(() => window.print(), 900);
-  }
-}
-
 // Paper can't be clicked: open every closed <details> for printing, then put them back.
 function openDetailsForPrint(): void {
   let opened: HTMLDetailsElement[] = [];
@@ -333,7 +323,6 @@ function start(): void {
   trackSheets();
   trackToc();
   openDetailsForPrint();
-  document.fonts.ready.then(enablePrint);
   document.fonts.ready.then(() => { placeMarks(); revealMarks(); });
   let resizeTimer = 0;
   window.addEventListener("resize", () => {
