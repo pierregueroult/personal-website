@@ -1,0 +1,11 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "engineering.pierre/mcp",
+  "title": "Pierre Guéroult's site",
+  "description": "Read-only tools to read and search pierre.engineering, Pierre Guéroult's site.",
+  "version": "0.1.0",
+  "websiteUrl": "https://pierre.engineering/mcp",
+  "repository": { "url": "https://github.com/pierregueroult/personal-website", "source": "github", "subfolder": "server" },
+  "icons": [{ "src": "https://pierre.engineering/icon-192.png", "mimeType": "image/png", "sizes": ["192x192"] }],
+  "remotes": [{ "type": "streamable-http", "url": "https://pierre.engineering/mcp" }]
+}

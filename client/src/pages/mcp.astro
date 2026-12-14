@@ -6,6 +6,7 @@ import { REPO } from "../data/site";
 const endpoint = new URL("/mcp", Astro.site).href;
 const tools = [
   { name: "get_site_overview", reads: "The site's summary, llms.txt: who I am, my availability, a link to every section." },
+  { name: "list_pages", reads: "The pages of one section, work, notes or off-the-desk, or the top-level ones, with a line each." },
   { name: "search_site", reads: "Projects, notes and off-the-desk chapters matching some keywords, with their links." },
   { name: "read_page", reads: "One page as Markdown, from its path, such as /about or /off-the-desk/music." },
   { name: "get_contact", reads: "My email address and contact form, and what they are for. It sends nothing." },
@@ -13,7 +14,7 @@ const tools = [
 ---
 <Sheet
   title={"MCP server. Pierre Guéroult"}
-  description={"This site as an MCP server: four read-only tools to read and search the pages, over Streamable HTTP at pierre.engineering/mcp. No key, no account."}
+  description={"This site as an MCP server: five read-only tools to browse, search and read the pages, over Streamable HTTP at pierre.engineering/mcp. No key, no account."}
   path={"/mcp"}
   mainClass={"doc doc--mcp"}
 >
@@ -25,7 +26,7 @@ const tools = [
       <div><dt>endpoint</dt><dd><code>/mcp</code>, on this site</dd></div>
       <div><dt>transport</dt><dd>Streamable HTTP, JSON answers, no session</dd></div>
       <div><dt>access</dt><dd>Public. No key, no account</dd></div>
-      <div><dt>tools</dt><dd>4, all read-only</dd></div>
+      <div><dt>tools</dt><dd>5, all read-only</dd></div>
     </dl>
 
     <section class="about-block" aria-labelledby="h-tools">
@@ -34,7 +35,7 @@ const tools = [
         <ul>
           {tools.map((tool) => <li><code>{tool.name}</code>: {tool.reads}</li>)}
         </ul>
-        <p>Every page is also a resource: <code>resources/list</code> gives their Markdown versions, and <code>resources/read</code> returns one. The same four tools are registered in the pages themselves through WebMCP, for an agent working in your browser.</p>
+        <p>Every page is also a resource: <code>resources/list</code> gives their Markdown versions, and <code>resources/read</code> returns one. The same five tools are registered in the pages themselves through WebMCP, for an agent working in your browser.</p>
       </div>
     </section>
 
@@ -43,6 +44,7 @@ const tools = [
       <div class="prose">
         <p>Add <code>{endpoint}</code> as a remote MCP server in your client, with the Streamable HTTP transport. In Claude Code: <code>claude mcp add --transport http pierre-engineering {endpoint}</code>.</p>
         <p>The server card, for clients that discover servers on their own, is at <a href="/mcp/server-card"><code>/mcp/server-card</code></a>, and the site's catalog lists it at <a href="/.well-known/ai-catalog.json"><code>/.well-known/ai-catalog.json</code></a>.</p>
+        <p>It is listed in the official MCP Registry as <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=engineering.pierre%2Fmcp"><code>engineering.pierre/mcp</code></a>.</p>
       </div>
     </section>
 

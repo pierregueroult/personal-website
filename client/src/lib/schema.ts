@@ -31,6 +31,23 @@ export const author = (site: URL): Node => ({
   url: new URL("/", site).href,
 });
 
+/** The employer, as its own site publishes it (https://altelis.com/mentions-legales). */
+const altelis: Node = {
+  "@type": "Organization",
+  name: "Altelis",
+  url: "https://altelis.com/",
+  telephone: "+33 1 85 09 74 06",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Immeuble Le Concorde, 4 Rue Jacques Daguerre",
+    postalCode: "92500",
+    addressLocality: "Rueil-Malmaison",
+    addressCountry: "FR",
+  },
+  contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: "+33 1 85 09 74 06", url: "https://altelis.com/contact" },
+  sameAs: ["https://www.linkedin.com/company/altelis"],
+};
+
 /** The full record, on the cover and on /about. */
 export function person(site: URL): Node {
   return {
@@ -54,7 +71,7 @@ export function person(site: URL): Node {
       { "@type": "CollegeOrUniversity", name: "ESIEE Paris" },
       { "@type": "CollegeOrUniversity", name: "IUT de Rouen" },
     ],
-    worksFor: { "@type": "Organization", name: "Altelis", url: "https://altelis.com/" },
+    worksFor: altelis,
     hasCredential: { "@type": "EducationalOccupationalCredential", name: "Opquast, web quality, expert level (908/1000)", dateCreated: "2025-03" },
     hasOccupation: {
       "@type": "Occupation",

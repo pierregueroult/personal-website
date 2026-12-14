@@ -2,7 +2,7 @@
 import Sheet from "../layouts/Sheet.astro";
 import { person, website } from "../lib/schema";
 import Cartouche from "../components/Cartouche.astro";
-import { AVAILABILITY, EMAIL, LINKS, SHIPPED } from "../data/site";
+import { AVAILABILITY, EMAIL, LINKS, REPO, SHIPPED } from "../data/site";
 import { CURRENT } from "../data/now";
 import { activityLevels, activityStats } from "../lib/activity";
 import { allListings, listingHref } from "../lib/notes";
@@ -187,6 +187,8 @@ const activity = activityStats();
         <li><a href="/colophon">Colophon</a></li>
         <li><a href="/rss.xml">RSS</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/mcp">MCP server</a></li>
+        <li><a href={REPO}>Site source</a></li>
       </ul>
     </section>
   
