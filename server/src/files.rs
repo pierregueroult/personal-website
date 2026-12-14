@@ -17,6 +17,7 @@ pub struct Wants<'a> {
     pub accept: &'a str,
     pub accept_encoding: &'a str,
     pub if_none_match: Option<&'a str>,
+    pub user_agent: &'a str,
 }
 
 impl Site {
@@ -49,8 +50,9 @@ impl Site {
         let mut variant = "";
 
         // The Markdown twin sits next to the page: about.html and about.md. The 404 has one too,
-        // so an agent that asked for Markdown reads why the page is missing.
-        if is_html && accepts(wants.accept, "text/markdown") {
+        // so an agent that asked for Markdown reads why the page is missing. An agent fetching a
+        // page for a person gets it too when it takes any format, but never when it names HTML.
+        if is_html && wants_markdown(wants) {
             let twin = file.with_extension("md");
             if self.is_servable(&twin) {
                 chosen = twin;
@@ -83,7 +85,7 @@ impl Site {
             headers.push(("Content-Encoding", encoding.to_string()));
         }
         if is_html {
-            headers.push(("Vary", "Accept, Accept-Encoding".to_string()));
+            headers.push(("Vary", "Accept, Accept-Encoding, User-Agent".to_string()));
         } else if is_compressible(content_type) {
             headers.push(("Vary", "Accept-Encoding".to_string()));
         }
@@ -93,12 +95,44 @@ impl Site {
         if self.is_photo(file) {
             headers.push(("X-Robots-Tag", "noindex".to_string()));
         }
+        if status == 200 && content_type.starts_with("text/markdown") {
+            if let Some(page) = self.page_of_twin(file) {
+                headers.push(("Link", format!("<{page}>; rel=\"canonical\"")));
+            }
+        } else if status == 200 && is_html {
+            headers.push(("Link", self.page_links(file)));
+        }
         headers.extend(self.common_headers());
 
         if status == 200 && wants.if_none_match.is_some_and(|tags| etag_matches(tags, &etag)) {
             return Response { status: 304, headers, body: Body::Empty, content_length: 0 };
         }
         Response { status, headers, body: Body::File(handle), content_length: meta.len() }
+    }
+
+    /// The page a Markdown twin stands for, so a search engine indexes the page and not
+    /// its twin: about.md (or /about read as Markdown) gives /about, index.md gives /.
+    fn page_of_twin(&self, file: &Path) -> Option<String> {
+        let page = file.with_extension("html");
+        if !self.is_servable(&page) {
+            return None;
+        }
+        let mut relative = page.strip_prefix(&self.root).ok()?.with_extension("");
+        if relative.file_name().is_some_and(|name| name == "index") {
+            relative.pop();
+        }
+        Some(format!("/{}", relative.to_str()?))
+    }
+
+    /// What a page points agents to without being parsed: its Markdown twin, when there is
+    /// one, and the sitemap.
+    fn page_links(&self, file: &Path) -> String {
+        let sitemap = "</sitemap-index.xml>; rel=\"sitemap\"".to_string();
+        let twin = file.with_extension("md");
+        match twin.strip_prefix(&self.root).ok().filter(|_| self.is_servable(&twin)).and_then(|path| path.to_str()) {
+            Some(path) => format!("</{path}>; rel=\"alternate\"; type=\"text/markdown\", {sitemap}"),
+            None => sitemap,
+        }
     }
 
     /// The exploration chapter's photographs, under /photos: kept out of image search wherever
@@ -152,6 +186,7 @@ fn content_type(path: &Path) -> &'static str {
         "xml" => "application/xml; charset=utf-8",
         "txt" => "text/plain; charset=utf-8",
         "md" => "text/markdown; charset=utf-8",
+        "jsonl" => "application/jsonl; charset=utf-8",
         "svg" => "image/svg+xml",
         "png" => "image/png",
         "jpg" | "jpeg" => "image/jpeg",
@@ -219,6 +254,17 @@ fn accepts_encoding(header: &str, coding: &str) -> bool {
 }
 
 /// True only when the media type is named outright: "*/*" alone keeps the HTML.
+/// The agents that fetch a page because a person asked them to, by their User-Agent.
+const READING_AGENTS: [&str; 3] = ["chatgpt-user", "claude-user", "perplexity-user"];
+
+fn wants_markdown(wants: &Wants) -> bool {
+    if accepts(wants.accept, "text/markdown") {
+        return true;
+    }
+    let agent = wants.user_agent.to_ascii_lowercase();
+    READING_AGENTS.iter().any(|name| agent.contains(name)) && !accepts(wants.accept, "text/html")
+}
+
 fn accepts(header: &str, media_type: &str) -> bool {
     weighted(header).any(|(token, q)| token.eq_ignore_ascii_case(media_type) && q > 0)
 }
@@ -244,6 +290,18 @@ mod tests {
         assert!(!accepts_encoding("", "gzip"));
         assert!(!accepts_encoding("br;q=2", "br"));
         assert!(accepts_encoding("BR", "br"));
+    }
+
+    #[test]
+    fn reading_agents_get_markdown_unless_they_name_html() {
+        let ask = |accept, user_agent| wants_markdown(&Wants { accept, accept_encoding: "", if_none_match: None, user_agent });
+        assert!(ask("*/*", "Claude-User/1.0"));
+        assert!(ask("", "Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)"));
+        assert!(!ask("text/html", "Claude-User/1.0"));
+        assert!(!ask("text/html,*/*;q=0.8", "Perplexity-User/1.0"));
+        assert!(!ask("*/*", "Mozilla/5.0"));
+        assert!(!ask("*/*", "Googlebot/2.1"));
+        assert!(ask("text/markdown", "Mozilla/5.0"));
     }
 
     #[test]
@@ -274,8 +332,8 @@ mod tests {
             fs::write(root.join(name), body).unwrap();
         }
         let site = Site { root: fs::canonicalize(&root).unwrap() };
-        let markdown = Wants { accept: "text/markdown", accept_encoding: "", if_none_match: None };
-        let browser = Wants { accept: "text/html,*/*;q=0.8", accept_encoding: "", if_none_match: None };
+        let markdown = Wants { accept: "text/markdown", accept_encoding: "", if_none_match: None, user_agent: "" };
+        let browser = Wants { accept: "text/html,*/*;q=0.8", accept_encoding: "", if_none_match: None, user_agent: "" };
         let about = site.resolve(&["about".to_string()]).unwrap();
         let missing = site.resolve(&["404".to_string()]).unwrap();
 
@@ -286,6 +344,21 @@ mod tests {
         let gone = site.respond(&missing, 404, "/404", &markdown);
         assert_eq!((gone.status, header(&gone, "Content-Type")), (404, Some("text/markdown; charset=utf-8")));
         assert_eq!(gone.content_length, 6);
+        assert_eq!(header(&site.respond(&about, 200, "/about", &markdown), "Link"), Some("</about>; rel=\"canonical\""));
+        assert_eq!(header(&site.respond(&about.with_extension("md"), 200, "/about.md", &browser), "Link"), Some("</about>; rel=\"canonical\""));
+        assert_eq!(
+            header(&site.respond(&about, 200, "/about", &browser), "Link"),
+            Some("</about.md>; rel=\"alternate\"; type=\"text/markdown\", </sitemap-index.xml>; rel=\"sitemap\"")
+        );
+        assert_eq!(header(&site.respond(&missing, 404, "/404", &browser), "Link"), None);
+        assert_eq!(header(&gone, "Link"), None);
+        for (name, body) in [("index.html", "<p>c</p>"), ("index.md", "# c"), ("reindex.html", "<p>r</p>"), ("reindex.md", "# r")] {
+            fs::write(root.join(name), body).unwrap();
+        }
+        let cover = site.resolve(&[]).unwrap();
+        assert_eq!(header(&site.respond(&cover, 200, "/", &markdown), "Link"), Some("</>; rel=\"canonical\""));
+        let reindex = site.resolve(&["reindex".to_string()]).unwrap();
+        assert_eq!(header(&site.respond(&reindex, 200, "/reindex", &markdown), "Link"), Some("</reindex>; rel=\"canonical\""));
         fs::remove_dir_all(&root).unwrap();
     }
 
@@ -296,7 +369,7 @@ mod tests {
         fs::write(root.join("photos/a.jpg"), "jpeg").unwrap();
         fs::write(root.join("photos.html"), "<p>p</p>").unwrap();
         let site = Site { root: fs::canonicalize(&root).unwrap() };
-        let browser = Wants { accept: "*/*", accept_encoding: "", if_none_match: None };
+        let browser = Wants { accept: "*/*", accept_encoding: "", if_none_match: None, user_agent: "" };
 
         let photo = site.resolve(&["photos".to_string(), "a.jpg".to_string()]).unwrap();
         assert_eq!(header(&site.respond(&photo, 200, "/photos/a.jpg", &browser), "X-Robots-Tag"), Some("noindex"));

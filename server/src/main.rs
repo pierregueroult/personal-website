@@ -121,6 +121,7 @@ fn answer(request: &http::Request, site: &Site) -> Response {
         accept: request.header("accept").unwrap_or(""),
         accept_encoding: request.header("accept-encoding").unwrap_or(""),
         if_none_match: request.header("if-none-match"),
+        user_agent: request.header("user-agent").unwrap_or(""),
     };
     let path = request.target.split('?').next().unwrap_or("/");
     match route::route(&request.target) {
