@@ -3,13 +3,14 @@ export const SITE_NAME = "Pierre Guéroult";
 
 export type Section = "work" | "about" | "notes" | "contact";
 
-/** The public address: pierre.engineering has no mail server yet. */
-export const EMAIL = "contact@pierregueroult.dev";
+/** The public address, forwarded by Cloudflare Email Routing and sent through Resend. */
+export const EMAIL = "hello@pierre.engineering";
 
 export const LINKS = {
   github: "https://github.com/pierregueroult",
   linkedin: "https://www.linkedin.com/in/pierregueroult/",
   instagram: "https://www.instagram.com/pierre.gueroult/",
+  x: "https://x.com/pierreiscoding",
 } as const;
 
 /** The site's own source, public, with the rules coding agents follow in it (AGENTS.md). */
