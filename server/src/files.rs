@@ -237,6 +237,7 @@ fn content_type(path: &Path) -> &'static str {
         "ico" => "image/x-icon",
         "woff2" => "font/woff2",
         "woff" => "font/woff",
+        "pdf" => "application/pdf",
         _ => "application/octet-stream",
     }
 }
@@ -319,6 +320,12 @@ fn etag_matches(header: &str, etag: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn serves_pdf_as_pdf() {
+        assert_eq!(content_type(Path::new("cv/a.pdf")), "application/pdf");
+        assert!(!is_compressible(content_type(Path::new("cv/a.pdf"))));
+    }
 
     #[test]
     fn reads_quality_values() {

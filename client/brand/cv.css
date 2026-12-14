@@ -1,0 +1,53 @@
+/* The résumé on white paper: the site's mat green as ink, its ruler down the left edge,
+   its cartouche in the corner, one yellow pen stroke. Sizes in mm and pt for A4. */
+@font-face { font-family: "Geist"; src: url("../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+
+@page { size: A4; margin: 0; }
+:root {
+  --mat: #1e4a39; --rule: #9cc3ab; --tint: #eef5f0; --ink: #1b2420; --soft: #4f6359; --pen: #f6cf57;
+  --sans: "Geist", sans-serif; --mono: "Geist Mono", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 210mm; height: 297mm; overflow: hidden; }
+body { position: relative; background: #fff; color: var(--ink); font: 9.2pt/1.38 var(--sans); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+a { color: inherit; text-decoration: none; }
+strong { font-weight: 600; }
+
+/* the ruler: a tick every 2 mm, a longer one every 10 mm */
+.ruler {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 9mm; background-color: var(--tint); border-right: 0.3mm solid var(--rule);
+  background-image: repeating-linear-gradient(var(--rule) 0 0.25mm, transparent 0.25mm 2mm), repeating-linear-gradient(var(--mat) 0 0.3mm, transparent 0.3mm 10mm);
+  background-size: 2mm 100%, 4mm 100%; background-position: right top, right top; background-repeat: no-repeat;
+}
+
+.sheet { position: absolute; left: 9mm; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; gap: 3.4mm; padding: 13mm 15mm 24mm 13mm; }
+
+.head { display: flex; flex-direction: column; gap: 1.2mm; }
+h1 { position: relative; width: fit-content; color: var(--mat); font-size: 24pt; font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
+h1 svg { position: absolute; left: -1mm; bottom: -2.4mm; width: 62mm; height: 3mm; overflow: visible; }
+.pen { fill: none; stroke: var(--pen); stroke-width: 2.6; stroke-linecap: round; }
+.title { margin-top: 1.6mm; font-size: 11.5pt; font-weight: 500; }
+.contact { color: var(--mat); font-weight: 500; }
+.available { color: var(--soft); }
+
+section { display: flex; flex-direction: column; gap: 1.4mm; }
+h2 { display: flex; align-items: center; gap: 3mm; color: var(--mat); font-size: 10.5pt; font-weight: 600; }
+h2::after { content: ""; flex: 1; border-top: 0.3mm solid var(--rule); }
+
+.role { display: flex; flex-direction: column; gap: 1.2mm; }
+.role + .role { padding-top: 1.4mm; }
+h3, h4 { display: flex; justify-content: space-between; gap: 4mm; font-size: 9.4pt; }
+h3 { font-weight: 400; }
+h4 { font-weight: 500; }
+.when { flex: none; font: 8.2pt var(--mono); color: var(--soft); }
+.step { display: flex; flex-direction: column; gap: 0.6mm; }
+ul { display: flex; flex-direction: column; gap: 0.5mm; padding-left: 4mm; }
+li::marker { color: var(--mat); }
+.stack { font: 8.2pt var(--mono); color: var(--soft); }
+
+/* the cartouche, as on every sheet of the site */
+.cart { position: absolute; right: 15mm; bottom: 10mm; display: grid; grid-template-columns: auto auto; border: 0.3mm solid var(--mat); font: 7.4pt var(--mono); color: var(--mat); }
+.cart div { padding: 1.2mm 2.6mm; }
+.cart div + div { border-left: 0.3mm solid var(--mat); }
+.cart .wide { grid-column: 1 / -1; border-left: 0; border-top: 0.3mm solid var(--mat); color: var(--soft); }

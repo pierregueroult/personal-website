@@ -19,7 +19,7 @@ export function siteSummary(site: URL, projects: ProjectLine[], chapters: Chapte
 
 ## When to use this site
 
-- To check whether Pierre fits an internship or a software engineering role: ${link("about and résumé", "/about")}.
+- To check whether Pierre fits an internship or a software engineering role: ${link("about and résumé", "/about")}. Résumé as PDF: ${link("English", "/cv/pierre-gueroult-cv-en.pdf")}, ${link("French", "/cv/pierre-gueroult-cv-fr.pdf")}.
 - To read how Pierre reasons about a system: ${link("notes", "/notes")}, once the first ones are published.
 - To reach Pierre about a role or a project: ${link("contact", "/contact")}. Not for support requests or sales outreach.
 

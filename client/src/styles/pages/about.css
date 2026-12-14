@@ -1,5 +1,4 @@
 /* Rules only the about page uses, split out of global.css. */
-.print-only { display: none; }
 .doc--about { gap: 0; }
 .profile { display: grid; gap: 32px; max-width: 1100px; }
 .profile__banner { position: relative; height: 140px; border: 1px solid var(--major); background: var(--mat-deep); overflow: hidden; }
@@ -96,26 +95,4 @@
 .facts dt { font: 13px var(--mono); color: var(--soft); padding-top: 3px; }
 .facts dd { margin: 0; color: var(--line); }
 .facts strong { color: var(--ink); font-weight: 500; }
-@media print { .print-only { display: block; } }
-@media print { .print-head { margin: 0 0 6mm; padding-bottom: 2mm; border-bottom: 1px solid #111; font: 8pt var(--mono); color: #555; } }
-@media print { .profile { gap: 4mm; } }
-@media print { .profile__row { margin: 0; padding: 0; grid-template-columns: 22mm minmax(0, 1fr); align-items: center; gap: 6mm; } }
-@media print { .avatar { width: 22mm; height: 22mm; font-size: 14pt; } }
-@media print { .avatar svg { display: none; } }
-@media print { .profile__name { font-size: 26pt; } }
-@media print { .profile__headline { font-size: 11pt; } }
-@media print { .profile__stats { margin: 0; padding: 3mm 0; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media print { .profile__stats dd { font-size: 16pt; } }
-@media print { .role, .quote, .facts div, .skill { break-inside: avoid; } }
-@media print { .role { padding-bottom: 5mm; grid-template-columns: 10mm minmax(0, 1fr); gap: 4mm; } }
-@media print { .role__logo { width: 10mm; height: 10mm; font-size: 8pt; } }
-@media print { .role__node { display: none; } }
-@media print { .timeline__list { padding-left: 0; } }
-@media print { .timeline__list::before, .timeline__rail { display: none; } }
-@media print { .role__body ul { font-size: 9.5pt; } }
-@media print { .quotes { grid-template-columns: 1fr 1fr; gap: 4mm; } }
-@media print { .quote { padding: 4mm; transform: none !important; } }
-@media print { .quote::before { display: none; } }
-@media print { .quote blockquote { font-size: 9.5pt; } }
-@media print { .skill__bar::before, .skill__bar::after { transform: none !important; opacity: 1 !important; } }
 @media (max-width: 600px) { .profile__dimlabel { width: calc(100% - 64px); white-space: normal; text-align: center; font-size: 11px; top: 52px; } }
