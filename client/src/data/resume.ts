@@ -46,8 +46,8 @@ export const RESUME: Resume = {
   name: "Pierre Guéroult",
   title: { en: "Backend software engineer", fr: "Ingénieur logiciel backend" },
   headline: {
-    en: "Software engineer. Real-time voice and LLM agents for hotels, measured and tested, from architecture to code.",
-    fr: "Ingénieur logiciel. Voix temps réel et agents IA pour les hôtels, mesurés et testés, de l'architecture au code.",
+    en: "Backend engineer. Distributed, fault-tolerant AI systems in Python and TypeScript, measured and tested, from architecture to code.",
+    fr: "Ingénieur backend. Systèmes IA distribués et tolérants aux pannes en Python et TypeScript, mesurés et testés, de l'architecture au code.",
   },
   meta: [
     { en: "Paris, France", fr: "Paris, France" },
