@@ -20,7 +20,7 @@ export const REPO = "https://github.com/pierregueroult/personal-website";
 export const ROLE = "Backend software engineer";
 
 /** What has shipped so far, on the cover and on /about: change the two numbers here. */
-export const SHIPPED = { apps: 5, tools: 1 } as const;
+export const SHIPPED = { apps: 5, tools: 2 } as const;
 
 /** Livie conversations on /about: the same figure as the résumé. */
 export const LIVIE = { conversations: 8300, month: "August 2026" } as const;
