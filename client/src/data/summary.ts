@@ -48,7 +48,7 @@ ${EMAIL}, or the request form at ${link("contact", "/contact")}.
 - ${link("Colophon", "/colophon")}: how the site is made.
 - ${link("Privacy", "/privacy")}: no cookies, no analytics, and what happens to an email.
 - Every page has a Markdown version: add \`.md\` to its address, for example ${link("about.md", "/about.md")}, or ask for \`text/markdown\`.
-- ${link("MCP server", "/mcp")}: four read-only tools to read and search this site, over Streamable HTTP at ${new URL("/mcp", site).href}.
+- ${link("MCP server", "/mcp")}: five read-only tools to browse, search and read this site, over Streamable HTTP at ${new URL("/mcp", site).href}.
 - One index per section: ${link("work/llms.txt", "/work/llms.txt")}, ${link("notes/llms.txt", "/notes/llms.txt")} and ${link("off-the-desk/llms.txt", "/off-the-desk/llms.txt")}.
 - ${link("RSS", "/rss.xml")}: the notes as they are published.
 - ${link("Sitemap", "/sitemap-index.xml")}: every page.

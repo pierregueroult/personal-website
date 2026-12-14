@@ -76,7 +76,7 @@ const ENTRIES: Entry[] = [
   { name: "llms", displayName: "llms.txt", type: "text/markdown", path: "/llms.txt", description: "The site summarised for agents, with a link to every section.", tags: ["llms.txt", "docs"] },
   { name: SKILL_NAME, kind: "skill", displayName: "Read pierre.engineering", type: "text/markdown", path: SKILL_PATH, description: SKILL_DESCRIPTION, tags: ["agent-skill"] },
   { name: "schema", kind: "feed", displayName: "Structured data feed", type: "application/jsonl", path: "/schema/feed.jsonl", description: "The site's schema.org objects, one per line.", tags: ["schema.org", "structured-data"] },
-  { name: "mcp", kind: "server", displayName: "MCP server", type: "application/json", path: "/mcp/server-card", description: "The server card of the site's MCP server: four read-only tools over Streamable HTTP at /mcp.", tags: ["mcp", "server-card"] },
+  { name: "mcp", kind: "server", displayName: "MCP server", type: "application/json", path: "/mcp/server-card", description: "The server card of the site's MCP server: five read-only tools over Streamable HTTP at /mcp.", tags: ["mcp", "server-card"] },
   { name: "notes", kind: "feed", displayName: "Notes feed", type: "application/rss+xml", path: "/rss.xml", description: "Technical notes as they are published.", tags: ["rss", "notes"] },
 ];
 

@@ -136,8 +136,12 @@ fn answer(request: &http::Request, body: &[u8], site: &Site) -> Response {
         };
         return with_common(mcp::handle(&call, site), site);
     }
-    if path == "/mcp/server-card" && request.method != Method::Post && request.method != Method::Other {
-        return with_common(mcp::server_card(), site);
+    if request.method != Method::Post && request.method != Method::Other {
+        match path {
+            "/mcp/server-card" => return with_common(mcp::server_card(), site),
+            "/.well-known/api-catalog" => return with_common(mcp::api_catalog(), site),
+            _ => {}
+        }
     }
     // The MCP endpoint opens no event stream; its address otherwise serves the page about it.
     let wants_stream = request.header("accept").is_some_and(|accept| accept.contains("text/event-stream") && !accept.contains("text/html"));

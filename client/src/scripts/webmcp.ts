@@ -28,6 +28,9 @@ type WithModelContext = { modelContext?: ModelContext };
 /** The sections an agent can search, each with its own llms.txt. */
 const INDEXES = ["/llms.txt", "/work/llms.txt", "/notes/llms.txt", "/off-the-desk/llms.txt"];
 
+/** The sections list_pages can open, each with its own llms.txt. */
+const SECTIONS = ["work", "notes", "off-the-desk"];
+
 /** A site path: letters, digits, hyphens and slashes only, so no other origin and no file outside the pages. */
 const PAGE_PATH = /^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/;
 
@@ -43,6 +46,14 @@ async function readPage(input: Record<string, unknown>, options?: { signal?: Abo
   if (!PAGE_PATH.test(path)) return { error: "path must be a page of this site, such as /about or /off-the-desk/music" };
   const markdown = await fetchText(path === "/" ? "/index.md" : `${path}.md`, options?.signal);
   return markdown ? { path, markdown } : { error: `no page at ${path}`, see: "/llms.txt" };
+}
+
+async function listPages(input: Record<string, unknown>, options?: { signal?: AbortSignal }): Promise<unknown> {
+  const section = typeof input.section === "string" ? input.section.trim() : "";
+  if (section && !SECTIONS.includes(section)) return { error: `no section ${section}: use work, notes or off-the-desk` };
+  const text = await fetchText(section ? `/${section}/llms.txt` : "/llms.txt", options?.signal);
+  const pages = (text ?? "").split("\n").filter((line) => line.startsWith("- ["));
+  return { section: section || "top level", pages, hint: "read a page with read_page" };
 }
 
 async function searchSite(input: Record<string, unknown>, options?: { signal?: AbortSignal }): Promise<unknown> {
@@ -64,12 +75,29 @@ const TOOLS: ModelContextTool[] = [
     execute: async (_input, options) => ({ markdown: await fetchText("/llms.txt", options?.signal) }),
   },
   {
+    name: "list_pages",
+    title: "List the pages",
+    description: "Returns the links of one section of the site, the projects, notes or off-the-desk chapters, or the top-level pages, each with its one-line summary.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        section: {
+          type: "string",
+          enum: SECTIONS,
+          description: "The section to list: work (projects), notes or off-the-desk (chapters). Without it, the top-level pages.",
+        },
+      },
+    },
+    annotations: { readOnlyHint: true },
+    execute: listPages,
+  },
+  {
     name: "search_site",
     title: "Search the site",
     description: "Searches the projects, notes and off-the-desk chapters by keywords and returns the matching lines with their links.",
     inputSchema: {
       type: "object",
-      properties: { query: { type: "string", description: "Keywords, such as \"music\" or \"rust\"." } },
+      properties: { query: { type: "string", description: "Keywords in English, such as \"music\" or \"rust\"." } },
       required: ["query"],
     },
     annotations: { readOnlyHint: true },
@@ -78,7 +106,7 @@ const TOOLS: ModelContextTool[] = [
   {
     name: "read_page",
     title: "Read a page",
-    description: "Returns one page of the site as Markdown, from its path.",
+    description: "Returns the full text of one page of the site as Markdown, from its path, such as /about or a link found in the summary.",
     inputSchema: {
       type: "object",
       properties: { path: { type: "string", description: "The page's path on this site, such as /about or /off-the-desk/music." } },
