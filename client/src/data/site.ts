@@ -12,6 +12,9 @@ export const LINKS = {
   instagram: "https://www.instagram.com/pierre.gueroult/",
 } as const;
 
+/** The site's own source, public, with the rules coding agents follow in it (AGENTS.md). */
+export const REPO = "https://github.com/pierregueroult/personal-website";
+
 /** What has shipped so far, on the cover and on /about: change the two numbers here. */
 export const SHIPPED = { services: 0, tools: 0 } as const;
 

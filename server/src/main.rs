@@ -6,6 +6,8 @@ mod files;
 mod http;
 #[cfg(test)]
 mod http_limits_tests;
+mod json;
+mod mcp;
 mod route;
 
 use std::net::{TcpListener, TcpStream};
@@ -23,6 +25,8 @@ use route::Route;
 /// Time a client gets to send one request head, and to start the next one on a kept connection.
 const HEAD_DEADLINE: Duration = Duration::from_secs(10);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(5);
+/// Time a client gets to send the body of a POST, once its head is in.
+const BODY_DEADLINE: Duration = Duration::from_secs(10);
 /// Time to send one whole response, however slowly the client reads.
 const RESPONSE_DEADLINE: Duration = Duration::from_secs(30);
 /// Past this age a connection answers its current request, then closes.
@@ -105,7 +109,15 @@ fn serve_connection(stream: TcpStream, site: &Site) {
             && served < MAX_REQUESTS_PER_CONNECTION
             && opened.elapsed() < CONNECTION_LIFETIME;
         let head_only = request.method == Method::Head;
-        let response = answer(&request, site);
+        let body = match connection.read_body(request.content_length, BODY_DEADLINE) {
+            Ok(body) => body,
+            Err(_) => {
+                let response = with_common(Response::text(400, "Bad Request\n"), site);
+                let _ = http::write_response(&mut connection.stream, response, false, false, RESPONSE_DEADLINE);
+                return;
+            }
+        };
+        let response = answer(&request, &body, site);
         let sent = http::write_response(&mut connection.stream, response, head_only, keep_alive, RESPONSE_DEADLINE);
         if sent.is_err() || !keep_alive {
             return;
@@ -113,16 +125,32 @@ fn serve_connection(stream: TcpStream, site: &Site) {
     }
 }
 
-fn answer(request: &http::Request, site: &Site) -> Response {
-    if request.method == Method::Other {
-        return with_common(Response::text(405, "Method Not Allowed\n").header("Allow", "GET, HEAD"), site);
+fn answer(request: &http::Request, body: &[u8], site: &Site) -> Response {
+    let path = request.target.split('?').next().unwrap_or("/");
+    let is_mcp = path == "/mcp";
+    if request.method == Method::Post && is_mcp {
+        let call = mcp::Call {
+            body,
+            origin: request.header("origin"),
+            protocol_version: request.header("mcp-protocol-version"),
+        };
+        return with_common(mcp::handle(&call, site), site);
+    }
+    if path == "/mcp/server-card" && request.method != Method::Post && request.method != Method::Other {
+        return with_common(mcp::server_card(), site);
+    }
+    // The MCP endpoint opens no event stream; its address otherwise serves the page about it.
+    let wants_stream = request.header("accept").is_some_and(|accept| accept.contains("text/event-stream") && !accept.contains("text/html"));
+    if request.method == Method::Other || request.method == Method::Post || (is_mcp && wants_stream) {
+        let allow = if is_mcp { "GET, HEAD, POST" } else { "GET, HEAD" };
+        return with_common(Response::text(405, "Method Not Allowed\n").header("Allow", allow), site);
     }
     let wants = Wants {
         accept: request.header("accept").unwrap_or(""),
         accept_encoding: request.header("accept-encoding").unwrap_or(""),
         if_none_match: request.header("if-none-match"),
+        user_agent: request.header("user-agent").unwrap_or(""),
     };
-    let path = request.target.split('?').next().unwrap_or("/");
     match route::route(&request.target) {
         Route::Health => Response::text(200, "ok\n").header("Cache-Control", "no-store"),
         Route::Bad => with_common(Response::text(400, "Bad Request\n"), site),

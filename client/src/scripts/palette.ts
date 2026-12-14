@@ -40,6 +40,7 @@ interface Result extends Score {
     { group: "pages", title: "Exploration", hint: "off the desk, chapter 02", href: "off-the-desk/exploration", keys: "photos photography map normandy paris vendee places camera" },
     { group: "pages", title: "Music", hint: "off the desk, chapter 03", href: "off-the-desk/music", keys: "spotify songs library record vinyl groove listening" },
     { group: "pages", title: "Contact", hint: "form CR-1", href: "contact", keys: "email hire mail freelance talk form" },
+    { group: "pages", title: "MCP server", hint: "sheet 00c", href: "mcp", keys: "agents model context protocol tools api llm" },
     { group: "pages", title: "Colophon", hint: "sheet 00", href: "colophon", keys: "fonts colours colors contrast grid weight how this site is made" },
     { group: "actions", title: "Copy email address", hint: EMAIL, run: () => navigator.clipboard.writeText(EMAIL), keys: "contact mail" },
     { group: "actions", title: "Print résumé", hint: "A4", href: "about#print", keys: "cv pdf resume" },

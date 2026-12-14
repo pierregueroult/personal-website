@@ -1,0 +1,65 @@
+---
+import Sheet from "../layouts/Sheet.astro";
+import Cartouche from "../components/Cartouche.astro";
+import { REPO } from "../data/site";
+
+const endpoint = new URL("/mcp", Astro.site).href;
+const tools = [
+  { name: "get_site_overview", reads: "The site's summary, llms.txt: who I am, my availability, a link to every section." },
+  { name: "search_site", reads: "Projects, notes and off-the-desk chapters matching some keywords, with their links." },
+  { name: "read_page", reads: "One page as Markdown, from its path, such as /about or /off-the-desk/music." },
+  { name: "get_contact", reads: "My email address and contact form, and what they are for. It sends nothing." },
+];
+---
+<Sheet
+  title={"MCP server. Pierre Guéroult"}
+  description={"This site as an MCP server: four read-only tools to read and search the pages, over Streamable HTTP at pierre.engineering/mcp. No key, no account."}
+  path={"/mcp"}
+  mainClass={"doc doc--mcp"}
+>
+    <p class="doc__ref">mcp / general notes / sheet 00c</p>
+    <h1 class="doc__title">MCP server</h1>
+    <p class="doc__dek">An agent can read this site through the Model Context Protocol instead of parsing its pages. The tools only read: none of them writes, sends or keeps anything.</p>
+
+    <dl class="doc__meta">
+      <div><dt>endpoint</dt><dd><code>/mcp</code>, on this site</dd></div>
+      <div><dt>transport</dt><dd>Streamable HTTP, JSON answers, no session</dd></div>
+      <div><dt>access</dt><dd>Public. No key, no account</dd></div>
+      <div><dt>tools</dt><dd>4, all read-only</dd></div>
+    </dl>
+
+    <section class="about-block" aria-labelledby="h-tools">
+      <h2 class="about-block__title" id="h-tools"><span>01</span>Tools</h2>
+      <div class="prose">
+        <ul>
+          {tools.map((tool) => <li><code>{tool.name}</code>: {tool.reads}</li>)}
+        </ul>
+        <p>Every page is also a resource: <code>resources/list</code> gives their Markdown versions, and <code>resources/read</code> returns one. The same four tools are registered in the pages themselves through WebMCP, for an agent working in your browser.</p>
+      </div>
+    </section>
+
+    <section class="about-block" aria-labelledby="h-connect">
+      <h2 class="about-block__title" id="h-connect"><span>02</span>Connect</h2>
+      <div class="prose">
+        <p>Add <code>{endpoint}</code> as a remote MCP server in your client, with the Streamable HTTP transport. In Claude Code: <code>claude mcp add --transport http pierre-engineering {endpoint}</code>.</p>
+        <p>The server card, for clients that discover servers on their own, is at <a href="/mcp/server-card"><code>/mcp/server-card</code></a>, and the site's catalog lists it at <a href="/.well-known/ai-catalog.json"><code>/.well-known/ai-catalog.json</code></a>.</p>
+      </div>
+    </section>
+
+    <section class="about-block" aria-labelledby="h-how">
+      <h2 class="about-block__title" id="h-how"><span>03</span>How it is made</h2>
+      <div class="prose">
+        <p>The server is part of the Rust server that sends these pages, written with the standard library only, JSON reader included. The tools read the same built files a visitor gets, so they cannot say something the pages do not. Like the rest of the site, it writes no log of who calls it. The code is <a href={REPO}>public</a>.</p>
+      </div>
+    </section>
+
+    <nav class="next" aria-label="Next">
+      <span>how the site is made</span>
+      <a href="/colophon">the colophon</a>
+    </nav>
+
+  <Fragment slot="after">
+  <Cartouche>notes, <span id="sheet-t">mcp</span></Cartouche>
+  </Fragment>
+
+</Sheet>
