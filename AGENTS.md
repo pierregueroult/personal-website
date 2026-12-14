@@ -7,6 +7,8 @@ and "shipped" figures live in `client/src/data/site.ts`, the Now revisions in
 daily totals taken with `bun run activity` (needs `gh` and `glab` logged in, and the work GitLab
 host as `GITLAB_HOST` in the ignored `client/.env`). The "probably
 doing" line in the top bar follows the week written in `client/src/lib/status.ts`.
+After a deploy, `bun run indexnow` tells the IndexNow engines which pages changed (its key is
+the 32-hex `.txt` file in `client/public`).
 No third party's personal data in pages, tests or fixtures: test data stays invented (Hôtel
 Brumelonde Group, Auberge de Marnegrise, Hôtel Vaulnaire).
 
