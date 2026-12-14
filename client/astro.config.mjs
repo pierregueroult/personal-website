@@ -188,6 +188,9 @@ export default defineConfig({
   // keep whitespace between inline elements exactly as written
   vite: {
     build: {
+      // Never inline a script: Astro would put a small one with no imports inline in the body,
+      // where the CSP refuses it (see placeCsp). Other assets keep Vite's default threshold.
+      assetsInlineLimit: (file) => (file.endsWith(".js") ? false : undefined),
       rolldownOptions: {
         // one named chunk for GSAP and the module that registers its plugins (src/scripts/gsap.ts),
         // shared by every sheet and measured on the colophon
