@@ -1,6 +1,6 @@
 // The site in Markdown, for agents: served as /llms.txt and as /index.md, the Markdown twin of the cover.
 // Links are built from the `site` setting, so a new domain changes one line in astro.config.mjs.
-import { AVAILABILITY, EMAIL, REPO, SITE_NAME } from "./site";
+import { AVAILABILITY, EMAIL, REPO, ROLE, SITE_NAME } from "./site";
 
 /** A project's line in the Work list. */
 export interface ProjectLine { name: string; status: string; line: string; href?: string }
@@ -15,7 +15,7 @@ export function siteSummary(site: URL, projects: ProjectLine[], chapters: Chapte
     : "No project is filed yet: the case studies are being written.";
   return `# ${SITE_NAME}
 
-> Artificial intelligence and software engineer, based in Paris, France. ${AVAILABILITY}.
+> ${ROLE}, based in Paris, France. ${AVAILABILITY}.
 
 ## When to use this site
 

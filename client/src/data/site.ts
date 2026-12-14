@@ -16,8 +16,17 @@ export const LINKS = {
 /** The site's own source, public, with the rules coding agents follow in it (AGENTS.md). */
 export const REPO = "https://github.com/pierregueroult/personal-website";
 
+/** The role, on the cover, /about, llms.txt and the JSON-LD. */
+export const ROLE = "Backend software engineer";
+
 /** What has shipped so far, on the cover and on /about: change the two numbers here. */
-export const SHIPPED = { services: 0, tools: 0 } as const;
+export const SHIPPED = { apps: 5, tools: 1 } as const;
+
+/** Livie conversations on /about: the same figure as the résumé. */
+export const LIVIE = { conversations: 8300, month: "August 2026" } as const;
+
+/** The noun for a count: "tool" for 1, "tools" otherwise. */
+export const plural = (count: number, noun: string): string => (count === 1 ? noun : `${noun}s`);
 
 /** Where things stand, on the cover, /about and llms.txt. */
 export const AVAILABILITY = "Open to software engineering roles from September 2028";

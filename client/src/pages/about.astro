@@ -2,7 +2,7 @@
 import Sheet from "../layouts/Sheet.astro";
 import { person } from "../lib/schema";
 import Cartouche from "../components/Cartouche.astro";
-import { AVAILABILITY, EMAIL, LINKS, SHIPPED } from "../data/site";
+import { AVAILABILITY, EMAIL, LINKS, LIVIE, SHIPPED, plural } from "../data/site";
 import { RESUME, formatMonth } from "../data/resume";
 import "../styles/pages/about.css";
 const schema = Astro.site ? [person(Astro.site)] : [];
@@ -25,7 +25,7 @@ const schema = Astro.site ? [person(Astro.site)] : [];
           <path class="dg-wire" d="M8 30 H992"/><path class="dg-wire" d="M8 14 V46 M992 14 V46"/>
           <path class="dg-head" d="M8 30 l12 -6 v12z"/><path class="dg-head" d="M992 30 l-12 -6 v12z"/>
         </svg>
-        <span class="profile__dimlabel">1 engineer, 3 years, {SHIPPED.services} services in production</span>
+        <span class="profile__dimlabel">1 engineer, 3 years, {SHIPPED.apps} {plural(SHIPPED.apps, "app")} in production</span>
       </div>
       <div class="profile__row">
         <div class="avatar" aria-hidden="true">
@@ -49,9 +49,9 @@ const schema = Astro.site ? [person(Astro.site)] : [];
       </div>
       <dl class="profile__stats">
         <div><dt>years shipping</dt><dd data-count="3">3</dd></div>
-        <div><dt>services in production</dt><dd data-count={SHIPPED.services}>{SHIPPED.services}</dd></div>
-        <div><dt>open-source tools</dt><dd data-count={SHIPPED.tools}>{SHIPPED.tools}</dd></div>
-        <div><dt>Opquast web quality score</dt><dd data-count="908">908</dd></div>
+        <div><dt>{plural(SHIPPED.apps, "app")} in production</dt><dd data-count={SHIPPED.apps}>{SHIPPED.apps}</dd></div>
+        <div><dt>{plural(SHIPPED.tools, "open-source tool")}</dt><dd data-count={SHIPPED.tools}>{SHIPPED.tools}</dd></div>
+        <div><dt>Livie conversations, {LIVIE.month}</dt><dd data-count={LIVIE.conversations}>{LIVIE.conversations.toLocaleString("en-US")}</dd></div>
       </dl>
     </section>
 
