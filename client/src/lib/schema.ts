@@ -2,7 +2,7 @@
 // the page itself, its breadcrumb trail, and whatever the page adds about its own subject.
 // Nodes link by @id, and each page repeats the name and URL of what it links to, because
 // a crawler reads one page at a time.
-import { EMAIL, LINKS, SITE_NAME } from "../data/site";
+import { EMAIL, LINKS, ROLE, SITE_NAME } from "../data/site";
 import { UPDATED } from "../data/updated";
 
 export type Node = Record<string, unknown>;
@@ -54,7 +54,7 @@ export function person(site: URL): Node {
     ...author(site),
     givenName: "Pierre",
     familyName: "Guéroult",
-    jobTitle: "Artificial intelligence and software engineer",
+    jobTitle: ROLE,
     description: "Designs and builds software, from architecture to code, with agents in the loop and a human signing off.",
     email: `mailto:${EMAIL}`,
     address: { "@type": "PostalAddress", addressLocality: "Paris", addressRegion: "Île-de-France", addressCountry: "FR" },
@@ -75,7 +75,7 @@ export function person(site: URL): Node {
     hasCredential: { "@type": "EducationalOccupationalCredential", name: "Opquast, web quality, expert level (908/1000)", dateCreated: "2025-03" },
     hasOccupation: {
       "@type": "Occupation",
-      name: "Artificial intelligence and software engineer",
+      name: ROLE,
       occupationLocation: { "@type": "City", name: "Paris" },
       skills: "Java, TypeScript, Rust, Python, React, Vue.js, Angular, Spring, .NET, PostgreSQL, Docker, CI/CD",
     },

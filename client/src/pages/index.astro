@@ -2,7 +2,7 @@
 import Sheet from "../layouts/Sheet.astro";
 import { person, website } from "../lib/schema";
 import Cartouche from "../components/Cartouche.astro";
-import { AVAILABILITY, EMAIL, LINKS, REPO, SHIPPED } from "../data/site";
+import { AVAILABILITY, EMAIL, LINKS, REPO, ROLE, SHIPPED, plural } from "../data/site";
 import { CURRENT } from "../data/now";
 import { activityLevels, activityStats } from "../lib/activity";
 import { allListings, listingHref } from "../lib/notes";
@@ -31,11 +31,11 @@ const activity = activityStats();
       </h1>
       <div class="hero__grid">
         <dl class="spec">
-          <div><dt>role</dt><dd>Artificial intelligence and software engineer</dd></div>
+          <div><dt>role</dt><dd>{ROLE}</dd></div>
           <div><dt>based</dt><dd>Paris, France (UTC+1)</dd></div>
           <div><dt>focus</dt><dd>Designing and building software, from architecture to code</dd></div>
           <div><dt>languages</dt><dd>Java, TypeScript, Rust, Python</dd></div>
-          <div><dt>shipped</dt><dd>{SHIPPED.services} services in production, {SHIPPED.tools} open-source tools</dd></div>
+          <div><dt>shipped</dt><dd>{SHIPPED.apps} {plural(SHIPPED.apps, "app")} in production, {SHIPPED.tools} {plural(SHIPPED.tools, "open-source tool")}</dd></div>
         </dl>
         <p class="hero__lede">
           Apprentice engineer at ESIEE Paris and at Altelis, where I work on Livie, an AI assistant for hotels.
