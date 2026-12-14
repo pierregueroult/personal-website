@@ -2,9 +2,12 @@
 # Pinned by digest: the tags are mutable, the digests are not.
 
 FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS build
-WORKDIR /app
+# Laid out like the repository: the tests also read the Agent Plugin files at its root
+WORKDIR /repo/client
 COPY client/package.json client/bun.lock ./
 RUN bun install --frozen-lockfile
+COPY plugin.json mcp.json server.json /repo/
+COPY skills/ /repo/skills/
 COPY client/ ./
 RUN bun test && bun run build
 # Brotli and gzip copies next to every text file, compressed once here instead of on each request
@@ -21,7 +24,7 @@ RUN cargo test --release --locked && cargo build --release --locked
 
 FROM scratch
 COPY --from=server /server/target/release/sheet-server /sheet-server
-COPY --from=build /app/dist /public
+COPY --from=build /repo/client/dist /public
 ENV PORT=80 ROOT=/public
 EXPOSE 80
 ENTRYPOINT ["/sheet-server"]
