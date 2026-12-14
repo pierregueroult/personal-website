@@ -34,7 +34,7 @@ export const UPDATED: Readonly<Record<string, string>> = {
   "/contact": "2026-12-14",
   "/mcp": "2026-12-14",
   "/notes": "2026-12-11",
-  "/now": "2026-12-11",
+  "/now": "2026-12-14",
   "/off-the-desk": "2026-12-11",
   "/privacy": "2026-12-14",
   "/uses": "2026-12-11",

@@ -3,7 +3,6 @@
 import { createHash } from "node:crypto";
 import { EMAIL, LINKS } from "../data/site";
 import { RESUME, formatMonth, t, type Lang, type Text } from "../data/resume";
-import { UPDATED } from "../data/updated";
 
 /** The files that shape the PDFs, relative to client/: a change in any of them calls for `bun run cv`. */
 export const CV_FILES: readonly string[] = ["brand/cv.html", "brand/cv.css", "tools/cv.ts", "src/lib/cv-source.ts"];
@@ -13,15 +12,12 @@ export const cvPath = (lang: Lang): string => `public/cv/pierre-gueroult-cv-${la
 export const CV_TITLE: Readonly<Record<Lang, string>> = { en: "Pierre Guéroult, résumé", fr: "Pierre Guéroult, CV" };
 
 const HEADINGS: Readonly<Record<string, Text>> = {
-  profile: { en: "Profile", fr: "Profil" },
-  experience: { en: "Experience", fr: "Expérience" },
+  profile: { en: "Summary", fr: "Profil" },
+  experience: { en: "Work Experience", fr: "Expérience professionnelle" },
+  projects: { en: "Projects", fr: "Projets" },
   education: { en: "Education", fr: "Formation" },
   skills: { en: "Skills", fr: "Compétences" },
-  languages: { en: "Languages", fr: "Langues" },
-  certification: { en: "Certification", fr: "Certification" },
-  interests: { en: "Interests", fr: "Centres d'intérêt" },
-  stack: { en: "Stack", fr: "Technologies" },
-  live: { en: "live version", fr: "version en ligne" },
+  certification: { en: "Languages and certifications", fr: "Langues et certifications" },
 };
 
 const escape = (text: string): string =>
@@ -54,15 +50,23 @@ function roles(lang: Lang): string {
           return `<div class="step"><h4><span>${escape(t(step.title, lang))}</span>${period}</h4><ul>${bullets}</ul></div>`;
         })
         .join("");
-      const duration = role.duration ? `, ${escape(t(role.duration, lang))}` : "";
+      const context = role.context ? `<p class="context">${markup(t(role.context, lang))}</p>` : "";
       return `<article class="role"><h3><span><strong>${escape(role.company)}</strong>, ${escape(t(role.place, lang))}</span>`
-        + `<span class="when">${span(role.start, role.end, lang)}${duration}</span></h3>${steps}`
-        + `<p class="stack">${escape(t(HEADINGS.stack, lang))}${colon(lang)}${escape(role.tech.join(", "))}</p></article>`;
+        + `<span class="when">${span(role.start, role.end, lang)}</span></h3>${context}${steps}</article>`;
     })
     .join("");
 }
 
-/** The page body for one language: header, sections, cartouche. */
+function projects(lang: Lang): string {
+  return RESUME.projects
+    .map((project) => {
+      const bullets = project.bullets.map((bullet) => markup(t(bullet, lang))).join(" ");
+      return `<p class="project"><strong>${escape(project.name)}</strong>, ${escape(t(project.context, lang))}. ${bullets}</p>`;
+    })
+    .join("");
+}
+
+/** The page body for one language: header, then sections. */
 export function cvBody(lang: Lang): string {
   const contact = [
     `<a href="mailto:${EMAIL}">${EMAIL}</a>`,
@@ -70,7 +74,9 @@ export function cvBody(lang: Lang): string {
     `<a href="${LINKS.github}">${host(LINKS.github)}</a>`,
     `<a href="${LINKS.linkedin}">${host(LINKS.linkedin)}</a>`,
   ].join(" / ");
-  const skills = RESUME.skills.map((skill) => `${escape(skill.name)} (${escape(t(skill.years, lang))})`).join(", ");
+  const skills = RESUME.skillGroups
+    .map((group) => `<p><strong>${escape(t(group.label, lang))}</strong>${colon(lang)}${escape(t(group.items, lang))}</p>`)
+    .join("");
   const education = RESUME.education.map((fact) => `<p>${markup(t(fact.body, lang))}</p>`).join("");
   return `<header class="head">`
     + `<h1>${escape(RESUME.name)}<svg viewBox="0 0 190 10" aria-hidden="true"><path class="pen" d="M2 6 C 50 2, 120 9, 186 3"/></svg></h1>`
@@ -79,13 +85,10 @@ export function cvBody(lang: Lang): string {
     + `<p class="available">${escape(t(RESUME.availability, lang))}.</p></header>`
     + section("profile", lang, `<p>${markup(t(RESUME.profile, lang))}</p>`)
     + section("experience", lang, roles(lang))
+    + section("projects", lang, projects(lang))
     + section("education", lang, education)
-    + section("skills", lang, `<p>${skills}.</p>`)
-    + section("languages", lang, `<p>${markup(t(RESUME.languages, lang))}</p>`)
-    + section("certification", lang, `<p>${markup(t(RESUME.certification, lang))}</p>`)
-    + section("interests", lang, `<p>${markup(t(RESUME.outside, lang))}</p>`)
-    + `<footer class="cart" aria-hidden="true"><div>${escape(RESUME.name)}</div><div>rev ${UPDATED["/about"]}</div>`
-    + `<div class="wide">${escape(t(HEADINGS.live, lang))}${colon(lang)}pierre.engineering/about</div></footer>`;
+    + section("skills", lang, skills)
+    + section("certification", lang, `<p>${markup(t(RESUME.languages, lang))}</p><p>${markup(t(RESUME.certification, lang))}</p>`);
 }
 
 /** SHA-256 of what one PDF is made of: its body, and the files that lay it out, line endings normalised. */

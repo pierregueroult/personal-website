@@ -46,8 +46,8 @@ describe("cvBody", () => {
   });
 
   test("uses the standard headings of each language", () => {
-    for (const heading of ["Experience", "Education", "Skills", "Languages", "Certification"]) expect(cvBody("en")).toContain(`<h2>${heading}</h2>`);
-    for (const heading of ["Expérience", "Formation", "Compétences", "Langues", "Certification"]) expect(cvBody("fr")).toContain(`<h2>${heading}</h2>`);
+    for (const heading of ["Summary", "Work Experience", "Projects", "Education", "Skills", "Languages and certifications"]) expect(cvBody("en")).toContain(`<h2>${heading}</h2>`);
+    for (const heading of ["Profil", "Expérience professionnelle", "Projets", "Formation", "Compétences", "Langues et certifications"]) expect(cvBody("fr")).toContain(`<h2>${heading}</h2>`);
   });
 
   test("puts the contact details in the body", () => {

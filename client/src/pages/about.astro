@@ -75,7 +75,8 @@ const schema = Astro.site ? [person(Astro.site)] : [];
             <div class="role__logo" aria-hidden="true">{role.logo}</div>
             <div class="role__body">
               <h3>{role.company}</h3>
-              <p class="role__where">{role.place.en}. {formatMonth(role.start, "en")}, {formatMonth(role.end, "en")}{role.duration && `, ${role.duration.en}`}</p>
+              <p class="role__where">{role.place.en}. {formatMonth(role.start, "en")}, {formatMonth(role.end, "en")}</p>
+              {role.context && <p set:html={role.context.en} />}
               {role.steps.length === 1 ? (
                 <Fragment>
                   <h4>{role.steps[0].title.en}</h4>
@@ -130,6 +131,7 @@ const schema = Astro.site ? [person(Astro.site)] : [];
       <h2 class="about-block__title" id="h-edu"><span>05</span>Education and more</h2>
       <dl class="facts">
         {RESUME.education.map((fact) => <div><dt>{fact.label.en}</dt><dd set:html={fact.body.en} /></div>)}
+        {RESUME.projects.map((project) => <div><dt>project</dt><dd><strong>{project.name}</strong>, {project.context.en}. <Fragment set:html={project.bullets.map((bullet) => bullet.en).join(" ")} /></dd></div>)}
         <div><dt>languages</dt><dd>{RESUME.languages.en}</dd></div>
         <div><dt>certification</dt><dd>{RESUME.certification.en}</dd></div>
         <div><dt>outside work</dt><dd>{RESUME.outside.en}</dd></div>

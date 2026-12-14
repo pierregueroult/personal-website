@@ -42,8 +42,12 @@ describe("RESUME", () => {
     }
   });
 
-  test("keeps the English of /about", () => {
-    expect(RESUME.roles[0].steps[0].bullets[0].en).toContain("more than 500 hotel websites since 2014");
+  test("has no template placeholder left in its text", () => {
+    for (const value of strings) expect(value).not.toContain("${");
+  });
+
+  test("never offers the international internship", () => {
+    for (const value of strings) expect(value).not.toMatch(/internship|stage à l'international/i);
   });
 });
 
@@ -51,7 +55,7 @@ describe("formatMonth", () => {
   test("writes months in each language", () => {
     expect(formatMonth("2025-09", "en")).toBe("Sep 2025");
     expect(formatMonth("2025-09", "fr")).toBe("sept. 2025");
-    expect(formatMonth("now", "en")).toBe("now");
+    expect(formatMonth("now", "en")).toBe("present");
     expect(formatMonth("now", "fr")).toBe("aujourd'hui");
   });
 });
