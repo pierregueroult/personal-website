@@ -28,7 +28,7 @@ export const UPDATED: Readonly<Record<string, string>> = {
   ...contentDates("notes"),
   ...contentDates("work"),
   ...contentDates("chapters", "off-the-desk"),
-  "/": "2026-12-11",
+  "/": "2026-12-14",
   "/about": "2026-12-11",
   "/colophon": "2026-12-14",
   "/contact": "2026-12-11",
