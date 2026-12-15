@@ -1,0 +1,195 @@
+---
+ref: A-01
+name: 2heaven
+what: Java linter that flags what a strict code review would flag
+short: Java linter for course labs
+year: 2026
+status: released
+tags: [java]
+problem: Our Java courses are graded on code quality, and I kept finding out what the teacher would flag only once the lab was graded.
+decision: Read the code through javac's own tree API, ship zero runtime dependencies, and lint the linter with itself in CI.
+result: On a two-person team project, one merge took lint findings from 151 to 51.
+role: Design, build and tests, solo
+stack: java 27 / javac tree api / maven
+dim: { label: Lint findings before and after one merge, before: "151", after: "51", ratio: .34, caption: "lint findings, two-person team project" }
+llms: Java linter, 37 rules, zero runtime dependency. One merge took a team project from 151 lint findings to 51.
+caseStudy:
+  title: "2heaven: a Java linter that reads code the way javac does"
+  pageTitle: 2heaven, a Java linter built on javac's tree API
+  description: How a student-built Java linter on javac's own tree API took a two-person team project from 151 lint findings to 51 in one merge.
+  dek: "My Java courses grade the code, not just the output. I wanted to see what the teacher would flag before handing a lab in, so I wrote a linter that reads Java with the compiler's own eyes, and ran it on itself from the first week."
+  published: 2026-12-15
+  updated: 2026-12-15
+  meta:
+    - { term: role, detail: "Design, build and tests, solo" }
+    - { term: timeline, detail: "5 weeks, Nov to Dec 2026" }
+    - { term: stack, detail: "Java 27, javac tree API, Maven" }
+    - { term: status, detail: "v0.4.0, Apache-2.0" }
+  headline: { value: "51", count: 51, caption: "lint findings, was 151", dimCaption: "two-person team project, one merge" }
+  language: Java
+  platform: JVM
+---
+
+import Architecture from "../../components/note/Architecture.astro";
+import Code from "../../components/note/Code.astro";
+import Sidenote from "../../components/note/Sidenote.astro";
+import Verdict from "../../components/note/Verdict.astro";
+
+## The problem
+
+The Java courses at ESIEE Paris care about how code is written as much as what it does. Part of them is taught by Rémi Forax, a Java Champion who works on OpenJDK, and the labs show it: a class that could be final should be, a constructor should only set its fields, a `long` should not be boxed for no reason.
+
+None of that fails a build. I found out about it when the lab came back graded. So I wrote [2heaven](https://github.com/pierregueroult/2heaven): a linter that flags what a strict reviewer would, before the teacher does. It is written for students and junior developers in the same spot, who want code that holds up in front of a reviewer, a teacher or a recruiter.
+
+## Constraints
+
+- **A school project first.** The point was to learn, so I kept the help from language models small on purpose.
+- **Zero runtime dependencies.** The jar runs with the JDK and nothing else, the only dependency in the build is JUnit, for the tests.
+- **Java 27,** with what comes with it: records, sealed types, pattern matching.
+- **Two ways in:** a command-line jar for CI, with findings as GitHub annotations, and a library for anyone who wants the rules in their own tool.
+
+## Architecture
+
+The linter hands each file to its own virtual thread. javac's parser turns it into a syntax tree, and 37 stateless rules walk that tree. Three of them need more than syntax: they ask for a second pass, where javac works out the type of every expression it can.
+
+<Architecture
+  fig={1}
+  label="Architecture: the command-line jar or the library calls the linter, which parses each file with javac, runs 37 rules on the tree, sends three of them through a type attribution pass, and prints the findings"
+  caption="how a file goes through 2heaven"
+  width={900}
+  height={390}
+  zones={[{ label: "javac, from the JDK", at: [480, 40], size: [220, 230] }]}
+  boxes={[
+    { id: "cli", label: "2heaven.jar", sub: "command line, in CI", at: [30, 90] },
+    { id: "lib", label: "Linter API", sub: "as a library", at: [30, 170] },
+    { id: "linter", label: "linter", sub: "files in parallel", at: [260, 100], size: [180, 120] },
+    { id: "parser", label: "parser", sub: "syntax tree", at: [510, 90] },
+    { id: "types", label: "type attribution", sub: "for 3 of the rules", at: [510, 180], hot: true },
+    { id: "rules", label: "37 rules", sub: "stateless", at: [740, 110], size: [140, 120] },
+    { id: "out", label: "findings", sub: "text or GitHub", at: [740, 290], size: [140, 64] },
+  ]}
+  links={[
+    { from: "cli", to: "linter" },
+    { from: "lib", to: "linter" },
+    { from: "linter", to: "parser", text: "parse" },
+    { from: "parser", to: "rules", text: "tree" },
+    { from: "rules", to: "types", hot: true },
+    { from: "rules", to: "out" },
+  ]}
+  notes={[{ text: ["a type it cannot resolve", "is skipped, not guessed"], at: [300, 330], to: "types" }]}
+/>
+
+## The key decision
+
+I could have built on JavaParser or written PMD rules. I went with javac's own tree API, the one the compiler exposes in `com.sun.source`. It reads Java exactly the way the compiler does, new syntax included, and it can tell a rule what type an expression has. It also costs nothing to ship, since every JDK already has it.
+
+| option | same parser as the compiler | types available | no dependency to ship |
+| --- | --- | --- | --- |
+| javac tree API | <Verdict yes>yes</Verdict> | <Verdict yes>yes, second pass</Verdict> | <Verdict yes>in the JDK</Verdict> |
+| JavaParser | <Verdict no>its own grammar</Verdict> | <Verdict no>with an extra library</Verdict> | <Verdict no>a jar to ship</Verdict> |
+| PMD rules | <Verdict no>its own grammar</Verdict> | <Verdict yes>partly</Verdict> | <Verdict no>the whole tool</Verdict> |
+
+The price is an API with thin documentation, and a second compiler pass for the rules that need types.
+
+## The rule I like best
+
+`no-reference-identity-comparison` catches the first mistake a Java course warns about: `s == "toto"` compares two references, not two strings. It is an error, not a warning, and it looks trivial. It is not, because a syntax tree does not know what `s` is. `a == b` is fine on two `int`s, on two enum constants, on two `Class` objects, and wrong on two `String`s. Only types can tell them apart, so the rule runs in the second pass.
+
+<Sidenote>The `s == "toto"` example is the course's own, from the slides on predefined objects. The rule's Javadoc cites them.</Sidenote>
+
+<Architecture
+  fig={2}
+  label="The same expression a == b gives the same syntax tree every time, but the verdict depends on the types javac finds: fine for int, enum and Class, an error for String, skipped when the type is not resolved"
+  caption="one tree, five verdicts, decided by the types"
+  width={900}
+  height={476}
+  zones={[
+    { label: "what the parser sees", at: [20, 20], size: [230, 436] },
+    { label: "what javac knows", at: [300, 20], size: [270, 436] },
+    { label: "what the rule says", at: [620, 20], size: [260, 436] },
+  ]}
+  boxes={[
+    { id: "src", label: "a == b", sub: "the same tree", at: [40, 60], size: [190, 376] },
+    { id: "t0", label: "int == int", sub: "primitives: values", at: [320, 60], size: [230, 64] },
+    { id: "v0", label: "fine", at: [640, 60], size: [220, 64] },
+    { id: "t1", label: "enum == enum", sub: "one object per constant", at: [320, 138], size: [230, 64] },
+    { id: "v1", label: "fine", at: [640, 138], size: [220, 64] },
+    { id: "t2", label: "Class == Class", sub: "one object per class", at: [320, 216], size: [230, 64] },
+    { id: "v2", label: "fine", at: [640, 216], size: [220, 64] },
+    { id: "t3", label: "String == String", sub: "two references", at: [320, 294], size: [230, 64] },
+    { id: "v3", label: "error", sub: "use equals()", at: [640, 294], size: [220, 64], hot: true },
+    { id: "t4", label: "? == ?", sub: "type not resolved", at: [320, 372], size: [230, 64] },
+    { id: "v4", label: "skipped", sub: "no guess", at: [640, 372], size: [220, 64] },
+  ]}
+  links={[
+    { from: "src", to: "t0" },
+    { from: "t0", to: "v0" },
+    { from: "src", to: "t1" },
+    { from: "t1", to: "v1" },
+    { from: "src", to: "t2" },
+    { from: "t2", to: "v2" },
+    { from: "src", to: "t3" },
+    { from: "t3", to: "v3", hot: true },
+    { from: "src", to: "t4" },
+    { from: "t4", to: "v4" },
+  ]}
+/>
+
+<Code file="rule/NoReferenceIdentityComparisonRule.java">
+
+```java
+private boolean isReferenceType(TypeMirror type) {
+    if (type == null) {
+        return false; // the null literal: a null check is fine
+    }
+    var kind = type.getKind();
+    if (PRIMITIVE_KINDS.contains(kind) || kind == TypeKind.VOID
+            || kind == TypeKind.NONE || kind == TypeKind.ERROR
+            || kind == TypeKind.TYPEVAR) {
+        return false;
+    }
+    if (kind == TypeKind.DECLARED && type instanceof DeclaredType declared) {
+        var element = declared.asElement();
+        if (element.getKind() == ElementKind.ENUM
+                || element instanceof TypeElement typeElement
+                && typeElement.getQualifiedName().contentEquals("java.lang.Class")) {
+            return false; // enums and Class objects have identity semantics
+        }
+    }
+    return kind == TypeKind.DECLARED || kind == TypeKind.ARRAY;
+}
+```
+
+</Code>
+
+<Sidenote>ERROR is javac's word for "I could not resolve this type": skipped, never guessed.</Sidenote>
+
+Both sides of `==` or `!=` must be references for the rule to fire. Primitives, enums, `Class`, type variables and anything javac could not resolve are left alone, so a missing library on the path costs findings, not false alarms.
+
+## Results
+
+The test that mattered was a two-person team project, a Micronaut server of about six thousand lines. We merged a branch named after the linter, fixing what it reported across 74 files.
+
+| on the team project | before the merge | after |
+| --- | --- | --- |
+| lint findings | 151 | <Verdict yes>51</Verdict> |
+| of which errors | 7 | <Verdict yes>4</Verdict> |
+
+Both counts come from running v0.4.0 on the commits before and after the merge. A second, smaller pass a week later fixed a few more. On my two lab repositories as they stand, it reports 89 findings on 68 files and 54 on 32. And 2heaven lints its own sources in CI, with zero findings: every rule I added had to pass on the code that runs it.
+
+## Where it is wrong
+
+Two kinds of finding in that project are not mistakes.
+
+- **A deliberate identity check.** One class compares itself to the object a field points back to, with `!=`. Identity is exactly what the code means there, and the rule still flags it as an error. The way out today is `@SuppressWarnings("2heaven:no-reference-identity-comparison")` on the method.
+- **Classes that cannot be final.** Most of the 51 left are `prefer-final-class` on Micronaut and Hibernate classes. Those frameworks build proxies by extending the class, so making it final would break them. The rule does not know about frameworks yet.
+
+<Sidenote>Hibernate loads an entity lazily through a subclass it generates at run time. A final class cannot have one.</Sidenote>
+
+## Where agents helped
+
+I used Mistral Large 4, which is not very clever, to rough out the work. I kept every implementation under my control and wrote all the tests myself. The self-lint was the guard: if generated code broke a rule of the project, CI said so.
+
+## What I'd change
+
+I would leave the language model out entirely. Looking for the problems myself was part of the fun, and lab deadlines made me speed through some of it. Next on the list are the two false positives above: knowing when identity is the point, and leaving framework classes alone.
