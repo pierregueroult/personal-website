@@ -5,6 +5,7 @@ import { render } from "astro:content";
 import Sheet from "../../layouts/Sheet.astro";
 import Cartouche from "../../components/Cartouche.astro";
 import Dim from "../../components/Dim.astro";
+import Runs from "../../components/Runs.astro";
 import Table from "../../components/note/Table.astro";
 import { techArticle } from "../../lib/schema";
 import { hasCaseStudy, projectHref, projects, type Project } from "../../lib/work";
@@ -55,6 +56,7 @@ const schema = Astro.site ? [techArticle(Astro.site, { slug: project.id, name: d
         <Dim {...data.dim} caption={study.headline.dimCaption} />
       </section>
     )}
+    {study.runs && <Runs {...study.runs}>{data.dim && <Dim {...data.dim} caption={study.runs.dimCaption} />}</Runs>}
 
     <div class="doc__body prose">
       {sections.length > 2 && (

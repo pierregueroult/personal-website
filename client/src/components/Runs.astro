@@ -1,0 +1,20 @@
+---
+// A fault told run by run: one cell per run, filled once it finished, hollow while it is stuck.
+interface Row { label: string; done: number; caption: string }
+interface Props { command: string; comment: string; total: number; rows: Row[] }
+const { command, comment, total, rows } = Astro.props;
+const cells = Array.from({ length: total }, (_, i) => i);
+---
+<section class="runs" aria-label="Headline result">
+  <p class="runs__cmd"><span aria-hidden="true">$ </span>{command} <span class="runs__comment"># {comment}</span></p>
+  {rows.map((row) => (
+    <figure class="runs__row">
+      <figcaption class="runs__label">{row.label}</figcaption>
+      <div class="runs__grid" role="img" aria-label={`${row.done} of ${total} runs finished`}>
+        {cells.map((i) => <i class={i < row.done ? undefined : "x"} />)}
+      </div>
+      <p class="runs__count"><strong>{row.done} of {total}</strong>{row.caption}</p>
+    </figure>
+  ))}
+  <slot />
+</section>
