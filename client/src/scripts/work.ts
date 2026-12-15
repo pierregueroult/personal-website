@@ -51,9 +51,13 @@ import { Flip } from "gsap/Flip";
   // ------------------------------------------------------------------ filter
   const buttons = [...document.querySelectorAll<HTMLElement>("[data-filter]")];
   const shown = document.querySelector("[data-shown]");
+  const chest = document.querySelector<HTMLElement>(".chest");
   function applyFilter(tag: string | undefined): void {
     buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.filter === tag)));
     const animate = motionOk();
+    // the chest's height follows the drawers instead of jumping in one frame
+    const from = chest?.getBoundingClientRect().height ?? 0;
+    if (chest) gsap.killTweensOf(chest);
     const state = animate ? Flip.getState(drawers) : null;
     let count = 0;
     drawers.forEach((drawer) => {
@@ -63,6 +67,11 @@ import { Flip } from "gsap/Flip";
     });
     if (shown) shown.textContent = String(count);
     if (!state) return;
+    if (chest) {
+      gsap.set(chest, { clearProps: "height,overflow" });
+      const to = chest.getBoundingClientRect().height;
+      gsap.fromTo(chest, { height: from, overflow: "hidden" }, { height: to, duration: 0.5, ease: "power2.inOut", clearProps: "height,overflow" });
+    }
     Flip.from(state, {
       duration: 0.5, ease: "power2.inOut", absolute: true, clearProps: "transform",
       onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.4, clearProps: "transform,opacity,visibility" }),
