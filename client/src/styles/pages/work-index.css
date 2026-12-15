@@ -9,6 +9,7 @@
 .chest-filter button:last-child { border-right: 0; }
 .chest-filter button:hover { color: var(--ink); }
 .chest-filter button[aria-pressed="true"] { background: var(--pen); color: var(--mat-deep); }
+@media (forced-colors: active) { .chest-filter button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 .chest-count { margin: 0; font: 13px var(--mono); color: var(--soft); }
 .chest { position: relative; display: grid; gap: 6px; padding: 10px; background: #0f2a1f; border: 1.5px solid var(--ruler); box-shadow: inset 0 8px 20px #0007; }
 .flat { position: relative; background: var(--mat-deep); border: 1px solid var(--major); transition: transform .35s cubic-bezier(.3, .7, .2, 1), border-color .25s, box-shadow .35s; }
