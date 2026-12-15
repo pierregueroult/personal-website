@@ -56,7 +56,7 @@ const schema = Astro.site ? [techArticle(Astro.site, { slug: project.id, name: d
         <Dim {...data.dim} caption={study.headline.dimCaption} />
       </section>
     )}
-    {study.runs && <Runs {...study.runs}>{data.dim && <Dim {...data.dim} caption={study.runs.dimCaption} />}</Runs>}
+    {study.runs && <Runs {...study.runs} />}
 
     <div class="doc__body prose">
       {sections.length > 2 && (

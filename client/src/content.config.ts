@@ -98,8 +98,6 @@ const work = defineCollection({
             command: z.string().max(40),
             /** Shown after the command, as a shell comment. */
             comment: z.string().max(40),
-            /** The dim bars under the grids. */
-            dimCaption: z.string().max(80),
             total: z.number().int().min(1).max(400),
             rows: z.array(z.object({ label: z.string().max(24), done: z.number().int().min(0), caption: z.string().max(60) })).min(1).max(3),
           })

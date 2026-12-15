@@ -9,7 +9,6 @@
 .runs__comment { white-space: nowrap; }
 .runs__row { margin: 0; display: grid; gap: 10px; }
 @media (min-width: 900px) { .runs__row { grid-template-columns: minmax(0, 760px) 1fr; align-items: end; column-gap: 32px; } .runs__label { grid-column: 1 / -1; } }
-.runs .dim { max-width: 760px; }
 .runs__label { font: 12px var(--mono); color: var(--soft); }
 .runs__grid { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; }
 @media (min-width: 600px) { .runs__grid { grid-template-columns: repeat(50, 1fr); } }
