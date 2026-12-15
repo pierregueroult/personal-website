@@ -58,7 +58,7 @@ const top = HEADLINERS[0];
   <div class="fest__days">
     {DAYS.map((day, i) => (
       <section class="fest__day">
-        <h3>day {i + 1}<span>{day.year}</span></h3>
+        <h2>day {i + 1}<span>{day.year}</span></h2>
         <p class="fest__day-facts">{n(day.songs)} songs, {n(Math.round(day.minutes / 60))} h</p>
         <ol>
           {day.artists.slice(0, 6).map((artist, j) => <li class:list={{ "is-top": j === 0 }}>{artist.name}<sup>{artist.songs}</sup></li>)}

@@ -5,3 +5,4 @@ import "./palette";
 import "./legend";
 import "./markup";
 import "./motion";
+import "./scrollers";
