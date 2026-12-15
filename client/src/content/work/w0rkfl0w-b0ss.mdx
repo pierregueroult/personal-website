@@ -1,0 +1,233 @@
+---
+ref: A-02
+name: w0rkfl0w-b0ss
+what: A self-hosted World for the Workflow SDK, on PostgreSQL and pg-boss
+short: Workflow SDK World on pg-boss
+year: 2026
+status: released
+tags: [typescript, postgres]
+problem: The Workflow SDK's own PostgreSQL World calls itself a reference implementation, and a worker killed mid-run left a quarter of its runs unfinished.
+decision: Keep the upstream storage as a copy, rewrite only the queue on pg-boss, and measure every claim against the official World.
+result: Killing a worker mid-load leaves no run unfinished, with a thirteenth of the official World's idle transactions.
+role: Design, build and benchmarks, solo
+stack: typescript / postgresql / pg-boss
+dim: { label: "Idle transactions per second, official World against this one", before: "101.5", after: "7.7", ratio: .08, caption: "transactions per second at idle" }
+llms: Workflow SDK World on PostgreSQL and pg-boss, on npm. A killed worker leaves no run unfinished; the official World left about 50 of 200.
+caseStudy:
+  title: "w0rkfl0w-b0ss: durable workflows on a queue I could trust"
+  pageTitle: w0rkfl0w-b0ss, a Workflow SDK World on PostgreSQL and pg-boss
+  description: How I rebuilt the queue of the Workflow SDK's PostgreSQL World on pg-boss, and measured it against the official one, crash by crash.
+  dek: "A workflow engine promises that a run survives a crash. I wanted to see that promise kept on plain PostgreSQL, so I rebuilt the one part of the official World I did not trust, the queue, and measured both until the numbers, mine included, stopped surprising me."
+  published: 2026-12-15
+  updated: 2026-12-15
+  meta:
+    - { term: role, detail: "Design, build and benchmarks, solo" }
+    - { term: timeline, detail: "1 week, Dec 2026" }
+    - { term: stack, detail: "TypeScript, PostgreSQL, pg-boss" }
+    - { term: status, detail: "v0.2.0 on npm, Apache-2.0" }
+  runs:
+    command: kill -9 worker-1
+    comment: 200 runs in flight
+    total: 200
+    rows:
+      - { label: w0rkfl0w-b0ss, done: 200, caption: "finish, three rounds out of three" }
+      - { label: official World 5.7.0, done: 150, caption: "finish at worst; the rest stuck behind a 4 h lock" }
+  language: TypeScript
+  platform: Node.js
+---
+
+import Architecture from "../../components/note/Architecture.astro";
+import Code from "../../components/note/Code.astro";
+import Sequence from "../../components/note/Sequence.astro";
+import Sidenote from "../../components/note/Sidenote.astro";
+import Verdict from "../../components/note/Verdict.astro";
+
+## The problem
+
+The [Workflow SDK](https://workflow-sdk.dev) turns an async function into a durable workflow: mark it `"use workflow"`, mark its steps `"use step"`, and a run picks up where it stopped after a crash, a deploy or a week-long `sleep()`. Where runs and their queue live is a separate piece, a World, and the SDK ships three: one for local development, one for its own cloud, and one on PostgreSQL for everyone else.
+
+I came across the SDK at the agency where I work, while a conversational assistant was being rebuilt. The project went another way, but the idea stayed with me. The agency already runs pg-boss, a job queue on PostgreSQL, on other projects, and I wanted to understand both properly. So on my own time I read the PostgreSQL World closely. Its README calls it a reference implementation, not tuned for scale, speed or security, and the code agrees: the route that receives queue messages takes no authentication, and a worker that dies keeps its jobs locked for four hours by default. It even used pg-boss once, and moved to Graphile Worker; the only reason on record is polling latency, while the incidents of that time came from acknowledging jobs before running them.
+
+So I built [w0rkfl0w-b0ss](https://github.com/pierregueroult/w0rkfl0w-b0ss), published on npm as `workflow-world-pgboss`: the same World, with a queue I could reason about.
+
+## Constraints
+
+- **PostgreSQL and nothing else.** No Redis, no cloud service: what an agency can host next to an app it already runs.
+- **Secure by default.** Every delivery to the app carries a queue key kept in PostgreSQL, and a replayed one is refused.
+- **Guarantees proven, not stated.** Each line of the guarantees document names the test that holds it, and a benchmark runs both Worlds through the same faults.
+- **A copy that stays a copy.** Storage is taken from upstream as is, with three documented differences and a script that shows them, so each SDK release can be pulled in.
+
+## Architecture
+
+The app talks to the SDK as usual. Under it, storage and streams are the upstream code; the queue is new, on pg-boss, in its own schema. A worker claims a job, posts it to the app over loopback with the queue key, and settles the job only once the app has answered. Every settle is fenced by its attempt, so a worker that lost its claim cannot settle someone else's.
+
+<Architecture
+  fig={1}
+  label="Architecture: the app calls the Workflow SDK, which uses a World made of the upstream storage copy and a queue rewritten on pg-boss; both live in PostgreSQL, in separate schemas; pg-boss workers deliver each job back to the app over loopback with a queue key"
+  caption="what talks to what in w0rkfl0w-b0ss"
+  width={900}
+  height={470}
+  zones={[{ label: "the World", at: [320, 130], size: [290, 255] }]}
+  boxes={[
+    { id: "app", label: "your app", sub: "\"use workflow\"", at: [30, 40] },
+    { id: "sdk", label: "Workflow SDK", sub: "5.11, spec 11", at: [30, 170], size: [180, 190] },
+    { id: "queue", label: "queue on pg-boss", sub: "fenced settles", at: [350, 290], size: [230, 70], hot: true },
+    { id: "storage", label: "storage", sub: "copied from upstream", at: [350, 175], size: [230, 70] },
+    { id: "pg", label: "PostgreSQL", sub: "two schemas", at: [690, 220], size: [180, 100] },
+  ]}
+  links={[
+    { from: "app", to: "sdk" },
+    { from: "sdk", to: "queue", text: "enqueue", offset: -14 },
+    { from: "queue", to: "sdk", text: "loopback + key", hot: true, offset: 14 },
+    { from: "sdk", to: "storage", text: "runs, events" },
+    { from: "queue", to: "pg", hot: true },
+    { from: "storage", to: "pg" },
+  ]}
+  notes={[{ text: ["settled only after", "the app answers"], at: [380, 425], to: "queue" }]}
+/>
+
+## The key decision
+
+Three ways were open. Wrapping the official World would have tied me to internals that change every release. Rewriting everything would have meant redoing storage that already works. I copied storage and rewrote only the queue, which is where the trouble was.
+
+| option | storage already proven | queue I can reason about | follows upstream releases |
+| --- | --- | --- | --- |
+| copy storage, new queue on pg-boss | <Verdict yes>yes, a copy</Verdict> | <Verdict yes>yes</Verdict> | <Verdict yes>diff script, 3 differences</Verdict> |
+| wrap the official World | <Verdict yes>yes</Verdict> | <Verdict no>Graphile, as is</Verdict> | <Verdict no>breaks on internals</Verdict> |
+| rewrite everything | <Verdict no>redo it</Verdict> | <Verdict yes>yes</Verdict> | <Verdict no>a fork</Verdict> |
+
+pg-boss was not picked for speed. It was picked because it is common in Node and PostgreSQL stacks, and because version 12 has what the queue needs: a policy that keeps one job per key, fenced completion, groups that run one job at a time per run, and LISTEN/NOTIFY instead of polling alone.
+
+<Sidenote>One surprise on the way: an upstream migration drops a schema named `pgboss`. The copy neutralizes it, and the World refuses that schema name.</Sidenote>
+
+## Measured, not promised
+
+A benchmark starts both Worlds on the same machine and PostgreSQL 17, then runs eleven scenarios, three rounds each. Below is the full profile on the code released as v0.2.0, against `@workflow/world-postgres` 5.7.0. Other applications were running meanwhile, so absolute numbers carry that noise.
+
+| scenario | w0rkfl0w-b0ss | official World |
+| --- | --- | --- |
+| idle, transactions per second | <Verdict yes>7.7</Verdict> | 101.5 |
+| idle, connections | <Verdict yes>6</Verdict> | 11 |
+| throughput, runs per second | 40.6 | 41.7 |
+| resume after `sleep()`, p95 | <Verdict yes>49 ms</Verdict> | 74 ms |
+| start a run, p50 | <Verdict yes>106 ms</Verdict> | 133 ms |
+| a worker killed mid-load | <Verdict yes>200 of 200 runs finish</Verdict> | <Verdict no>150 to 153 of 200</Verdict> |
+| PostgreSQL restarted mid-load | <Verdict yes>200 of 200</Verdict> | <Verdict yes>200 of 200</Verdict> |
+
+Throughput is a tie, and the ranges of the three rounds overlap, so I claim nothing there. The crash row is the one that matters. Two servers share 200 runs, one gets a `SIGKILL`, and each World has three minutes to finish everything. The official World leaves a quarter of the runs waiting on jobs the dead worker still holds: not lost, but stuck until the lock expires, four hours later by default.
+
+## The benchmark proved me wrong
+
+The first full run of the restart scenario said all 200 runs finished, and still marked the round incomplete. Ten seconds after the last run, four or five jobs out of 200 were still `active`.
+
+A settle cut by the restart was reported and dropped. The job kept its claim until the claim expired, and then pg-boss delivered it again, to a run that was already done. Nothing was lost, but a guarantee I had written down was false at that size, and version 0.1.0, already on npm, had the same flaw.
+
+<Sequence
+  fig={2}
+  label="Sequence: a worker finishes a job and sends the settle; PostgreSQL restarts and the settle is cut; before the fix the job stays active until its claim expires, after the fix the worker retries the settle, which is fenced, and the job completes"
+  caption="a settle cut by a restart, and the retry that fixed it"
+  actors={["worker", "PostgreSQL"]}
+  steps={[
+    { from: "worker", to: "PostgreSQL", text: "complete job 42, attempt 1" },
+    { from: "PostgreSQL", to: "worker", text: "connection lost", kind: "lost" },
+    "gap",
+    { from: "worker", to: "PostgreSQL", text: "complete job 42, attempt 1, again", kind: "hot" },
+    { from: "PostgreSQL", to: "worker", text: "done, or 0 rows if it had committed" },
+  ]}
+  note={{ text: "the fence makes a repeat harmless", step: 2 }}
+/>
+
+The fix retries the settle while the connection is down, for at most one heartbeat. Repeating it is safe because pg-boss matches a settle on the job being `active` at that exact attempt: if the first try had in fact committed, the second touches no row. I wrote three tests that restart a real PostgreSQL in the middle of a settle, saw them fail, then fixed the code. Three rounds later the restart scenario is a tie with the official World, and no job is left behind. That is version 0.2.0.
+
+## The semaphore from my concurrency course
+
+Locks were the thread of my concurrency course this year, "Concurrence E4" at ESIEE Paris. In the sixth lab we built a semaphore with a `ReentrantLock` and a `Condition`. Mine:
+
+<Code file="Semaphore.java">
+
+```java
+public void acquire() throws InterruptedException {
+  lock.lock();
+  try {
+    while (count == 0) condition.await();
+    count--;
+  } finally {
+    lock.unlock();
+  }
+}
+
+public void release() {
+  lock.lock();
+  try {
+    count++;
+    condition.signal();
+  } finally {
+    lock.unlock();
+  }
+}
+```
+
+</Code>
+
+SDK 5.11 brought `experimental_lock()`, and w0rkfl0w-b0ss supports it since 0.2.0. It is the same semaphore, keyed by a string, held across processes and machines:
+
+<Code file="examples/distributed/workflows/reserve-stock.ts">
+
+```ts
+export async function reserveStock(order: Order) {
+  "use workflow";
+
+  const slot = await experimental_lock("stock", { concurrency: 1, lease: "5m" });
+  try {
+    return await takeFromStock(order);
+  } finally {
+    await slot.release();
+  }
+}
+```
+
+</Code>
+
+When a holder releases, the next run in line gets a wake message at once. When the holder is killed, nothing is sent: the line only moves because every waiter also keeps a timer of its own.
+
+<Sequence
+  fig={3}
+  label="Sequence: worker A takes the stock lock with token 1, worker B waits in line; A is killed before its release is sent; B's backstop timer fires, the lease has run out, and B gets the lock with token 2"
+  caption="a holder killed mid-lock, and the lease that frees the slot"
+  actors={["worker A", "PostgreSQL", "worker B"]}
+  steps={[
+    { from: "worker A", to: "PostgreSQL", text: "lock stock" },
+    { from: "PostgreSQL", to: "worker A", text: "held, token 1" },
+    { from: "worker B", to: "PostgreSQL", text: "lock stock: wait in line" },
+    { from: "worker A", to: "PostgreSQL", text: "release, never sent", kind: "lost" },
+    "gap",
+    { from: "PostgreSQL", to: "worker B", text: "backstop timer, past the lease" },
+    { from: "worker B", to: "PostgreSQL", text: "lock stock, again" },
+    { from: "PostgreSQL", to: "worker B", text: "lease ran out: held, token 2", kind: "hot" },
+  ]}
+  note={{ text: "the lease is the finally", step: 6 }}
+/>
+
+What the course taught still holds, but each rule changes shape once the threads become workers that can die:
+
+| in the JVM | across workers |
+| --- | --- |
+| `unlock()` always in a `finally` | the `finally` may never run: the process can be killed. A lease frees the slot after five minutes here |
+| a fair lock lets the longest waiter in | the lock is first come, first served: the wait list is rows in PostgreSQL |
+| `while (count == 0) await()`, against spurious wake-ups | messages arrive at least once: a woken run reads its lock state again |
+| `tryLock()` | no such call: racing the lock against a `sleep()` works, but the request keeps its place in line |
+| a waiting thread holds a thread | a waiting run holds nothing: it is suspended, like a `sleep()` |
+
+The example's smoke test starts four reservations of the same stock across two workers and checks that no two holds overlap. Each holder also gets a fencing token, a number that only goes up: what a resource can check to turn away a holder whose lease already ran out.
+
+<Sidenote>The course's own words: "il faut obligatoirement utiliser un bloc try/finally". A lease is the finally a dead process cannot run.</Sidenote>
+
+## Where agents helped
+
+An agent did the archaeology. It read the history of the official World, its issues and the pg-boss changes since it was dropped, and that audit is why rebuilding it made sense, and why the queue was the part to rewrite. For the 0.2.0 upgrade, an agent did most of the work from a brief I wrote: the version bump, the port of the upstream lock tests, the new examples. I decided each step, read every lot, and ran three audits on each commit, for bugs, security and performance. The benchmark caught what all of that had not.
+
+## What I'd change
+
+- **Idle cost went up.** It was 5.1 transactions per second on 0.1.0 and 7.7 now. No change in 0.2.0 explains it, and I have not isolated the cause.
+- **Loopback only.** A worker delivers to its own app, so workers have to run the app's image. Delivering to another service would need another way to share the key.
+- **A proper load test.** The benchmark runs on a laptop with other work going on. A clean machine, and more than three rounds, would settle the rows that are ties today.

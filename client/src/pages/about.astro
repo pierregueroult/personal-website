@@ -50,7 +50,7 @@ const schema = Astro.site ? [person(Astro.site)] : [];
       <dl class="profile__stats">
         <div><dt>years shipping</dt><dd data-count="3">3</dd></div>
         <div><dt>{plural(SHIPPED.apps, "app")} in production</dt><dd data-count={SHIPPED.apps}>{SHIPPED.apps}</dd></div>
-        <div><dt>{plural(SHIPPED.tools, "open-source tool")}</dt><dd data-count={SHIPPED.tools}>{SHIPPED.tools}</dd></div>
+        <div><dt><a href="/work">{plural(SHIPPED.tools, "open-source tool")}</a></dt><dd data-count={SHIPPED.tools}>{SHIPPED.tools}</dd></div>
         <div><dt>Livie conversations, {LIVIE.month}</dt><dd data-count={LIVIE.conversations}>{LIVIE.conversations.toLocaleString("en-US")}</dd></div>
       </dl>
     </section>

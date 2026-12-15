@@ -30,6 +30,8 @@ interface Result extends Score {
   const ENTRIES: Entry[] = [
     { group: "pages", title: "Cover", hint: "sheet 01", href: "", keys: "home start" },
     { group: "pages", title: "Work, the plan chest", hint: "register", href: "work", keys: "projects portfolio case studies" },
+    { group: "pages", title: "2heaven, a Java linter", hint: "A-01", href: "work/2heaven", keys: "java linter javac lint open source" },
+    { group: "pages", title: "w0rkfl0w-b0ss, a Workflow SDK World", hint: "A-02", href: "work/w0rkfl0w-b0ss", keys: "workflow sdk pg-boss postgres queue durable lock typescript open source" },
     { group: "pages", title: "How I work with agents", hint: "sheet 03", href: "#method", keys: "method process ai" },
     { group: "pages", title: "About and résumé", hint: "record", href: "about", keys: "cv resume experience linkedin career" },
     { group: "pages", title: "All notes", hint: "index", href: "notes", keys: "blog articles writing" },

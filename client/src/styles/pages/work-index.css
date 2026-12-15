@@ -1,5 +1,6 @@
 /* Rules only the work/index page uses, split out of global.css. */
 .status--retired .status__icon, .status--large .status__icon { border: 2px solid var(--soft); }
+.status--released .status__icon { border-radius: 2px; background: var(--pen); }
 .doc--work .doc__title { font-size: clamp(72px, 13vw, 200px); }
 .chest-wrap { position: relative; margin-top: 72px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); max-width: 1100px; }
 .chest-tools { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }

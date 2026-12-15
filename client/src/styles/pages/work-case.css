@@ -1,5 +1,19 @@
 /* Rules only case studies (work/[slug].astro) use, split out of global.css. */
-.result { margin: 72px 0 24px; display: grid; gap: 32px; grid-template-columns: 1fr; max-width: 1100px; }
+.result { margin: 72px 0 0; display: grid; gap: 32px; grid-template-columns: 1fr; max-width: 1100px; }
 @media (min-width: 900px) { .result { grid-template-columns: auto 1fr; align-items: center; gap: 64px; } }
-.result__num { font: 500 clamp(64px, 10vw, 160px)/0.9 var(--sans); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.result__num { margin: 0; font: 500 clamp(64px, 10vw, 160px)/0.9 var(--sans); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .result__num small { display: block; margin-top: 12px; font: 13px var(--mono); letter-spacing: 0; color: var(--soft); }
+.runs { margin: 72px 0 0; display: grid; gap: 28px; max-width: 1100px; }
+.runs__cmd { margin: 0; font: 500 clamp(24px, 3.4vw, 40px)/1.2 var(--mono); letter-spacing: -0.03em; }
+.runs__cmd span { color: var(--soft); }
+.runs__comment { white-space: nowrap; }
+.runs__row { margin: 0; display: grid; gap: 10px; }
+@media (min-width: 900px) { .runs__row { grid-template-columns: minmax(0, 760px) 1fr; align-items: end; column-gap: 32px; } .runs__label { grid-column: 1 / -1; } }
+.runs__label { font: 12px var(--mono); color: var(--soft); }
+.runs__grid { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; }
+@media (min-width: 600px) { .runs__grid { grid-template-columns: repeat(50, 1fr); } }
+.runs__grid i { aspect-ratio: 1; border-radius: 1px; background: var(--ink); }
+.runs__grid .x { background: none; box-shadow: inset 0 0 0 1px var(--warn); }
+.runs__count { margin: 0; font: 13px var(--mono); color: var(--soft); }
+.runs__count strong { display: block; font: 500 40px/1 var(--sans); letter-spacing: -0.04em; color: var(--ink); }
+@media (forced-colors: active) { .runs__grid i { background: CanvasText; } .runs__grid .x { background: none; box-shadow: inset 0 0 0 1px CanvasText; } }

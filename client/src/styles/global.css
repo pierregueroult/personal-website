@@ -292,6 +292,8 @@ main { padding-left: var(--ruler-size); }
   .doc__body > .toc { grid-column: 1; grid-row: 1 / span 60; }
 }
 .prose h2 { margin: 72px 0 16px; font-weight: 500; font-size: 32px; letter-spacing: -0.03em; line-height: 1.15; }
+/* The body already starts 96px down: its first heading adds no gap of its own. */
+.doc__body > h2:first-child, .doc__body > .toc + h2 { margin-top: 0; }
 .prose h3 { margin: 40px 0 8px; font-weight: 500; font-size: 21px; }
 .prose p, .prose li { color: var(--line); font-size: 18px; line-height: 1.7; }
 .prose p { margin: 0 0 20px; }
@@ -351,7 +353,7 @@ main { padding-left: var(--ruler-size); }
 .next span { font: 13px var(--mono); color: var(--soft); }
 
 /* reading progress drawn on the top ruler */
-.ruler__progress { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--pen); transform: scaleX(0); transform-origin: 0 50%; }
+.ruler__progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--pen); transform: scaleX(0); transform-origin: 0 50%; }
 @media (max-width: 699px) {
   .diagram { overflow-x: auto; }
   .diagram svg { min-width: 640px; }

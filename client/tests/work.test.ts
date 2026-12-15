@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { WORK_STATUS } from "../src/data/work";
 import { caseStudySlugs, projectSlugs } from "./content-files";
 
 describe("work", () => {
@@ -9,6 +10,15 @@ describe("work", () => {
     const studies = new Set(caseStudySlugs());
     for (const slug of projectSlugs()) {
       expect(palette, slug).toContain(`href: "${studies.has(slug) ? `work/${slug}` : `work#${slug}`}"`);
+    }
+  });
+
+  test("every status has a legend entry and an icon rule", () => {
+    const index = readFileSync(new URL("../src/pages/work/index.astro", import.meta.url), "utf8");
+    const css = ["global.css", "pages/work-index.css"].map((file) => readFileSync(new URL(`../src/styles/${file}`, import.meta.url), "utf8")).join("\n");
+    for (const status of Object.keys(WORK_STATUS)) {
+      expect(index, status).toContain(`status--${status}"`);
+      expect(css, status).toContain(`.status--${status} .status__icon`);
     }
   });
 });

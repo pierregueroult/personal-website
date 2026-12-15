@@ -93,11 +93,22 @@ const work = defineCollection({
             caption: z.string(),
             dimCaption: z.string(),
           }).optional(),
+          /** In place of the headline: a fault told run by run, one cell per run, one grid per row. */
+          runs: z.object({
+            command: z.string().max(40),
+            /** Shown after the command, as a shell comment. */
+            comment: z.string().max(40),
+            total: z.number().int().min(1).max(400),
+            rows: z.array(z.object({ label: z.string().max(24), done: z.number().int().min(0), caption: z.string().max(60) })).min(1).max(3),
+          })
+            .refine((runs) => runs.rows.every((row) => row.done <= runs.total), { message: "a row finishes more runs than it has", path: ["rows"] })
+            .optional(),
           /** For the JSON-LD SoftwareSourceCode. */
           language: z.string().optional(),
           platform: z.string().optional(),
         })
         .refine((study) => study.updated >= study.published, { message: "updated is before published", path: ["updated"] })
+        .refine((study) => !(study.headline && study.runs), { message: "a case study opens on a headline or on runs, not both", path: ["runs"] })
         .optional(),
     })
     .refine((project) => !(project.caseStudy && project.wip), { message: "a project with a case study is not in progress", path: ["wip"] })
