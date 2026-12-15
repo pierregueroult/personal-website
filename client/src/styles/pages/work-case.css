@@ -1,5 +1,5 @@
 /* Rules only case studies (work/[slug].astro) use, split out of global.css. */
-.result { margin: 72px 0 24px; display: grid; gap: 32px; grid-template-columns: 1fr; max-width: 1100px; }
+.result { margin: 72px 0 0; display: grid; gap: 32px; grid-template-columns: 1fr; max-width: 1100px; }
 @media (min-width: 900px) { .result { grid-template-columns: auto 1fr; align-items: center; gap: 64px; } }
-.result__num { font: 500 clamp(64px, 10vw, 160px)/0.9 var(--sans); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.result__num { margin: 0; font: 500 clamp(64px, 10vw, 160px)/0.9 var(--sans); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .result__num small { display: block; margin-top: 12px; font: 13px var(--mono); letter-spacing: 0; color: var(--soft); }

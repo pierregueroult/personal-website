@@ -292,6 +292,8 @@ main { padding-left: var(--ruler-size); }
   .doc__body > .toc { grid-column: 1; grid-row: 1 / span 60; }
 }
 .prose h2 { margin: 72px 0 16px; font-weight: 500; font-size: 32px; letter-spacing: -0.03em; line-height: 1.15; }
+/* The body already starts 96px down: its first heading adds no gap of its own. */
+.doc__body > h2:first-child, .doc__body > .toc + h2 { margin-top: 0; }
 .prose h3 { margin: 40px 0 8px; font-weight: 500; font-size: 21px; }
 .prose p, .prose li { color: var(--line); font-size: 18px; line-height: 1.7; }
 .prose p { margin: 0 0 20px; }
