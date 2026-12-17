@@ -322,8 +322,6 @@ export function startMotion(): void {
       gsap.fromTo(gauge, { "--grow": 0 }, { "--grow": 1, duration: 1.4, ease: "power3.inOut", delay: 0.3,
         scrollTrigger: { trigger: gauge, start: "top 90%", once: true } });
     });
-    gsap.from(".note--now", { autoAlpha: 0, x: -10, rotation: -4, duration: 0.6, ease: "back.out(1.6)",
-      scrollTrigger: { trigger: ".note--now", start: "top 90%", once: true } });
     gsap.from(".diff li", { autoAlpha: 0, x: -14, duration: 0.35, stagger: 0.09, ease: "power2.out",
       scrollTrigger: { trigger: ".diff", start: "top 80%", once: true } });
     gsap.utils.toArray<HTMLElement>(".rev").forEach((rev) => {
