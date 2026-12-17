@@ -17,8 +17,6 @@
 .now-list dd { margin: 0; position: relative; display: grid; gap: 14px; justify-items: start; }
 .now-list dd p { margin: 0; max-width: 60ch; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.45; letter-spacing: -0.01em; }
 .now-list__no dd p { color: var(--soft); }
-.note--now { position: relative; }
-.note--now svg { width: 90px; height: 40px; }
 .gauge { position: relative; width: min(520px, 100%); display: grid; gap: 6px; }
 .gauge__bar { position: relative; height: 12px; border-left: 1.5px solid var(--ruler); border-right: 1.5px solid var(--ruler); }
 .gauge__bar::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 1.5px; background: var(--major); }
