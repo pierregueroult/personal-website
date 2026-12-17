@@ -51,6 +51,9 @@ pub fn route(target: &str) -> Route {
         }
         segments.push(segment);
     }
+    if let Some(location) = legacy(&segments) {
+        return Route::Redirect(location.to_string());
+    }
     // "/" itself is clean, and is the only path ending with a slash that is
     if path == "/" {
         needs_redirect = false;
@@ -86,6 +89,24 @@ pub fn route(target: &str) -> Route {
         return Route::Redirect(location);
     }
     Route::Page(segments)
+}
+
+/// The former site, pierregueroult.dev, now forwards every path here unchanged. Its pages
+/// lived under a locale (/en/blog, /fr/projects/x) and are still indexed: send each one to the
+/// page that took its place, so search engines move it over instead of dropping a 404.
+fn legacy(segments: &[String]) -> Option<&'static str> {
+    let rest = match segments.first().map(String::as_str) {
+        Some("en" | "fr") => &segments[1..],
+        Some("blog" | "projects") => segments,
+        _ => return None,
+    };
+    Some(match rest.first().map(String::as_str) {
+        Some("blog") => "/notes",
+        Some("projects") => "/work",
+        Some("about") => "/about",
+        Some("contact") => "/contact",
+        _ => "/",
+    })
 }
 
 fn percent_decode(raw: &str) -> Option<String> {
@@ -200,6 +221,34 @@ mod tests {
     fn well_known_is_served_at_the_top() {
         assert_eq!(route("/.well-known/security.txt"), page(&[".well-known", "security.txt"]));
         assert_eq!(route("/%2Ewell-known/gpc.json"), page(&[".well-known", "gpc.json"]));
+    }
+
+    #[test]
+    fn former_site_paths_land_on_their_new_page() {
+        for (target, location) in [
+            ("/en", "/"),
+            ("/fr/", "/"),
+            ("/en/blog", "/notes"),
+            ("/en/blog/deploy-sonarqube-on-coolify", "/notes"),
+            ("/fr/blog/x?ref=old", "/notes"),
+            ("/blog/x", "/notes"),
+            ("/en/projects/x", "/work"),
+            ("/projects", "/work"),
+            ("/fr/about", "/about"),
+            ("/en/contact", "/contact"),
+            ("/en/anything/else", "/"),
+            ("/en/index.html", "/"),
+        ] {
+            assert_eq!(route(target), Route::Redirect(location.into()), "{target}");
+        }
+    }
+
+    #[test]
+    fn current_pages_are_not_taken_for_former_ones() {
+        assert_eq!(route("/notes"), page(&["notes"]));
+        assert_eq!(route("/work/en"), page(&["work", "en"]));
+        assert_eq!(route("/english"), page(&["english"]));
+        assert_eq!(route("/en/.env"), Route::Hidden);
     }
 
     #[test]

@@ -52,6 +52,8 @@ const altelis: Node = {
 export function person(site: URL): Node {
   return {
     ...author(site),
+    // Searches often drop the accent: name both spellings so the two read as one person.
+    alternateName: "Pierre Gueroult",
     givenName: "Pierre",
     familyName: "Guéroult",
     jobTitle: ROLE,
