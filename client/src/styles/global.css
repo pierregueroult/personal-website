@@ -110,8 +110,10 @@ body.pointer-in .ruler__marker { opacity: 1; }
 }
 .topbar nav a:hover { background-size: 100% 1.5px; }
 .topbar nav a:hover, .topbar nav a[aria-current="true"] { color: var(--ink); }
+/* forced colours drop the gradient underline: mark the current section with a real one */
+@media (forced-colors: active) { .topbar nav a[aria-current="true"] { text-decoration: underline; text-underline-offset: 4px; } }
 .readout { margin: 0 0 0 auto; display: flex; gap: 16px; color: var(--soft); font-variant-numeric: tabular-nums; }
-@media (max-width: 1199px) { .readout__status { display: none; } }
+@media (max-width: 1279px) { .readout__status { display: none; } }
 
 /* ------------------------------------------------------------------ sheets */
 main { padding-left: var(--ruler-size); }
@@ -225,7 +227,7 @@ main { padding-left: var(--ruler-size); }
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 120px 120px;
 }
-:root[data-ink="on"] :focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+:root[data-ink="on"] :focus-visible, :root[data-ink="on"] .drawing:has(.drawing__link:focus-visible) { outline: 3px solid var(--pen); outline-offset: 3px; }
 :root[data-ink="on"] a:not([class]) { text-decoration-thickness: 2px; }
 
 /* Lettering: steadier letters, more air between them, no slanted or handwritten type.
@@ -241,7 +243,7 @@ main { padding-left: var(--ruler-size); }
 :root[data-lettering="on"] body :is(h1, h2, h3, h1 *, h2 *, h3 *) { letter-spacing: 0 !important; word-spacing: normal !important; }
 @media (max-width: 379px) { :root[data-lettering="on"] .note span { white-space: normal; } }
 :root[data-lettering="on"] :is(p, li, dd, td, blockquote) { line-height: 1.75 !important; }
-@media (max-width: 700px) { .cartouche { position: static; margin: 0 16px 16px calc(var(--ruler-size) + 16px); } .readout { display: none; } .topbar nav { display: none; } }
+@media (max-width: 700px) { .cartouche { position: static; margin: 0 16px 16px calc(var(--ruler-size) + 16px); } .readout { display: none; } }
 
 @media (max-width: 640px) { .hero__title br { display: none; } }
 
@@ -272,6 +274,21 @@ main { padding-left: var(--ruler-size); }
 
 /* ================================================================== long-form pages */
 .doc { padding: 140px var(--gutter) 160px calc(var(--ruler-size) + var(--gutter)); display: grid; grid-template-columns: minmax(0, 1fr); }
+/* below 1100 px the six links and the readout no longer fit one row: the nav drops to a second strip
+   under the name, scrolled sideways, its far end fading off the mat */
+@media (max-width: 1099px) {
+  .topbar { flex-wrap: wrap; row-gap: 10px; justify-content: space-between; padding-bottom: 0; }
+  .topbar nav {
+    order: 3; flex: 1 0 100%; gap: 18px; margin: 0 calc(-1 * var(--gutter)); padding: 10px 48px 12px var(--gutter);
+    border-top: 1px dashed var(--major); overflow-x: auto; scrollbar-width: none; white-space: nowrap;
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar nav a[aria-current="true"] { background-size: 100% 1.5px; }
+  html { scroll-padding-top: 136px; }
+  /* the strip makes the bar taller: push the first line of every sheet below it */
+  .doc { padding-top: 168px; }
+}
 .doc__back { font: 13px var(--mono); color: var(--soft); margin-bottom: 40px; }
 .doc__ref { margin: 0 0 16px; font: 13px var(--mono); color: var(--soft); }
 .doc__title { margin: 0; max-width: 20ch; font-weight: 500; font-size: clamp(40px, 6vw, 88px); line-height: 1; letter-spacing: -0.045em; }
@@ -353,6 +370,8 @@ main { padding-left: var(--ruler-size); }
 .next a { font: 500 clamp(28px, 4vw, 48px)/1.1 var(--sans); letter-spacing: -0.03em; text-decoration: none; }
 .next a:hover { color: var(--pen); }
 .next span { font: 13px var(--mono); color: var(--soft); }
+.next__more { flex: 1 0 100%; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+.next .next__more a { font: 14px var(--mono); letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; }
 
 /* reading progress drawn on the top ruler */
 .ruler__progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--pen); transform: scaleX(0); transform-origin: 0 50%; }
@@ -374,7 +393,7 @@ kbd { padding: 1px 5px; border: 1px solid var(--major); border-bottom-width: 2px
 .kbd-btn:hover { border-color: var(--ruler); color: var(--ink); }
 .kbd-btn + .readout { margin-left: 0; }
 /* A phone has no ⌘K: the key cap only costs width there. */
-@media (max-width: 379px) { .kbd-btn kbd { display: none; } }
+@media (max-width: 700px) { .kbd-btn kbd { display: none; } }
 .ghost {
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
   border: 1.5px dashed var(--major); background: none; color: var(--soft);

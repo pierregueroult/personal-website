@@ -6,12 +6,16 @@ import { AVAILABILITY, EMAIL, LINKS, REPO, ROLE, SHIPPED, plural } from "../data
 import { CURRENT } from "../data/now";
 import { activityLevels, activityStats } from "../lib/activity";
 import { allListings, listingHref } from "../lib/notes";
+import { hasCaseStudy, projects } from "../lib/work";
+import { WORK_STATUS } from "../data/work";
 import "../styles/pages/index.css";
 // Who the site is about, for crawlers and agents. Same facts as the spec block below.
 const schema = Astro.site ? [website(Astro.site), person(Astro.site)] : [];
 // The five latest notes, published or still drafts.
 const notes = (await allListings()).slice(0, 5);
 const activity = activityStats();
+// The parts with a written case study, in drawer order.
+const studies = (await projects()).filter(hasCaseStudy);
 ---
 <Sheet
   schema={schema}
@@ -46,12 +50,27 @@ const activity = activityStats();
       <a class="hero__scroll" href="#method">scroll to the method</a>
     </section>
 
-    <!-- 02 work: the demo drawing of this sheet is in templates/home-selected-work.astro -->
+    <!-- 02 work: one drawing per case study, with its title block -->
     <section class="sheet" id="work" data-sheet="02" data-title="selected work">
       <header class="sheet__head">
         <h2>Selected work</h2>
-        <p>The case studies are being written: each one will show the problem, the decision that mattered, and what changed. Until then, <a href="/about">the record</a> says where I have worked and on what.</p>
+        <p>Each part is filed with its case study: the problem, the decision that mattered, and what changed.</p>
       </header>
+      <ol class="drawings">
+        {studies.map((study) => (
+          <li class="drawing">
+            <p class="drawing__label"><span>{study.data.ref}</span>{study.data.name}</p>
+            <h3><a class="drawing__link" href={`/work/${study.id}`}>{study.data.what}</a></h3>
+            <p class="drawing__result">{study.data.result}</p>
+            <dl class="drawing__block">
+              <div><dt>year</dt><dd>{study.data.year}</dd></div>
+              <div><dt>status</dt><dd>{WORK_STATUS[study.data.status]}</dd></div>
+              <div class="drawing__read"><dt>sheet</dt><dd>read the case study</dd></div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+      <a class="more" href="/work">All work, in the plan chest</a>
     </section>
 
     <!-- 03 method -->
@@ -160,7 +179,7 @@ const activity = activityStats();
         <div>
           <header class="sheet__head"><h2>Now</h2><p class="now-date">Updated {CURRENT.date}</p></header>
           <dl class="uses">
-            {CURRENT.lines.filter((line) => !line.clock).map((line) => <div><dt>{line.term}</dt><dd>{line.text}</dd></div>)}
+            {CURRENT.lines.filter((line) => !line.clock).map((line) => <div><dt>{line.term}</dt><dd>{line.text}{line.link && <> <a href={line.link.href}>{line.link.label}</a>.</>}</dd></div>)}
           </dl>
           <a class="more" href="/now">Now, with every past revision</a>
         </div>
@@ -179,6 +198,8 @@ const activity = activityStats();
         </span>
       </div>
       <ul class="links">
+        <li><a href="/work">Work</a></li>
+        <li><a href="/off-the-desk">Off the desk</a></li>
         <li><a href={LINKS.github} rel="me">GitHub</a></li>
         <li><a href={LINKS.linkedin} rel="me">LinkedIn</a></li>
         <li><a href={LINKS.x} rel="me">X</a></li>

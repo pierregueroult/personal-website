@@ -26,7 +26,9 @@ const schemas = import.meta.glob<{ schema: (site: URL, path: string) => Node[] }
 const path = `/off-the-desk/${chapter.id}`;
 const schema = Astro.site ? schemas[`../../components/chapter/${chapter.id}/schema.ts`]?.schema(Astro.site, path) : undefined;
 const next = data.next
-  ?? (following ? { label: chapterLabel(following), text: following.data.title, href: `/off-the-desk/${following.id}` } : undefined);
+  ?? (following
+    ? { label: chapterLabel(following), text: following.data.title, href: `/off-the-desk/${following.id}` }
+    : { label: "last chapter, for now", text: "Every chapter on one sheet", href: "/off-the-desk" });
 ---
 <Sheet
   title={`${data.title}, off the desk. Pierre Guéroult`}

@@ -134,7 +134,7 @@ const schema = Astro.site ? [person(Astro.site)] : [];
         {RESUME.projects.map((project) => <div><dt>project</dt><dd><strong>{project.name}</strong>, {project.context.en}. <Fragment set:html={project.bullets.map((bullet) => bullet.en).join(" ")} /></dd></div>)}
         <div><dt>languages</dt><dd>{RESUME.languages.en}</dd></div>
         <div><dt>certification</dt><dd>{RESUME.certification.en}</dd></div>
-        <div><dt>outside work</dt><dd>{RESUME.outside.en}</dd></div>
+        <div><dt>outside work</dt><dd>{RESUME.outside.en} <a href="/off-the-desk">Off the desk</a> has the rest, measured like any other system.</dd></div>
       </dl>
     </section>
 
