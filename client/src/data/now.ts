@@ -30,7 +30,7 @@ export const REVISIONS: Revision[] = [
     summary: "no internship abroad",
     lines: [
       { term: "building", text: "Livie, at Altelis. On the side: k1ss, a self-hosted controller for Linux fleets and K3s clusters, and dupl3, a double-entry accounting app on Bun, Effect and Postgres." },
-      { term: "learning", text: "Rust, through k1ss and sh1ft, an AI-native terminal for macOS. Java, through 2heaven, a linter with 37 rules, and small frameworks built on reflection." },
+      { term: "learning", text: "Rust, through k1ss and sh1ft, an AI-native terminal for macOS. Java, through 2heaven, a linter with 37 rules, and small frameworks built on reflection.", link: { label: "The 2heaven case study", href: "/work/2heaven" } },
       { term: "looking for", text: "A software engineering role from September 2028.", link: { label: "Résumé", href: "/about" } },
       { term: "running", text: "Towards a marathon, in 2028." },
       { term: "where", text: "Paris, France.", clock: true },

@@ -311,6 +311,14 @@ function landOnAnchor(): void {
   else window.addEventListener("load", () => requestAnimationFrame(land), { once: true });
 }
 
+// Below 1100 px the nav is a strip that scrolls sideways: bring the current section's link into it.
+function showCurrentNavLink(): void {
+  const nav = document.querySelector<HTMLElement>(".topbar nav");
+  const current = nav?.querySelector<HTMLElement>('a[aria-current="true"]');
+  if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
+  nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+}
+
 // ------------------------------------------------------------------ start
 function start(): void {
   landOnAnchor();
@@ -322,6 +330,7 @@ function start(): void {
   enableCodeCopy();
   trackSheets();
   trackToc();
+  showCurrentNavLink();
   openDetailsForPrint();
   document.fonts.ready.then(() => { placeMarks(); revealMarks(); });
   let resizeTimer = 0;

@@ -1,7 +1,7 @@
 export const PERSON = "pierre guéroult";
 export const SITE_NAME = "Pierre Guéroult";
 
-export type Section = "work" | "about" | "notes" | "contact";
+export type Section = "work" | "about" | "notes" | "off-the-desk" | "contact";
 
 /** The public address, forwarded by Cloudflare Email Routing and sent through Resend. */
 export const EMAIL = "hello@pierre.engineering";
