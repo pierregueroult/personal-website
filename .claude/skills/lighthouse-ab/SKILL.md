@@ -10,19 +10,21 @@ production image, so the only difference measured is the change.
 
 ## 1. Serve A and B
 
-Build each side with the Dockerfile at the repository root. A base older than the indexing
-change still sends `X-Robots-Tag: noindex` unless it runs with `-e INDEXABLE=true`: keep that
-flag on both sides so the SEO scores compare.
+Build each side with the Dockerfile at the repository root.
 
 ```bash
 # B: the working tree
-docker build -q -t pierre-engineering:b . && docker run -d --rm --name lh-b -e INDEXABLE=true -p 8202:80 pierre-engineering:b
+docker build -q -t pierre-engineering:b . && docker run -d --rm --name lh-b -p 8202:80 pierre-engineering:b
 # A: main, built from a separate worktree so the working tree is untouched
 git worktree add <scratch>/base main
-docker build -q -t pierre-engineering:a <scratch>/base && docker run -d --rm --name lh-a -e INDEXABLE=true -p 8201:80 pierre-engineering:a
+docker build -q -t pierre-engineering:a <scratch>/base && docker run -d --rm --name lh-a -p 8201:80 pierre-engineering:a
 ```
 
 Remove the worktree (`git worktree remove <scratch>/base`) and stop the containers when done.
+
+To check that hosting changed nothing, take production as one side: `https://pierre.engineering`
+against the same commit served by its image. Production answers over HTTP/2, the local server
+over HTTP/1.1, so production's FCP comes out a little lower: that gap is the protocol.
 
 ## 2. Run the A/B
 
@@ -63,6 +65,7 @@ node .claude/skills/lighthouse-ab/scripts/sweep.mjs http://127.0.0.1:8202 390 in
 node .claude/skills/lighthouse-ab/scripts/sweep.mjs http://127.0.0.1:8202 1440 lettering
 ```
 
+- Visits every page in the served site's `sitemap-0.xml`, plus `/404`.
 - Lists the elements that end past the viewport without a scrolling or clipping ancestor, and
   every console error and warning. A CSP block shows up as a console error.
 - The 404 page's own 404 response is expected and filtered out.
