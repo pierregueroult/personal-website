@@ -127,9 +127,11 @@ capability: polish is `fix`, `refactor` or `style`. Pin every dependency to an e
 
 ## Deployment
 
-`vercel deploy --prod --yes` from the repository root builds the container on Vercel. The site is
-indexed and followed: no response carries a robots header. Share only its public alias, never a
-deployment URL that names the hosting account.
+The site runs on a single VPS: `deploy/compose.yaml` builds the `Dockerfile` image and puts Caddy
+in front of it for TLS (`deploy/Caddyfile`). Push to `main`, then
+`DEPLOY_HOST=<ssh host> deploy/deploy.sh`: the VPS pulls `main`, rebuilds the image with its tests
+and swaps it. The site is indexed and followed: no response carries a robots header. Keep the
+host, its address and any server detail out of this public repository.
 
 ## Writing
 
