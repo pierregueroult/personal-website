@@ -1,0 +1,18 @@
+# https://caddyserver.com/docs/caddyfile
+{
+	email hello@pierre.engineering
+}
+
+pierre.engineering {
+	# sheet-server sends the precompressed files, the Markdown twins and the other security headers
+	reverse_proxy site:80
+	header {
+		Strict-Transport-Security "max-age=63072000"
+		-Server
+		-Via
+	}
+}
+
+www.pierre.engineering {
+	redir https://pierre.engineering{uri} permanent
+}
