@@ -13,6 +13,7 @@ pierre.engineering {
 	}
 }
 
-www.pierre.engineering {
+# Every other name of the site lands on the canonical one
+www.pierre.engineering, pierregueroult.dev, www.pierregueroult.dev, pierregueroult.tech, www.pierregueroult.tech {
 	redir https://pierre.engineering{uri} permanent
 }
