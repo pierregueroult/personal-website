@@ -129,13 +129,12 @@ Diagrams:
 
 ## 5. Outside the note
 
-The notes index, the cover's latest notes, the RSS feed, the plan chest, llms.txt, the sitemap
-dates and the JSON-LD read the collections. These do not:
+The notes index, the cover's latest notes, the cover's "Selected work" (every project with a
+case study), the RSS feed, the plan chest, llms.txt, the sitemap dates and the JSON-LD read the
+collections. These do not:
 
 - the ⌘K palette (`client/src/scripts/palette.ts`): add an entry, `tests/notes.test.ts`,
   `tests/work.test.ts` and `tests/chapters.test.ts` fail without it;
-- the cover's "Selected work" (`client/src/pages/index.astro`): hand-written on purpose, ask
-  the author before touching it;
 - the sharing card `public/og/<slug>.png`: made from `client/og/card.html` (its comment says
   how). Until it exists the page uses the card of its index (notes or work). Chapters share the
   off-the-desk card.
