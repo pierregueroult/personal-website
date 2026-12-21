@@ -27,7 +27,8 @@ services:
       - "443:443"
       - "443:443/udp"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The folder, not the file: a file mount keeps the old copy once git replaces it
+      - ./caddy:/etc/caddy:ro
       # Certificates and ACME account: must survive a restart
       - caddy_data:/data
       - caddy_config:/config
