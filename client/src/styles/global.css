@@ -318,7 +318,7 @@ main { padding-left: var(--ruler-size); }
 .prose p { margin: 0 0 20px; }
 .prose ul, .prose ol { margin: 0 0 24px; padding-left: 22px; }
 .prose strong { color: var(--ink); font-weight: 600; }
-.prose code { font: 0.86em var(--mono); color: var(--ink); background: #173b2d; padding: 2px 6px; }
+.prose code { font: 0.86em var(--mono); color: var(--ink); background: #173b2d; padding: 2px 6px; overflow-wrap: anywhere; }
 
 .toc { position: relative; align-self: start; display: none; }
 @media (min-width: 1100px) { .toc { display: block; position: sticky; top: 120px; } }

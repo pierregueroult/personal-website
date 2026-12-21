@@ -40,6 +40,8 @@
 .note--chest { position: absolute; right: -8px; top: 6px; transform: translateX(100%); }
 .note--chest svg { width: 70px; height: 32px; }
 @media (max-width: 1360px) { .note--chest { display: none; } }
+/* OpenDyslexic sets the note wider: it needs more margin to stay on screen */
+@media (max-width: 1500px) { :root[data-lettering="on"] .note--chest { display: none; } }
 .legend { margin: 0; display: grid; gap: 0; }
 .legend div { display: grid; gap: 4px 24px; padding: 12px 0; border-bottom: 1px solid var(--major); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 700px) { .legend div { grid-template-columns: 18ch minmax(0, 1fr); } }

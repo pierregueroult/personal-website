@@ -1,6 +1,7 @@
 // Visits every page at one width and reports sideways overflow and console errors (CSP blocks
 // show up there). Scrolls each page so scroll-triggered content is laid out before measuring.
 // usage: node sweep.mjs <base-url> [width=390] [mode: plain | ink | lettering]
+// The pages come from <base-url>/sitemap-0.xml.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,8 +13,12 @@ if (!base) { process.stderr.write("usage: node sweep.mjs <base-url> [width] [pla
 const root = base.replace(/\/$/, "");
 const width = Number(widthArg);
 
-const PAGES = ["/", "/about", "/uses", "/now", "/contact", "/colophon", "/404", "/notes", "/notes/idempotency-keys",
-  "/work", "/work/f0rge", "/off-the-desk", "/off-the-desk/strength", "/off-the-desk/driving", "/off-the-desk/running", "/privacy"];
+// Every page the site lists in its sitemap, plus the 404 page: a hand-kept list goes stale.
+const res = await fetch(`${root}/sitemap-0.xml`);
+const listed = res.ok ? [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => new URL(loc).pathname) : [];
+// No sitemap means nothing to visit: say so rather than report a clean sweep of nothing
+if (listed.length === 0) { process.stderr.write(`no page listed in ${root}/sitemap-0.xml (${res.status})\n`); process.exit(2); }
+const PAGES = listed.concat("/404");
 
 // An element overflows when it ends past the viewport and no ancestor scrolls or clips it.
 const probe = `
